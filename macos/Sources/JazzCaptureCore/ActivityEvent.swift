@@ -103,6 +103,9 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
     /// the ID supports correlation without forcing downstream gesture inference.
     public var gestureId: String?
     public var inputMasked: Bool?
+    /// Number of secrets ``SecretScanner`` replaced in `value`, `pageTitle` and `documentURL`.
+    /// Nil when none; carries no rule id and no text.
+    public var secretsMasked: Int?
     public var isSensitive: Bool?
     public var screenshotId: String?
     public var audioFileId: String?
@@ -144,6 +147,7 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
         dragEnd: DragPoint? = nil,
         gestureId: String? = nil,
         inputMasked: Bool? = nil,
+        secretsMasked: Int? = nil,
         isSensitive: Bool? = nil,
         screenshotId: String? = nil,
         audioFileId: String? = nil,
@@ -171,6 +175,7 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
         self.dragEnd = dragEnd
         self.gestureId = gestureId
         self.inputMasked = inputMasked
+        self.secretsMasked = secretsMasked
         self.isSensitive = isSensitive
         self.screenshotId = screenshotId
         self.audioFileId = audioFileId

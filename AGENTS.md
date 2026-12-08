@@ -22,6 +22,9 @@ contributors, especially for installer, lifecycle-test, evidence, workflow, and 
   and enqueue one immutable `.jazz-archive`; rejection never queues delivery.
 - `liveCompatibility` is an explicit migration policy. When enabled, OTLP and Keboola Files are
   projections of the same canonical IDs and CaptureCommit, never independent capture truth.
+- On macOS, Entra ID enrollment selects `liveCompatibility`, and a configuration profile may set
+  `DeliveryPolicy` to `live` or `archive`. A Mac without either keeps `confirmedArchive`. See
+  [ADR 0003 § macOS with Entra ID enrollment](docs/adr/0003-confirmed-archive-delivery.md#macos-with-entra-id-enrollment).
 - **Windows exception (accepted, not a defect):** `windows/` diverges from both rules above. There
   is no `liveCompatibility` switch there; Data Stream OTLP and Keboola Files run live, independent
   of archive confirmation, whenever a device credential is provisioned, and confirmed whole-archive

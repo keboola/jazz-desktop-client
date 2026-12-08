@@ -1,0 +1,12 @@
+#!/bin/sh
+# Start Jazz for the person logged in now. Later logins start it through the LaunchAgent.
+# A failure here never fails the installation.
+user="$(stat -f%Su /dev/console 2>/dev/null || true)"
+if [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "loginwindow" ]; then
+    uid="$(id -u "$user" 2>/dev/null || true)"
+    if [ -n "$uid" ]; then
+        launchctl bootout "gui/$uid/dev.jazz.capture" >/dev/null 2>&1 || true
+        launchctl bootstrap "gui/$uid" /Library/LaunchAgents/dev.jazz.capture.plist >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

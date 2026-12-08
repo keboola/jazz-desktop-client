@@ -2,6 +2,14 @@
 
 ## v0.27.0 — Enrolled devices know their Area (unreleased)
 
+- **macOS gets the Windows fleet features.** A configuration profile for `dev.jazz.capture` sets
+  `EnrollmentServerUrl`, `EntraClientId` and `EntraApiId`; the Mac then gets its device bundle
+  through Entra ID (MSAL with the Microsoft Enterprise SSO plug-in), asks for consent with the text
+  from `GET /device/policy`, takes the recording mode, capture options, enforced exclusions and
+  `update.auto` from that policy, masks secrets with `contract/secret-rules.json`, and delivers live
+  like the Windows client. `build-pkg.sh` builds an Intune package; see
+  `docs/INTUNE_DEPLOYMENT_MACOS.md`.
+
 - **Windows records only when the company policy and the person allow it (#133).** The client reads
   the capture mode, the consent policy and the consent texts from `GET /device/policy` and builds none
   of them in. With no valid policy and none cached it records nothing and says "Not set up", or

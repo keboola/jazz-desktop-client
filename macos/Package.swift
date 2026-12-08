@@ -7,6 +7,12 @@ import PackageDescription
 let package = Package(
     name: "JazzCapture",
     platforms: [.macOS(.v14)],
+    dependencies: [
+        // Entra ID sign-in through the Microsoft Enterprise SSO plug-in (Company Portal).
+        .package(
+            url: "https://github.com/AzureAD/microsoft-authentication-library-for-objc",
+            exact: "2.19.2"),
+    ],
     targets: [
         .target(name: "JazzCaptureCore"),
         .target(
@@ -15,7 +21,11 @@ let package = Package(
         ),
         .executableTarget(
             name: "JazzCapture",
-            dependencies: ["JazzCaptureCore", "JazzEnrollmentSecurity"]
+            dependencies: [
+                "JazzCaptureCore",
+                "JazzEnrollmentSecurity",
+                .product(name: "MSAL", package: "microsoft-authentication-library-for-objc"),
+            ]
         ),
         .testTarget(
             name: "JazzCaptureCoreTests",

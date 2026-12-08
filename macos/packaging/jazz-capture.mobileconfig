@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Example configuration profile for Jazz Capture on macOS. Replace the three Entra values with the
+  values of your Jazz server and app registrations before you deploy it. None of them is a secret.
+
+  Intune for macOS: Devices > Configuration > Create > macOS > Templates > Custom, upload this
+  file, assign it to the device group. Alternatively use the Preference file template with
+  dev.jazz.capture.plist and the preference domain name "dev.jazz.capture".
+
+  The app reads these keys as forced (managed) values of the dev.jazz.capture domain:
+    EnrollmentServerUrl, EntraClientId, EntraApiId  Entra ID device enrollment (all three, or none)
+    RecordingMode    "continuous" | "session"   used while the server policy gives no mode
+    CaptureAtLaunch  true                       start capture when Jazz starts (false = no opinion)
+    DeliveryPolicy   "live" | "archive"         optional; without it a Mac enrolled through
+                                                Entra ID delivers live, like the Windows client
+-->
+<plist version="1.0">
+<dict>
+  <key>PayloadDisplayName</key><string>Jazz Capture</string>
+  <key>PayloadIdentifier</key><string>dev.jazz.capture.profile</string>
+  <key>PayloadUUID</key><string>5EF64EDA-2F04-479E-BA3C-AFC51B4D6D81</string>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadVersion</key><integer>1</integer>
+  <key>PayloadScope</key><string>System</string>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadDisplayName</key><string>Jazz Capture settings</string>
+      <key>PayloadIdentifier</key><string>dev.jazz.capture.profile.settings</string>
+      <key>PayloadUUID</key><string>58BC81B5-39A1-49C1-BA36-2BEFBDC281EF</string>
+      <key>PayloadType</key><string>dev.jazz.capture</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnrollmentServerUrl</key><string>https://jazz.example.com</string>
+      <key>EntraClientId</key><string>00000000-0000-0000-0000-000000000000</string>
+      <key>EntraApiId</key><string>00000000-0000-0000-0000-000000000000</string>
+      <key>RecordingMode</key><string>continuous</string>
+      <key>CaptureAtLaunch</key><true/>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -197,3 +197,24 @@ jobs:
           swift --version
       - run: swift build
       - run: swift test
+      - name: Check the configuration profile examples
+        run: |
+          plutil -lint packaging/jazz-capture.mobileconfig packaging/dev.jazz.capture.plist \
+            packaging/dev.jazz.capture.launchagent.plist
+      # The package a tester or Intune installs. Unsigned until the repository has a Developer ID
+      # Installer certificate; the app inside is signed ad-hoc.
+      - name: Build the macOS package
+        run: |
+          # One product version for both clients: the one the Windows MSI carries.
+          props=../windows/installer/Jazz.Version.props
+          part() { sed -n "s:.*<JazzVersion$1>\([0-9]*\)</JazzVersion$1>.*:\1:p" "$props"; }
+          version="$(part Major).$(part Minor).$(part Patch)"
+          JAZZ_BUILD_DIR="$RUNNER_TEMP/jazz-build" ./build-pkg.sh --version "$version"
+      - name: Upload the macOS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: jazz-capture-macos-pkg-unsigned
+          path: |
+            macos/build/JazzCapture-*-macos-unsigned.pkg
+            macos/build/JazzCapture-*-macos-unsigned.pkg.sha256
+          if-no-files-found: error

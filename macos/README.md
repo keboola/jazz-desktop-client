@@ -149,6 +149,14 @@ vX.Y.Z"** appears and opens the release page in the browser. Network failure is 
 no-op — the check never blocks, dialogs, or retries eagerly. No auto-download, no Sparkle;
 unbundled dev builds (`swift run`) report version `dev` and never nag.
 
+## Managed deployment (Intune, Entra ID)
+
+A configuration profile for the domain `dev.jazz.capture` sets `EnrollmentServerUrl`,
+`EntraClientId` and `EntraApiId`; Jazz then gets its device bundle through Entra ID, asks for
+consent with the text the Jazz server serves, and takes the recording mode and capture options from
+the server's device policy, as the Windows client does. `./build-pkg.sh` builds the installer
+package. See [docs/INTUNE_DEPLOYMENT_MACOS.md](../docs/INTUNE_DEPLOYMENT_MACOS.md).
+
 ## Setup: import a per-device enrollment bundle
 
 An administrator creates the device on the Data App's **Devices** page and copies its one-time
