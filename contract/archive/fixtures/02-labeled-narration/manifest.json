@@ -11,7 +11,7 @@
   "state": "finalized",
   "createdAt": "2026-07-22T09:00:00Z",
   "snapshotAt": "2026-07-22T09:02:00Z",
-  "contentDigest": "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+  "contentDigest": "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
   "producer": {
     "name": "Jazz Capture",
     "version": "1.0.0-fixture",
@@ -166,12 +166,12 @@
       "commitId": "cmt-22222222-2222-7222-8222-222222222222",
       "captureId": "cap-22222222-2222-7222-8222-222222222222",
       "path": "sessions/s-22222222-2222-7222-8222-222222222222/commit.json",
-      "digest": "2c4c8a16626225f08315d5fd22dc8251c329dc5f0135453f72c491a7030adff5"
+      "digest": "77acc8e8e8eee28dea0140f6f70067a42fafea46599055f2ea5652fa45d8c5e6"
     }
   ],
   "inventory": {
     "path": "inventory.json",
     "algorithm": "sha256",
-    "digest": "89514e7ec2d10965a69a568d61ad54b41923ae1b34e1384e4923b8bd1b19d96e"
+    "digest": "5aab94b3c76e3997d6a9f2c2a331d72e3880b6c784a2d7c86c1e67daa235c193"
   }
 }

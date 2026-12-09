@@ -218,10 +218,12 @@ public sealed class CaptureCoordinator : IDisposable
     /// </summary>
     /// <param name="text">The declared task name.</param>
     public void SubmitLabelStart(string text, bool recordNarration = true) =>
-        _channel.Writer.TryWrite(new LabelBoundary(text, recordNarration));
+        _channel.Writer.TryWrite(new LabelBoundary(text, recordNarration, null));
 
     /// <summary>Enqueues the close of the open label, ordered against pending gestures like a start.</summary>
-    public void SubmitLabelEnd() => _channel.Writer.TryWrite(new LabelBoundary(null, false));
+    /// <param name="endState">The user's description of the finished state, or null when skipped.</param>
+    public void SubmitLabelEnd(string? endState = null) =>
+        _channel.Writer.TryWrite(new LabelBoundary(null, false, endState));
 
     /// <summary>Reduces one capability sample through the engine, while it is still recording.</summary>
     public void EmitCapability(CapabilitySample sample)
@@ -338,7 +340,7 @@ public sealed class CaptureCoordinator : IDisposable
             }
             else
             {
-                _engine.EndLabel();
+                _engine.EndLabel(boundary.EndState);
             }
         }
         catch (InvalidOperationException)
@@ -1098,7 +1100,7 @@ public sealed class CaptureCoordinator : IDisposable
     private sealed record PendingClick(TargetFields Fields, int ClickCount, DateTimeOffset OccurredAt);
 
     /// <summary>A label declaration to apply; a null text closes the open segment.</summary>
-    private sealed record LabelBoundary(string? Text, bool RecordNarration);
+    private sealed record LabelBoundary(string? Text, bool RecordNarration, string? EndState);
 
     private sealed class ClickFlushTick
     {
