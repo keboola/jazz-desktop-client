@@ -1406,11 +1406,18 @@ public sealed class CaptureEngine
     /// </summary>
     private ActivityEvent Typed(ActivityEvent projected, InputEvent input)
     {
-        // The scanner runs on the full masked text, before the length bound: a cut could otherwise
-        // leave the first characters of a secret behind.
-        (string? masked, bool wasMasked) = Redaction.RedactTyped(input.RawText, int.MaxValue);
+        // The scanner runs on the full raw text, before the digit masking and the length bound:
+        // masked digits no longer match token rules, and a cut could leave part of a secret behind.
+        string scannedRaw = input.RawText.Trim();
         int secrets = 0;
-        string? value = ScannedText(masked, SecretField.TypedText, ref secrets);
+        if (MaskSecrets)
+        {
+            SecretScanResult scanned = SecretScanner.Default.Scan(scannedRaw, SecretField.TypedText);
+            secrets = scanned.Count;
+            scannedRaw = scanned.Text;
+        }
+
+        (string? value, bool wasMasked) = Redaction.RedactTyped(scannedRaw, _config.MaxTextLength);
 
         return projected with
         {

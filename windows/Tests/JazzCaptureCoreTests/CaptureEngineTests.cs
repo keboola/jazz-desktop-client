@@ -854,6 +854,34 @@ public sealed class CaptureEngineTests : IDisposable
         Assert.Equal(2L, (long?)events[2]["secretsMasked"]);
     }
 
+    [Theory]
+    [InlineData(
+        "export SLACK_TOKEN xoxb-123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx",
+        "export SLACK_TOKEN [SECRET]")]
+    [InlineData(
+        "token 1234567-89012345-aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0dE3fG6hJ9k",
+        "token [SECRET]")]
+    public void SecretsWithLongDigitRunsInTypedTextAreMaskedBeforeDigitMasking(string typed, string expected)
+    {
+        // Digit masking first would turn the 7+ digit runs into '•', and the token rules would no
+        // longer match.
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = typed,
+            TargetRole = "Edit",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject typedEvent = ActivityPayloads(engine)[1];
+        Assert.Equal(expected, (string?)typedEvent["value"]);
+        Assert.Equal(1L, (long?)typedEvent["secretsMasked"]);
+        Assert.True((bool?)typedEvent["inputMasked"]);
+    }
+
     [Fact]
     public void SecretsMaskedIsOmittedWhenNothingWasReplaced()
     {
