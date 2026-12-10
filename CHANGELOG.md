@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.27.0 — Enrolled devices know their Area (unreleased)
+## v0.27.0 — Enrolled devices know their Area (2026-12-10)
+
+- **Windows masks secrets in typed text, window titles and URLs (#148).** Before, only password fields, labels, e-mail addresses and digit runs were masked, so an API key or token typed into a normal field went out unchanged. The client now checks typed text, titles and URLs against the shared rules in `contract/secret-rules.json` and replaces a match with `[SECRET]`. Typed text is checked before digit runs are masked, so a token with a long number in it is still found.
+- **A label can carry its finished state (#151).** When a label ends, the client asks what the finished state looks like. The text goes into the optional `labelEndState` field of the `label_end` event (at most 1000 characters) and into `endState` of the archive label.
+- **The recording mode comes from the client policy (Windows, #128).** `client-policy.json` sets `continuous` (always on) or `session` (manual start and stop).
+- **Each company sets its own command center URL (Windows, #129).** The binaries no longer contain a command center URL. The MSI property `JAZZ_COMMAND_CENTER_URL` or the managed policy `CommandCenterUrl` sets it.
+- **Less disk and CPU load during recording (Windows).** Pointer gestures in the same window get at most one screenshot every 800 ms (#142). Finished journal files are merged during a recording (#143), and the journal is written at most once per second (#146), so a crash can lose at most the last second of events. The tray icon shows before crash recovery runs (#142).
+- **An unreadable window AUMID no longer counts as "not excluded" (Windows, #145).** When the AUMID cannot be read and the denylist is not empty, the event gets no owner instead of a possibly excluded one.
+- **The release MSI safety check refuses device bundles and secret files (#141).**
 
 - **Windows records only when the company policy and the person allow it (#133).** The client reads
   the capture mode, the consent policy and the consent texts from `GET /device/policy` and builds none

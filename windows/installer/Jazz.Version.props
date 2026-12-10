@@ -20,8 +20,8 @@
          Windows Installer compares only these three fields, so every field must be numeric and the
          triple must increase for a newer build to replace an older one. -->
     <JazzVersionMajor>0</JazzVersionMajor>
-    <JazzVersionMinor>26</JazzVersionMinor>
-    <JazzVersionPatch>26</JazzVersionPatch>
+    <JazzVersionMinor>27</JazzVersionMinor>
+    <JazzVersionPatch>0</JazzVersionPatch>
     <JazzProductVersion>$(JazzVersionMajor).$(JazzVersionMinor).$(JazzVersionPatch)</JazzProductVersion>
 
     <!--
