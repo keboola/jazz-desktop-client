@@ -1170,6 +1170,57 @@ public sealed class CaptureEngineTests : IDisposable
     }
 
     [Fact]
+    public void AnEndStateIsRecordedOnTheClosingBoundaryAndOnTheLabel()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel("  All orders are booked and the list has no open items.  ");
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject[] events = ActivityPayloads(engine);
+        Assert.Null(events[1]["labelEndState"]);
+        Assert.Equal("label_end", (string?)events[2]["eventType"]);
+        Assert.Equal(
+            "All orders are booked and the list has no open items.",
+            (string?)events[2]["labelEndState"]);
+
+        JsonObject label = Assert.Single(Labels(engine));
+        var endState = Assert.IsType<JsonObject>(label["endState"]);
+        Assert.Equal("All orders are booked and the list has no open items.", (string?)endState["text"]);
+        Assert.Equal((string?)events[2]["timestamp"], (string?)endState["declaredAt"]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void ASkippedEndStateLeavesNoTrace(string? skipped)
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel(skipped);
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        Assert.All(ActivityPayloads(engine), payload => Assert.False(payload.ContainsKey("labelEndState")));
+        Assert.False(Assert.Single(Labels(engine)).ContainsKey("endState"));
+    }
+
+    [Fact]
+    public void ALongEndStateIsBoundedToTheContractLimit()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel(new string('x', 5000));
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        string text = (string)Assert.IsType<JsonObject>(Assert.Single(Labels(engine))["endState"])["text"]!;
+        Assert.Equal(1000, text.Length);
+        Assert.EndsWith(Redaction.TruncationSuffix, text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void EndingALabelWithoutOneOpenChangesNothing()
     {
         CaptureEngine engine = CaptureEngine.Start(Config());

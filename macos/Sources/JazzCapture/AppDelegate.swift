@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let controller = CaptureController()
     private let connection = KeboolaConnection()
     private let labelPanel = LabelPanelController()
+    /// Whether the end-state question is on screen; guards against a second one.
+    private var endStatePromptOpen = false
     private let bdmWorkshop = BdmWorkshopController()
     private let coachPanel = CaptureCoachPanel()
     /// Drives the live BDM canvas in the main window during a workshop (set on workshop start,
@@ -58,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 name: label,
                 userSelectedProcess: pickedProcess)
         }
-        labelPanel.onEnd = { [weak self] in self?.controller.endLabel() }
+        labelPanel.onEnd = { [weak self] in self?.endLabelAskingEndState() }
         labelPanel.registerHotKey()
         coachPanel.onAnswer = { [weak self] in self?.controller.answerCoach($0) }
         coachPanel.onSpokenAnswer = { [weak self] in self?.controller.answerCoachSpoken() }
@@ -593,6 +595,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             bdmWorkshop.finish()
         } else if controller.isCapturing {
             capturePausedByUser = true
+            // A user stop with a label open asks the end-state question first.
+            if controller.currentLabel != nil { endLabelAskingEndState() }
             controller.stop()
         } else {
             capturePausedByUser = false
@@ -682,8 +686,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// End the open bracketed label directly from the menu (mirrors ⌥⌘L while a label is open).
     @objc private func endLabel() {
-        controller.endLabel()
+        endLabelAskingEndState()
         rebuildMenu()
+    }
+
+    /// Asks what the finished state looks like, then ends the open label with the answer. The label
+    /// (and its microphone, when it records) stays open while the question is on screen, so the
+    /// user can also say the answer aloud. Skip ends the label without an end state.
+    private func endLabelAskingEndState() {
+        guard !endStatePromptOpen, controller.isCapturing,
+            let labelId = controller.currentLabelId,
+            let labelName = controller.currentLabel
+        else { return }
+        endStatePromptOpen = true
+        defer { endStatePromptOpen = false }
+        let endState = LabelEndStatePrompt.ask(labelName: labelName)
+        // The modal loop keeps the menu working, so the capture may have stopped or the label
+        // changed under the prompt. End only the label the question was about.
+        guard controller.isCapturing, controller.currentLabelId == labelId else { return }
+        controller.endLabel(endState: endState)
     }
 
     /// Anchor the next capture to the default "General" Area — clears the sticky pick so the

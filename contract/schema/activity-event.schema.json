@@ -204,6 +204,12 @@
       "type": "string",
       "description": "Human-readable name of the active label (e.g. 'sales commissions'), as declared by the user at label start. Stamped onto every event captured while the label is open; absent when no label is active."
     },
+    "labelEndState": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "The user's own description of the finished state of the label (what 'done' looks like), typed when the label is ended. Set only on 'label_end' events; absent when the user skipped the question or the label was closed without asking (quit, or a new label replacing it). Projected as the OTLP attribute 'label.end_state', which is omitted when this field is absent."
+    },
     "processId": {
       "type": "string",
       "description": "Stable id of the Process (from the Area's process inventory) this bracketed segment demonstrates; stamped per label like labelId. Segment-scoped. Absent/'' when the segment isn't anchored to a process. The session's Area is carried as the 'area.id' OTLP attribute (session-scoped, like session.kind), not an event field. See docs/adr/0002-scope-hierarchy.md."

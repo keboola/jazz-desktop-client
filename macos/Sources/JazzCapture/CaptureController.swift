@@ -56,7 +56,7 @@ final class CaptureController: ObservableObject {
     @Published private(set) var currentLabel: String?
     /// Stable id of the active label, minted at ``startLabel(name:)`` and stamped (with
     /// ``currentLabel``) onto every event captured while the label is open; nil when none.
-    private var currentLabelId: String?
+    private(set) var currentLabelId: String?
     /// Guided capture (ADR 0002): the Area's declared process inventory, fetched once per capture
     /// session from the Area registry (``RegistryFetcher``) right after ``start()``. Empty = Explore
     /// mode (no registry / no Area / fetch failed) — the label panel then behaves exactly as before.
@@ -2847,8 +2847,10 @@ final class CaptureController: ObservableObject {
     /// kick a label-scoped narration upload (per-label filename + Files tag `label:<id>`, the
     /// narration record carrying the label fields). No-op when no label is open. Called on
     /// ⌥⌘L while a label is active, on auto-end by ``startLabel(name:)``, and on stop/quit.
+    /// `endState` is the user's description of the finished state, or nil when they skipped the
+    /// question or were not asked; it is trimmed and bounded by ``LabelEndState/sanitize(_:)``.
     @discardableResult
-    func endLabel() -> String? {
+    func endLabel(endState: String? = nil) -> String? {
         guard let labelId = currentLabelId, let labelName = currentLabel else { return nil }
         // A completed click physically preceded this boundary even if publication was delayed by
         // the bounded double-click window.
@@ -2921,6 +2923,7 @@ final class CaptureController: ObservableObject {
                 url: "app://session",
                 labelId: labelId,
                 label: labelName,
+                labelEndState: LabelEndState.sanitize(endState),
                 processId: processId,
                 process: processName
             ))

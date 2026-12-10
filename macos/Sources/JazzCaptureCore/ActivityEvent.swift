@@ -115,6 +115,9 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
     public var labelId: String?
     /// Human-readable name of the active label; nil when no label is active.
     public var label: String?
+    /// What the finished state looks like, in the user's own words. Set only on `label_end`, and
+    /// only when the user answered. Projected as `label.end_state`.
+    public var labelEndState: String?
     /// Stable id of the Process (from the Area's inventory) this bracketed segment demonstrates —
     /// stamped per label, like `labelId` (the capture-side wiring lands with the Guided picker, a
     /// later phase; this carrier just defines the field). nil when the segment isn't process-anchored.
@@ -153,6 +156,7 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
         audioFileId: String? = nil,
         labelId: String? = nil,
         label: String? = nil,
+        labelEndState: String? = nil,
         processId: String? = nil,
         process: String? = nil,
         screenshotDataUrl: String? = nil
@@ -181,6 +185,7 @@ public struct ActivityEvent: Codable, Sendable, Equatable {
         self.audioFileId = audioFileId
         self.labelId = labelId
         self.label = label
+        self.labelEndState = labelEndState
         self.processId = processId
         self.process = process
         self.screenshotDataUrl = screenshotDataUrl
