@@ -408,9 +408,10 @@ public sealed class TrayHost : IDisposable
         }
 
         // Narration off ends an open label at once, so its clip stops now.
-        if (!operations.CaptureNarration && _capturing && _engine is { IsNarrationRecording: true })
+        if (VoiceConsent.PolicyEndsNarratedLabel(
+                operations.CaptureNarration, _capturing, _engine?.IsNarrationRecording == true))
         {
-            EndLabel();
+            EndLabelForPolicy();
         }
 
         if (operations.VoiceConsentEpoch is int epoch)
@@ -777,8 +778,10 @@ public sealed class TrayHost : IDisposable
     public void DeclareLabel()
     {
         // A second prompt stacked on the first is the same nested-pump hazard one step further on:
-        // the menu item stays enabled while the dialog owns the screen.
-        if (!_capturing || _coordinator is null || _labelPromptOpen || _engine?.OpenLabel is not null)
+        // the menu item stays enabled while the dialog owns the screen. The end-state prompt can
+        // outlive its label when the device policy ends it, so it blocks a new label too.
+        if (!_capturing || _coordinator is null || _labelPromptOpen || _endStatePromptOpen
+            || _engine?.OpenLabel is not null)
         {
             return;
         }
@@ -891,6 +894,27 @@ public sealed class TrayHost : IDisposable
         {
             coordinator.SubmitLabelEnd(endState);
         }
+        RefreshStatus();
+    }
+
+    /// <summary>
+    /// Closes the open label for the device policy: no end-state prompt and no end state, so the
+    /// microphone stops at once.
+    /// </summary>
+    /// <remarks>
+    /// This also works while the user's end-state prompt is open. The prompt then closes a label
+    /// that is already ended, so <see cref="EndLabel"/> drops its answer.
+    /// </remarks>
+    private void EndLabelForPolicy()
+    {
+        if (_coordinator is not { } coordinator || _engine?.OpenLabel is null)
+        {
+            return;
+        }
+
+        _voiceOnOpenLabel = false;
+        _micStartWarned = false;
+        coordinator.SubmitLabelEnd();
         RefreshStatus();
     }
 
@@ -1518,7 +1542,7 @@ public sealed class TrayHost : IDisposable
         _withdrawConsentItem.Available = _consent.CanWithdraw;
         _giveConsentItem.Available = _consent.CanGiveConsent;
         _labelStatusItem.Available = open is not null;
-        _declareLabelItem.Enabled = recording && open is null;
+        _declareLabelItem.Enabled = recording && open is null && !_endStatePromptOpen;
         _endLabelItem.Available = open is not null;
         if (open is not null)
         {
