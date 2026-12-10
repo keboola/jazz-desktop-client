@@ -41,6 +41,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var capturePausedByUser = false
     /// The recording mode last applied, to react to a change from the server or the profile.
     private var appliedRecordingMode: RecordingMode?
+    /// Capture at launch starts session mode once per run, as on Windows. After that a session-mode
+    /// capture starts only from the menu.
+    private var captureAtLaunchUsed = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // An LSUIElement (menu-bar) app has no main menu by default, so ⌘C/⌘V/⌘A never reach the
@@ -624,10 +627,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if bdmWorkshop.isRunning { bdmWorkshop.finish() } else { controller.stop() }
         }
         let mode = effectiveRecordingMode().mode
-        if let previous = appliedRecordingMode, previous != mode {
-            if mode == .session, controller.isCapturing, !bdmWorkshop.isRunning {
-                controller.stop()
-            }
+        if let previous = appliedRecordingMode, previous != mode, mode == .session {
+            // Session mode does not restart what it stopped through capture at launch.
+            captureAtLaunchUsed = true
+            if controller.isCapturing, !bdmWorkshop.isRunning { controller.stop() }
         }
         appliedRecordingMode = mode
         autoStartCaptureIfEnabled()
@@ -644,7 +647,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard ConsentCoordinator.shared.mayRecord else { return }
         let captureAtLaunch = ManagedSettings.captureAtLaunch.effective(
             userChoice: AgentSettings.shared.continuousCapture)
-        let wanted = effectiveRecordingMode().mode == .continuous || captureAtLaunch
+        let continuous = effectiveRecordingMode().mode == .continuous
+        let wanted = continuous || (captureAtLaunch && !captureAtLaunchUsed)
         guard
             shouldAutoStartCapture(
                 continuousCapture: wanted,
@@ -653,6 +657,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 accessibilityGranted: Permissions.status(.accessibility) == .granted
             )
         else { return }
+        if !continuous { captureAtLaunchUsed = true }
         controller.start()
         rebuildMenu()
     }
