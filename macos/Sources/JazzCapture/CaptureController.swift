@@ -244,7 +244,11 @@ final class CaptureController: ObservableObject {
     var maskSecrets = true
     /// Capture options and exclusions from the server's device policy. Read at each capture start;
     /// the defaults change nothing.
-    var deviceOperations = DeviceOperations.default
+    var deviceOperations = DeviceOperations.default {
+        // Enforced exclusions apply at once, also to a running capture (in continuous mode capture
+        // may run for days without a restart).
+        didSet { policy.enforced = RedactionPolicy(enforced: deviceOperations.enforcedExcludedApps).enforced }
+    }
     /// Exact policy version frozen into the currently open Jazz Archive session. Artifact
     /// privacy must use this value rather than a second hard-coded interpretation.
     private var capturePolicyVersion = ""
@@ -640,7 +644,7 @@ final class CaptureController: ObservableObject {
 
         // Capture the whole desktop for this session, minus the privacy denylist.
         policy = RedactionPolicy(
-            denylist: settings.denylist.union(operations.enforcedExcludedApps))
+            denylist: settings.denylist, enforced: operations.enforcedExcludedApps)
         // Modality policy is frozen for the capture. TCC availability may still transition while
         // recording and is recorded independently as canonical capability evidence.
         screenCaptureEnabledByPolicy = screenshotsRequested
@@ -1645,7 +1649,7 @@ final class CaptureController: ObservableObject {
                 policyVersion: policyVersion,
                 consentedAt: meta.startedAt,
                 modalities: modalities,
-                excludedApplications: policy.denylist.sorted(),
+                excludedApplications: policy.allEntries,
                 businessDataCapture: false),
             clock: JazzArchiveClock(
                 wallClock: "system", timeZone: TimeZone.current.identifier),
@@ -1924,7 +1928,7 @@ final class CaptureController: ObservableObject {
                     let shot = await ScreenCapture.focusedWindowShot(
                         bundleID: screenshotBundleID,
                         targetRect: pointerRect,
-                        privacyDenylist: context.policy.denylist,
+                        privacy: context.policy,
                         requireWindowAtTarget: true)
                     return Task.isCancelled ? .unavailable(.cancelled) : shot
                 }
@@ -1997,7 +2001,7 @@ final class CaptureController: ObservableObject {
                         targetRect:
                             sample.kind == .drag
                             ? pointerRect : ax?.frame ?? pointerRect,
-                        privacyDenylist: context.policy.denylist,
+                        privacy: context.policy,
                         requireWindowAtTarget: true)
                     guard !Task.isCancelled else {
                         return .omitted(
@@ -2264,7 +2268,7 @@ final class CaptureController: ObservableObject {
         let screenshot = await ScreenCapture.focusedWindowShot(
             bundleID: bundleID,
             targetRect: targetHint.rect,
-            privacyDenylist: policy.denylist,
+            privacy: policy,
             requireWindowAtTarget: targetHint.requireWindowAtTarget)
         return preparedScreenshotOutcome(
             event,

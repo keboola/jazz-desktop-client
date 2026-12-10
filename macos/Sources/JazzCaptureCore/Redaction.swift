@@ -5,17 +5,41 @@ import Foundation
 /// excludes (password managers, banking, …). Secure fields are always masked on top of this.
 /// Consent is at the session level — the user explicitly starts/stops capture.
 public struct RedactionPolicy: Sendable {
+    /// The person's exclusions: exact bundle ids.
     public var denylist: Set<String>
+    /// The exclusions the administrator enforces through the device policy
+    /// (`protection.enforcedExcludedApps`). The server sends the same list to Windows, so they match
+    /// like `ApplicationDenylist` there: an entry excludes every bundle id that contains it,
+    /// ignoring case (`1password` excludes `com.1password.1password`).
+    public var enforced: [String]
 
-    public init(denylist: Set<String> = []) {
+    public init(denylist: Set<String> = [], enforced: [String] = []) {
         self.denylist = denylist
+        self.enforced = enforced
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
-    /// Capture every app except those on the denylist. A nil bundle id can't be attributed,
-    /// so it is skipped.
+    /// Capture every app except those on the denylist or matched by an enforced entry. A nil
+    /// bundle id can't be attributed, so it is skipped.
     public func isCaptureAllowed(bundleID: String?) -> Bool {
         guard let bundleID, !bundleID.isEmpty else { return false }
-        return !denylist.contains(bundleID)
+        return !denylist.contains(bundleID) && !matchesEnforced(bundleID)
+    }
+
+    public func matchesEnforced(_ bundleID: String) -> Bool {
+        enforced.contains { bundleID.range(of: $0, options: .caseInsensitive) != nil }
+    }
+
+    /// The exact denylist plus every bundle id of `candidates` that an enforced entry matches, for
+    /// filters that need concrete bundle ids (the screenshot display fallback).
+    public func deniedBundleIDs(among candidates: Set<String>) -> Set<String> {
+        denylist.union(candidates.filter(matchesEnforced))
+    }
+
+    /// Every entry, for the capture policy that the archive records.
+    public var allEntries: [String] {
+        Array(denylist.union(enforced)).sorted()
     }
 
     /// Re-evaluate after Accessibility resolves the real owner. The actual owner always wins over
