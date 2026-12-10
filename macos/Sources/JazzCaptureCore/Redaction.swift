@@ -92,6 +92,26 @@ public enum Sensitivity {
             wasMasked: noEmail != value || noLongDigits != noEmail)
     }
 
+    /// The typed-text pipeline with secret masking: the scanner reads the raw text first, then the
+    /// e-mail and digit-run masks and the length cap apply. In the other order the digit mask
+    /// changes a token id of 7 or more digits, and the `keboola-token` rule no longer matches the
+    /// secret after it. `scanner` nil means secret masking is off.
+    public static func redactTypedScanningSecrets(
+        _ value: String?,
+        scanner: SecretScanner?,
+        maxLength: Int = 200
+    ) -> (redaction: TypedTextRedaction, secretsMasked: Int)? {
+        guard let value else { return nil }
+        let scanned = scanner?.scan(value, field: .typedText)
+        guard let redaction = redactTypedWithDisposition(scanned?.text ?? value, maxLength: maxLength)
+        else { return nil }
+        let secrets = scanned?.count ?? 0
+        return (
+            TypedTextRedaction(value: redaction.value, wasMasked: redaction.wasMasked || secrets > 0),
+            secrets
+        )
+    }
+
     /// Admit rendered AX read-back only for the same non-sensitive field whose keystrokes are
     /// buffered. A focus change followed by Enter/shortcut must not replace an ordinary typing run
     /// with the complete value of a different field, especially a password field.

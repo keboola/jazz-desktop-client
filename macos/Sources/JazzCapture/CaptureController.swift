@@ -2465,19 +2465,18 @@ final class CaptureController: ObservableObject {
         typingFront = nil
         typingTarget = nil
         typingKey = nil
-        // The scan runs before the length cap, so the cap cannot leave part of a secret behind.
-        guard let redaction = Sensitivity.redactTypedWithDisposition(raw, maxLength: .max)
+        guard
+            let typed = Sensitivity.redactTypedScanningSecrets(
+                raw, scanner: maskSecrets ? SecretScanner.shared : nil)
         else { return }
-        var secrets = 0
-        let value = Sensitivity.sanitize(scanSecrets(redaction.value, .typedText, &secrets))
         append(
             buildKeyboardEvent(
                 type: .input,
-                value: value,
+                value: typed.redaction.value,
                 target: target,
                 front: front,
-                masked: redaction.wasMasked || secrets > 0,
-                secretsMasked: secrets))
+                masked: typed.redaction.wasMasked,
+                secretsMasked: typed.secretsMasked))
     }
 
     /// ``SecretScanner`` output when `maskSecrets` is on; adds its replacements to `secrets`.

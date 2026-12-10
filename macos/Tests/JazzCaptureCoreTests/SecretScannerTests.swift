@@ -135,6 +135,35 @@ final class SecretScannerTests: XCTestCase {
 
         XCTAssertEqual(result, SecretScanResult(text: "[SECRET]", count: 1))
     }
+
+    /// The typed-text pipeline of the app: a Keboola token whose id has 7 digits must be masked,
+    /// although the digit-run mask also matches that id.
+    func testTypedPipelineMasksTokenWithSevenDigitId() throws {
+        let token = "1234567-56789-aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0dE3fG6hJ9k"
+        let typed = try XCTUnwrap(
+            Sensitivity.redactTypedScanningSecrets("token " + token, scanner: SecretScanner.shared))
+        XCTAssertEqual(typed.redaction.value, "token [SECRET]")
+        XCTAssertTrue(typed.redaction.wasMasked)
+        XCTAssertEqual(typed.secretsMasked, 1)
+        XCTAssertFalse(typed.redaction.value.contains("aB3dE6gH9jK2mN5pQ8sT"))
+    }
+
+    func testTypedPipelineKeepsDigitAndEmailMasks() throws {
+        let typed = try XCTUnwrap(
+            Sensitivity.redactTypedScanningSecrets(
+                "call 1234567 or a@b.cz", scanner: SecretScanner.shared))
+        XCTAssertEqual(typed.redaction.value, "call ••••••• or •••@•••")
+        XCTAssertTrue(typed.redaction.wasMasked)
+        XCTAssertEqual(typed.secretsMasked, 0)
+    }
+
+    func testTypedPipelineWithoutScannerOnlyRedacts() throws {
+        let typed = try XCTUnwrap(
+            Sensitivity.redactTypedScanningSecrets("order 42", scanner: nil))
+        XCTAssertEqual(typed.redaction.value, "order 42")
+        XCTAssertFalse(typed.redaction.wasMasked)
+        XCTAssertEqual(typed.secretsMasked, 0)
+    }
 }
 
 /// Seeded generator, so the noise inputs are the same on every run.
