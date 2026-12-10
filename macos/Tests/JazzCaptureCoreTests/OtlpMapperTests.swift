@@ -262,6 +262,22 @@ final class OtlpMapperTests: XCTestCase {
         XCTAssertEqual(attrs["document.url"], .string("https://example.com/customers/123"))
     }
 
+    func testSecretsMaskedMapsToAnIntAttribute() {
+        let event = ActivityEvent(
+            sessionId: "s-test-1",
+            eventId: "s-test-1-3",
+            timestamp: "2026-06-13T10:00:00Z",
+            eventType: "input",
+            url: "app://com.apple.TextEdit",
+            value: "deploy with [SECRET] now",
+            inputMasked: true,
+            secretsMasked: 1
+        )
+        let attrs = attributeDict(OtlpMapper.logRecord(for: event, in: context).attributes)
+        XCTAssertEqual(attrs["secrets_masked"], .int(1))
+        XCTAssertEqual(attrs["input_masked"], .bool(true))
+    }
+
     func testNewFieldsCodableRoundTrip() throws {
         let event = ActivityEvent(
             sessionId: "s", eventId: "e", timestamp: "2026-06-13T10:00:00Z", eventType: "click",
@@ -339,7 +355,7 @@ final class OtlpMapperTests: XCTestCase {
             ])
         // Numerics: the keys must be ABSENT (never ""), or Keboola column typing corrupts.
         for key in [
-            "sequence",
+            "sequence", "secrets_masked",
             "target.boundingBox.x", "target.boundingBox.y",
             "target.boundingBox.width", "target.boundingBox.height",
             "viewport.width", "viewport.height", "viewport.scrollX", "viewport.scrollY",

@@ -20,8 +20,18 @@ echo "[build] swift build -c release --scratch-path $SCRATCH"
 swift build -c release --scratch-path "$SCRATCH"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/JazzCapture"
+# MSAL (Entra ID sign-in) is a dynamic framework from a SwiftPM binary target. SwiftPM leaves it
+# next to the binary; the app loads it from Contents/Frameworks.
+if [ ! -d "$SCRATCH/release/MSAL.framework" ]; then
+    echo "error: $SCRATCH/release/MSAL.framework is missing after the build" >&2
+    exit 1
+fi
+ditto "$SCRATCH/release/MSAL.framework" "$APP/Contents/Frameworks/MSAL.framework"
+if ! otool -l "$APP/Contents/MacOS/JazzCapture" | grep -q "@executable_path/../Frameworks"; then
+    install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/JazzCapture"
+fi
 
 # Git-stamped version so every build is identifiable in Settings (no more "am I on the old app?").
 # Short = product version; build = <commit-count>.<short-hash>[+] (+ marks an uncommitted tree).
@@ -56,6 +66,19 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+
+# Built-in Entra ID enrollment target (not secrets; the same for every customer). Empty means none:
+# the client then uses Entra ID enrollment only when a configuration profile or a user preference
+# sets EnrollmentServerUrl, EntraClientId and EntraApiId (see packaging/jazz-capture.mobileconfig).
+for pair in "JazzDefaultEnrollmentServerUrl:${JAZZ_DEFAULT_ENROLLMENT_SERVER_URL:-}" \
+    "JazzDefaultEntraClientId:${JAZZ_DEFAULT_ENTRA_CLIENT_ID:-}" \
+    "JazzDefaultEntraApiId:${JAZZ_DEFAULT_ENTRA_API_ID:-}"; do
+    key="${pair%%:*}"
+    value="${pair#*:}"
+    if [ -n "$value" ]; then
+        plutil -insert "$key" -string "$value" "$APP/Contents/Info.plist"
+    fi
+done
 
 # Enrollment trust is public key material, but it must arrive out of band from the copied bundle
 # and be covered by the app's code signature. The deployment-owned plist has exactly these fields:

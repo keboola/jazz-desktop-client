@@ -46,6 +46,34 @@ final class RedactionTests: XCTestCase {
         XCTAssertFalse(policy.isCaptureAllowed(bundleID: nil))
     }
 
+    /// Enforced entries come from the device policy that Windows also gets, so they match as the
+    /// Windows `ApplicationDenylist` does: a case-insensitive part of the bundle id.
+    func testEnforcedEntriesMatchAPartOfTheBundleIdIgnoringCase() {
+        let policy = RedactionPolicy(denylist: [], enforced: ["1password", " Bitwarden ", ""])
+        XCTAssertFalse(policy.isCaptureAllowed(bundleID: "com.1password.1password"))
+        XCTAssertFalse(policy.isCaptureAllowed(bundleID: "com.1Password.1password7"))
+        XCTAssertFalse(policy.isCaptureAllowed(bundleID: "com.bitwarden.desktop"))
+        XCTAssertTrue(policy.isCaptureAllowed(bundleID: "com.apple.finder"))
+        XCTAssertFalse(policy.isCaptureAllowed(
+            preliminaryBundleID: "com.apple.finder",
+            actualOwnerBundleID: "com.bitwarden.desktop"))
+        XCTAssertEqual(policy.enforced, ["1password", "Bitwarden"])
+    }
+
+    /// The person's own entries stay exact bundle ids.
+    func testUserEntriesStayExact() {
+        let policy = RedactionPolicy(denylist: ["com.1password.1password"])
+        XCTAssertTrue(policy.isCaptureAllowed(bundleID: "com.1password.1password7"))
+    }
+
+    func testDeniedBundleIdsForTheScreenshotFilter() {
+        let policy = RedactionPolicy(denylist: ["com.example.exact"], enforced: ["1password"])
+        XCTAssertEqual(
+            policy.deniedBundleIDs(among: ["com.1password.1password", "com.apple.finder"]),
+            ["com.example.exact", "com.1password.1password"])
+        XCTAssertEqual(policy.allEntries, ["1password", "com.example.exact"])
+    }
+
     func testEmptyDenylistCapturesEverything() {
         let policy = RedactionPolicy(denylist: [])
         XCTAssertTrue(policy.isCaptureAllowed(bundleID: "com.apple.finder"))

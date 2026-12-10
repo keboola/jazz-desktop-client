@@ -312,6 +312,12 @@ struct SettingsView: View {
                     Text("Live OTLP + Files compatibility")
                         .tag(JazzCaptureDeliveryPolicy.liveCompatibility)
                 }
+                .disabled(AgentSettings.shared.deliveryPolicyIsManaged)
+                if AgentSettings.shared.deliveryPolicyIsManaged {
+                    Text("Set by your organization (configuration profile or work-account enrollment).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text(
                     store.deliveryPolicy == .confirmedArchive
                         ? "Nothing is streamed while you record. Stop saves locally; explicit review confirmation queues one immutable Jazz Archive."

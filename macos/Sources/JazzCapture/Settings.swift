@@ -40,6 +40,7 @@ final class AgentSettings {
         static let lastAreaId = "lastAreaId"
         static let lastAreaName = "lastAreaName"
         static let lastUpdateCheckAt = "lastUpdateCheckAt"
+        static let entraBundleExpiresAt = "entraBundleExpiresAt.v1"
     }
 
     /// Public Keboola stacks used only as backward-compatible token-verify fallbacks. New device
@@ -210,14 +211,37 @@ final class AgentSettings {
     }
     var deviceTokenExpiresAt: String { archiveEnrollmentRouting?.expiresAt ?? "" }
 
-    /// Local-first confirmation is the default. The legacy live projection is opt-in and can be
-    /// rolled back without changing canonical archive/capture/event/artifact identities.
+    /// The effective delivery: a configuration profile's `DeliveryPolicy` decides first; a Mac
+    /// whose device bundle came through Entra ID then delivers live, as the Windows client does;
+    /// otherwise the user's own choice, which defaults to local-first confirmation. Every mode keeps
+    /// the same canonical archive/capture/event/artifact identities.
     var deliveryPolicy: JazzCaptureDeliveryPolicy {
         get {
-            defaults.string(forKey: Key.deliveryPolicy)
-                .flatMap(JazzCaptureDeliveryPolicy.init(rawValue:)) ?? .confirmedArchive
+            let live = EffectiveDelivery.usesLiveDelivery(
+                managed: ManagedSettings.deliveryPolicy,
+                entraProvisioned: entraBundleExpiresAt != nil,
+                userChoiceIsLive: userDeliveryPolicy == .liveCompatibility)
+            return live ? .liveCompatibility : .confirmedArchive
         }
         set { defaults.set(newValue.rawValue, forKey: Key.deliveryPolicy) }
+    }
+
+    /// The choice in Settings, before the profile and Entra ID enrollment apply.
+    var userDeliveryPolicy: JazzCaptureDeliveryPolicy {
+        defaults.string(forKey: Key.deliveryPolicy)
+            .flatMap(JazzCaptureDeliveryPolicy.init(rawValue:)) ?? .confirmedArchive
+    }
+
+    /// True when the Settings choice has no effect: a profile or Entra ID enrollment decides.
+    var deliveryPolicyIsManaged: Bool {
+        ManagedSettings.deliveryPolicy != nil || entraBundleExpiresAt != nil
+    }
+
+    /// When the device bundle that Entra ID enrollment stored ends. Nil when this Mac has no
+    /// bundle from Entra ID (or it was disconnected).
+    var entraBundleExpiresAt: Date? {
+        get { defaults.object(forKey: Key.entraBundleExpiresAt) as? Date }
+        set { defaults.set(newValue, forKey: Key.entraBundleExpiresAt) }
     }
 
     var archiveUploadScope: JazzArchiveUploadScope? {

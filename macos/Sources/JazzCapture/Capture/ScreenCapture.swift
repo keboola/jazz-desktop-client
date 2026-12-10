@@ -93,7 +93,7 @@ enum ScreenCapture {
     static func focusedWindowShot(
         bundleID: String?,
         targetRect: CGRect? = nil,
-        privacyDenylist: Set<String>,
+        privacy: RedactionPolicy,
         requireWindowAtTarget: Bool = false,
         budgetNanoseconds: UInt64 = captureBudgetNanoseconds
     ) async -> Attempt {
@@ -108,7 +108,7 @@ enum ScreenCapture {
             await captureImage(
                 bundleID: bundleID,
                 targetRect: targetRect,
-                privacyDenylist: privacyDenylist,
+                privacy: privacy,
                 requireWindowAtTarget: requireWindowAtTarget)
         }
         let frame: CapturedFrame
@@ -208,7 +208,7 @@ enum ScreenCapture {
     private static func captureImage(
         bundleID: String?,
         targetRect: CGRect?,
-        privacyDenylist: Set<String>,
+        privacy: RedactionPolicy,
         requireWindowAtTarget: Bool
     ) async -> CapturedFrame? {
         do {
@@ -231,6 +231,9 @@ enum ScreenCapture {
                 let displayGeometries = content.displays.map {
                     DisplayGeometry(displayID: $0.displayID, frame: $0.frame)
                 }
+                let runningBundleIDs = Set(
+                    NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+                let shareableBundleIDs = Set(content.applications.map(\.bundleIdentifier))
                 guard
                     let displayID = selectedDisplayID(
                         displayGeometries,
@@ -239,12 +242,10 @@ enum ScreenCapture {
                         $0.displayID == displayID
                     }),
                     let excludedBundleIDs = displayFallbackExcludedBundleIDs(
-                        denylist: privacyDenylist,
-                        runningBundleIDs: Set(
-                            NSWorkspace.shared.runningApplications.compactMap(
-                                \.bundleIdentifier)),
-                        shareableBundleIDs: Set(
-                            content.applications.map(\.bundleIdentifier)))
+                        denylist: privacy.deniedBundleIDs(
+                            among: runningBundleIDs.union(shareableBundleIDs)),
+                        runningBundleIDs: runningBundleIDs,
+                        shareableBundleIDs: shareableBundleIDs)
                 else {
                     // A display frame can contain windows from every application. If every
                     // currently-running denylisted bundle cannot be represented in the SCK filter,

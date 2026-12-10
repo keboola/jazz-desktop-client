@@ -36,6 +36,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var updateTimer: Timer?
     /// Prevent duplicate workshop starts while the short server capability handshake is in flight.
     private var bdmCapabilityCheckInFlight = false
+    /// The person stopped a capture that the recording mode or capture at launch started. Kept
+    /// for this run only: the next launch starts capture again.
+    private var capturePausedByUser = false
+    /// The recording mode last applied, to react to a change from the server or the profile.
+    private var appliedRecordingMode: RecordingMode?
+    /// Capture at launch starts session mode once per run, as on Windows. After that a session-mode
+    /// capture starts only from the menu.
+    private var captureAtLaunchUsed = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // An LSUIElement (menu-bar) app has no main menu by default, so ⌘C/⌘V/⌘A never reach the
@@ -186,6 +194,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // Unattended token renewal starts after any launch reconnect, so it reads the
             // credential that reconnect may just have re-proved rather than racing it.
             tokenRenewer.start()
+            // Entra ID enrollment fetches and renews the device bundle when a profile, a user
+            // preference or this build names the Jazz server and the Entra registrations.
+            EntraProvisioner.shared.importBundle = { [weak self] text in
+                let accepted = await self?.connection.importEnrollmentReveal(text) ?? false
+                // The device id the consent calls need came with the bundle.
+                if accepted { ConsentCoordinator.shared.refreshSoon() }
+                return accepted
+            }
+            EntraProvisioner.shared.onStatusChange = { [weak self] in self?.rebuildMenu() }
+            EntraProvisioner.shared.start()
+            ConsentCoordinator.shared.onVerdict = { [weak self] verdict in
+                self?.applyConsentVerdict(verdict)
+            }
+            ConsentCoordinator.shared.start()
             // Continuous capture (opt-in): once we know we're connected, start capturing
             // automatically so the user just leaves jazz running and brackets work with labels.
             autoStartCaptureIfEnabled()
@@ -360,6 +382,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             e.isEnabled = false
             menu.addItem(e)
         }
+        if let entra = EntraProvisioner.shared.statusLine {
+            let e = NSMenuItem(
+                title: "⚠︎ \(entra)".prefix(110).description, action: nil, keyEquivalent: "")
+            e.isEnabled = false
+            menu.addItem(e)
+        }
         // Tap re-arms: a rising count means the tap callback is too slow (the OS keeps
         // disabling it) — visible here so a capture stall is diagnosable, not silent.
         if controller.tapReArms > 0 {
@@ -372,8 +400,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         menu.addItem(.separator())
 
-        // Not connected yet → the one actionable next step, right in the menu.
-        if !connection.connected {
+        if ConsentCoordinator.shared.isActive {
+            let verdict = ConsentCoordinator.shared.verdict
+            let line = NSMenuItem(
+                title: (verdict?.statusText ?? "Checking the recording policy…").prefix(90).description,
+                action: nil, keyEquivalent: "")
+            line.isEnabled = false
+            menu.addItem(line)
+            let mode = NSMenuItem(
+                title: effectiveRecordingMode().trayDescription, action: nil, keyEquivalent: "")
+            mode.isEnabled = false
+            menu.addItem(mode)
+            if let verdict, verdict.prompt != .none, verdict.offeredText != nil {
+                menu.addItem(menuItem("Answer consent question…", #selector(answerConsentQuestion)))
+            } else if let verdict, verdict.canGiveConsent, verdict.offeredText != nil {
+                menu.addItem(menuItem("Give consent again…", #selector(answerConsentQuestion)))
+            }
+            if verdict?.canWithdraw == true {
+                menu.addItem(menuItem("Withdraw consent", #selector(withdrawConsent)))
+            }
+        }
+        // Entra ID enrollment is configured: the sign-in that collects a missing consent or
+        // account is the next step, not the manual bundle import.
+        if EntraProvisioner.shared.settings != nil
+            && (EntraProvisioner.shared.signInRequired || !connection.connected)
+        {
+            let signIn = NSMenuItem(
+                title: "Sign in with work account…",
+                action: #selector(signInWithWorkAccount), keyEquivalent: "")
+            signIn.target = self
+            menu.addItem(signIn)
+        } else if !connection.connected {
             let connect = NSMenuItem(
                 title: "Connect Keboola (Settings)…",
                 action: #selector(openSettings), keyEquivalent: ""
@@ -517,7 +574,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // A newer release exists (checked at most daily against GitHub Releases) — one
         // unobtrusive item that opens the release page in the browser. No auto-download,
         // no dialogs; absent entirely until an update is actually found.
-        if let release = updateChecker.available {
+        if updateChecker.automaticChecksAllowed, let release = updateChecker.available {
             let update = NSMenuItem(
                 title: "Update available — \(release.tagName)",
                 action: #selector(openReleasePage), keyEquivalent: ""
@@ -540,31 +597,87 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // capture, and hides the panel (same as the panel's own End button).
             bdmWorkshop.finish()
         } else if controller.isCapturing {
+            capturePausedByUser = true
             // A user stop with a label open asks the end-state question first.
             if controller.currentLabel != nil { endLabelAskingEndState() }
             controller.stop()
         } else {
+            capturePausedByUser = false
             controller.start()
         }
         rebuildMenu()
     }
 
-    /// Start capture automatically for the continuous-capture opt-in. Called at launch (after any
-    /// reconnect) and right after a connect. Confirmed-archive mode is fully offline, so a stored
-    /// token is required only for the explicit live compatibility policy.
-    /// Idempotent: never restarts an already-running session (which would mint a new sessionId).
+    /// Device policy first, then the profile's `RecordingMode`, then session.
+    private func effectiveRecordingMode() -> EffectiveRecordingMode {
+        EffectiveRecordingMode.resolve(
+            remotePolicyMode: ConsentCoordinator.shared.isActive
+                ? ConsentCoordinator.shared.verdict?.mode : nil,
+            managedPolicyMode: RecordingMode.parse(ManagedSettings.recordingModeValue))
+    }
+
+    /// Applies what the server decided: consent and the administrator's capture switch stop a
+    /// running capture; a change of recording mode starts or stops capture as on Windows; the
+    /// capture options apply from the next capture start.
+    private func applyConsentVerdict(_ verdict: ConsentVerdict) {
+        let operations = verdict.operations ?? .default
+        controller.deviceOperations = operations
+        updateChecker.automaticChecksAllowed = operations.autoUpdate
+        if !verdict.mayRecord, controller.isCapturing {
+            if bdmWorkshop.isRunning { bdmWorkshop.finish() } else { controller.stop() }
+        }
+        let mode = effectiveRecordingMode().mode
+        if let previous = appliedRecordingMode, previous != mode, mode == .session {
+            // Session mode does not restart what it stopped through capture at launch.
+            captureAtLaunchUsed = true
+            if controller.isCapturing, !bdmWorkshop.isRunning { controller.stop() }
+        }
+        appliedRecordingMode = mode
+        autoStartCaptureIfEnabled()
+        rebuildMenu()
+    }
+
+    /// Start capture automatically: in continuous recording mode, or in session mode with capture at
+    /// launch on (the profile's `CaptureAtLaunch`, else the Settings toggle). Called at launch
+    /// (after any reconnect), after a connect and after each policy change. Confirmed-archive mode
+    /// is fully offline, so a stored token is required only for live delivery.
+    /// Idempotent: never restarts an already-running session (which would create a new sessionId).
     private func autoStartCaptureIfEnabled() {
-        guard !controller.isCapturing else { return }
+        guard !controller.isCapturing, !bdmWorkshop.isRunning, !capturePausedByUser else { return }
+        guard ConsentCoordinator.shared.mayRecord else { return }
+        let captureAtLaunch = ManagedSettings.captureAtLaunch.effective(
+            userChoice: AgentSettings.shared.continuousCapture)
+        let continuous = effectiveRecordingMode().mode == .continuous
+        let wanted = continuous || (captureAtLaunch && !captureAtLaunchUsed)
         guard
             shouldAutoStartCapture(
-                continuousCapture: AgentSettings.shared.continuousCapture,
+                continuousCapture: wanted,
                 deliveryPolicy: AgentSettings.shared.deliveryPolicy,
                 hasStoredToken: connection.hasStoredToken,
                 accessibilityGranted: Permissions.status(.accessibility) == .granted
             )
         else { return }
+        if !continuous { captureAtLaunchUsed = true }
         controller.start()
         rebuildMenu()
+    }
+
+    private func menuItem(_ title: String, _ action: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = self
+        return item
+    }
+
+    @objc private func answerConsentQuestion() {
+        ConsentCoordinator.shared.answerConsentQuestion()
+    }
+
+    @objc private func withdrawConsent() {
+        ConsentCoordinator.shared.withdraw()
+    }
+
+    @objc private func signInWithWorkAccount() {
+        EntraProvisioner.shared.signInInteractively()
     }
 
     @objc private func openLabelPanel() {
@@ -786,6 +899,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func quit() {
         NSApp.terminate(nil)  // applicationShouldTerminate finishes capture + flushes the spool
+    }
+
+    /// Opening Jazz again (Finder, Launchpad, `open -a`) while it runs shows its status, so a
+    /// person whose menu bar hides the Jazz item still reaches it, as on Windows.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { openSettings() }
+        return true
     }
 
     /// Finish capture and let the spool sender settle before dying: `.terminateLater` plus a

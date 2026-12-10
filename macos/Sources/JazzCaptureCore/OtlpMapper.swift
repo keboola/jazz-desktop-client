@@ -253,6 +253,9 @@ public enum OtlpMapper {
         }
         attrs.append(str("gesture_id", event.gestureId ?? ""))
         attrs.append(bool("input_masked", event.inputMasked ?? false))
+        if let secretsMasked = event.secretsMasked {
+            attrs.append(Otlp.KeyValue(key: "secrets_masked", value: .int(Int64(secretsMasked))))
+        }
         attrs.append(bool("is_sensitive", event.isSensitive ?? false))
         attrs.append(str("screenshot_id", event.screenshotId ?? ""))
         attrs.append(str("target.tag", event.target?.tag ?? ""))

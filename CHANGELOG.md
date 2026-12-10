@@ -14,6 +14,14 @@ v0.27.0 was tagged but not published. Its release qualification failed on the se
 - **An unreadable window AUMID no longer counts as "not excluded" (Windows, #145).** When the AUMID cannot be read and the denylist is not empty, the event gets no owner instead of a possibly excluded one.
 - **The release MSI safety check refuses device bundles and secret files (#141).**
 
+- **macOS gets the Windows fleet features.** A configuration profile for `dev.jazz.capture` sets
+  `EnrollmentServerUrl`, `EntraClientId` and `EntraApiId`; the Mac then gets its device bundle
+  through Entra ID (MSAL with the Microsoft Enterprise SSO plug-in), asks for consent with the text
+  from `GET /device/policy`, takes the recording mode, capture options, enforced exclusions and
+  `update.auto` from that policy, masks secrets with `contract/secret-rules.json`, and delivers live
+  like the Windows client. `build-pkg.sh` builds an Intune package; see
+  `docs/INTUNE_DEPLOYMENT_MACOS.md`.
+
 - **Windows records only when the company policy and the person allow it (#133).** The client reads
   the capture mode, the consent policy and the consent texts from `GET /device/policy` and builds none
   of them in. With no valid policy and none cached it records nothing and says "Not set up", or

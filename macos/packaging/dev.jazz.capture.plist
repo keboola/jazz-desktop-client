@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Intune "Preference file" for the domain dev.jazz.capture. Same keys as jazz-capture.mobileconfig. -->
+<plist version="1.0">
+<dict>
+  <key>EnrollmentServerUrl</key><string>https://jazz.example.com</string>
+  <key>EntraClientId</key><string>00000000-0000-0000-0000-000000000000</string>
+  <key>EntraApiId</key><string>00000000-0000-0000-0000-000000000000</string>
+  <key>RecordingMode</key><string>continuous</string>
+  <key>CaptureAtLaunch</key><true/>
+</dict>
+</plist>

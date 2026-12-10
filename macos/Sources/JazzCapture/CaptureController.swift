@@ -240,6 +240,15 @@ final class CaptureController: ObservableObject {
     private var coachPresentationState = CaptureCoachPresentationState()
     private var keboola: KeboolaClient
     private var policy = RedactionPolicy()
+    /// Runs ``SecretScanner`` on typed text, window titles and document URLs. On by default.
+    var maskSecrets = true
+    /// Capture options and exclusions from the server's device policy. Read at each capture start;
+    /// the defaults change nothing.
+    var deviceOperations = DeviceOperations.default {
+        // Enforced exclusions apply at once, also to a running capture (in continuous mode capture
+        // may run for days without a restart).
+        didSet { policy.enforced = RedactionPolicy(enforced: deviceOperations.enforcedExcludedApps).enforced }
+    }
     /// Exact policy version frozen into the currently open Jazz Archive session. Artifact
     /// privacy must use this value rather than a second hard-coded interpretation.
     private var capturePolicyVersion = ""
@@ -611,8 +620,15 @@ final class CaptureController: ObservableObject {
             status = "Grant Accessibility in Settings → Permissions, then Start."
             return false
         }
+        // Consent and the administrator's capture switch come before any capture, a workshop too.
+        guard ConsentCoordinator.shared.mayRecord else {
+            status = ConsentCoordinator.shared.verdict?.statusText ?? "Not recording - consent is not set up yet"
+            return false
+        }
         let settings = AgentSettings.shared
-        let screenshotsRequested = workshopMode || settings.captureScreenshots
+        let operations = deviceOperations
+        let screenshotsRequested =
+            workshopMode || (settings.captureScreenshots && operations.captureScreenshots)
         guard
             !screenshotsRequested
                 || Permissions.status(.screenRecording) == .granted
@@ -627,11 +643,13 @@ final class CaptureController: ObservableObject {
         deliveryPolicy = activeDeliveryPolicy
 
         // Capture the whole desktop for this session, minus the privacy denylist.
-        policy = RedactionPolicy(denylist: settings.denylist)
+        policy = RedactionPolicy(
+            denylist: settings.denylist, enforced: operations.enforcedExcludedApps)
         // Modality policy is frozen for the capture. TCC availability may still transition while
         // recording and is recorded independently as canonical capability evidence.
         screenCaptureEnabledByPolicy = screenshotsRequested
-        narrationCaptureEnabledByPolicy = workshopMode || settings.captureNarration
+        narrationCaptureEnabledByPolicy =
+            workshopMode || (settings.captureNarration && operations.captureNarration)
         captureScreenshots =
             screenCaptureEnabledByPolicy
             && Permissions.status(.screenRecording) == .granted
@@ -910,7 +928,7 @@ final class CaptureController: ObservableObject {
             {
                 let transport = try transportForCurrentAuthority(routeBinding)
                 let liveAudioAvailable =
-                    (workshopMode || settings.captureNarration)
+                    narrationCaptureEnabledByPolicy
                     && Permissions.status(.microphone) == .granted
                 let live = try CaptureCoachLiveRuntime(
                     transport: transport,
@@ -1631,7 +1649,7 @@ final class CaptureController: ObservableObject {
                 policyVersion: policyVersion,
                 consentedAt: meta.startedAt,
                 modalities: modalities,
-                excludedApplications: policy.denylist.sorted(),
+                excludedApplications: policy.allEntries,
                 businessDataCapture: false),
             clock: JazzArchiveClock(
                 wallClock: "system", timeZone: TimeZone.current.identifier),
@@ -1910,7 +1928,7 @@ final class CaptureController: ObservableObject {
                     let shot = await ScreenCapture.focusedWindowShot(
                         bundleID: screenshotBundleID,
                         targetRect: pointerRect,
-                        privacyDenylist: context.policy.denylist,
+                        privacy: context.policy,
                         requireWindowAtTarget: true)
                     return Task.isCancelled ? .unavailable(.cancelled) : shot
                 }
@@ -1983,7 +2001,7 @@ final class CaptureController: ObservableObject {
                         targetRect:
                             sample.kind == .drag
                             ? pointerRect : ax?.frame ?? pointerRect,
-                        privacyDenylist: context.policy.denylist,
+                        privacy: context.policy,
                         requireWindowAtTarget: true)
                     guard !Task.isCancelled else {
                         return .omitted(
@@ -2250,7 +2268,7 @@ final class CaptureController: ObservableObject {
         let screenshot = await ScreenCapture.focusedWindowShot(
             bundleID: bundleID,
             targetRect: targetHint.rect,
-            privacyDenylist: policy.denylist,
+            privacy: policy,
             requireWindowAtTarget: targetHint.requireWindowAtTarget)
         return preparedScreenshotOutcome(
             event,
@@ -2451,14 +2469,26 @@ final class CaptureController: ObservableObject {
         typingFront = nil
         typingTarget = nil
         typingKey = nil
-        guard let redaction = Sensitivity.redactTypedWithDisposition(raw) else { return }
+        guard
+            let typed = Sensitivity.redactTypedScanningSecrets(
+                raw, scanner: maskSecrets ? SecretScanner.shared : nil)
+        else { return }
         append(
             buildKeyboardEvent(
                 type: .input,
-                value: redaction.value,
+                value: typed.redaction.value,
                 target: target,
                 front: front,
-                masked: redaction.wasMasked))
+                masked: typed.redaction.wasMasked,
+                secretsMasked: typed.secretsMasked))
+    }
+
+    /// ``SecretScanner`` output when `maskSecrets` is on; adds its replacements to `secrets`.
+    private func scanSecrets(_ value: String?, _ field: SecretField, _ secrets: inout Int) -> String? {
+        guard maskSecrets, let value else { return value }
+        let scanned = SecretScanner.shared.scan(value, field: field)
+        secrets += scanned.count
+        return scanned.text
     }
 
     /// Emit a `keydown` evidence event for a shortcut ("Cmd+S") or named special key ("Enter").
@@ -2505,13 +2535,14 @@ final class CaptureController: ObservableObject {
     /// carried by `selectedText` (the selection being copied). Length-capped; secret-masking happens
     /// in `buildEvent` against the destination field.
     private func clipboardText(for kind: EventTap.RawKind) -> String? {
-        guard kind == .paste else { return nil }
+        guard kind == .paste, deviceOperations.captureClipboard else { return nil }
         guard let s = NSPasteboard.general.string(forType: .string), !s.isEmpty else { return nil }
         return String(s.prefix(Self.clipboardCap))
     }
 
     private func buildKeyboardEvent(
-        type: EventType, value: String?, target: EventTarget?, front: FrontApp?, masked: Bool
+        type: EventType, value: String?, target: EventTarget?, front: FrontApp?, masked: Bool,
+        secretsMasked: Int = 0
     ) -> ActivityEvent {
         let seq = nextSequence()
         let bundle = front?.bundleID ?? "unknown"
@@ -2532,6 +2563,7 @@ final class CaptureController: ObservableObject {
             target: target,
             value: value,
             inputMasked: masked ? true : nil,
+            secretsMasked: secretsMasked > 0 ? secretsMasked : nil,
             labelId: currentLabelId,  // stamp the active label (nil when none is open)
             label: currentLabel,
             processId: currentProcessId,  // and its resolved Process (nil for free-text labels)
@@ -2607,7 +2639,9 @@ final class CaptureController: ObservableObject {
                 namespace: "macos.bundle-id", value: $0,
                 name: front?.name, version: front?.version)
         }
-        let documentURL = ObservedDocumentURL.sanitize(ax?.documentURL)
+        var secrets = 0
+        let documentURL = scanSecrets(ObservedDocumentURL.sanitize(ax?.documentURL), .url, &secrets)
+        let pageTitle = Sensitivity.sanitize(scanSecrets(ax?.windowTitle, .title, &secrets))
         let scope =
             labelScope
             ?? LabelScopeSnapshot(
@@ -2626,7 +2660,7 @@ final class CaptureController: ObservableObject {
             url: "app://\(bundle)",
             application: application,
             documentURL: documentURL,
-            pageTitle: Sensitivity.sanitize(ax?.windowTitle),
+            pageTitle: pageTitle,
             system: front?.name,
             target: target,
             selectedText: selectedText,
@@ -2634,6 +2668,7 @@ final class CaptureController: ObservableObject {
             clickCount: clickCount,
             dragEnd: dragEnd.map { DragPoint(x: $0.x, y: $0.y) },
             gestureId: gestureId,
+            secretsMasked: secrets > 0 ? secrets : nil,
             isSensitive: isSensitive,
             labelId: scope.labelId,
             label: scope.label,

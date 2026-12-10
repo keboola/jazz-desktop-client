@@ -85,9 +85,12 @@ DISTRIBUTABLE=0
 if [ -n "${JAZZ_SIGNING_IDENTITY:-}" ]; then
     echo "[release] Codesigning with: $JAZZ_SIGNING_IDENTITY"
     # Hardened runtime (--options runtime) + secure timestamp are notarization requirements.
-    # --force replaces the dev signature build-app.sh applied. The bundle carries a single
-    # executable and no nested code, so signing the .app directly covers everything
-    # (Apple discourages --deep for distribution signing).
+    # --force replaces the dev signature build-app.sh applied. Nested code (MSAL.framework) is
+    # signed first, then the app (Apple discourages --deep for distribution signing).
+    for framework in "$APP"/Contents/Frameworks/*.framework; do
+        codesign --force --options runtime --timestamp \
+            --sign "$JAZZ_SIGNING_IDENTITY" "$framework"
+    done
     codesign --force --options runtime --timestamp \
         --sign "$JAZZ_SIGNING_IDENTITY" "$APP"
     codesign --verify --strict --verbose=2 "$APP"

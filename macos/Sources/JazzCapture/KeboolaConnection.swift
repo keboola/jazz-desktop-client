@@ -768,6 +768,7 @@ final class KeboolaConnection: ObservableObject {
         settings.kbcProjectId = ""
         settings.kbcProjectName = ""
         settings.archiveEnrollmentRouting = nil
+        settings.entraBundleExpiresAt = nil
         steps = Self.initialSteps()
         connected = false
         needsStreamURL = false

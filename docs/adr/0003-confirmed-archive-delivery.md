@@ -271,6 +271,17 @@ ever claims a Files id that does not actually resolve, and the underlying audio 
 by a failed upload — it remains in the local archive and the journal regardless of what the live row
 says.
 
+## macOS with Entra ID enrollment
+
+A Mac whose device bundle comes from Entra ID enrollment (the `EnrollmentServerUrl`,
+`EntraClientId` and `EntraApiId` values of a configuration profile, a user preference or the
+build) selects `liveCompatibility` without a Settings change, so it delivers live like the Windows
+client of the same organization. This is the migration policy described in Compatibility and
+future live delivery above, selected by enrollment instead of by the person: OTLP and Keboola Files
+stay projections of the same canonical IDs, the local Jazz Archive is still written, and Confirm is
+still available. A configuration profile can override the selection with `DeliveryPolicy`
+(`live` or `archive`). A Mac without Entra ID enrollment keeps `confirmedArchive` as the default.
+
 ## Security boundary and consequences
 
 Jazz Archive v1 deliberately has no local archive encryption. The managed Mac and its encrypted

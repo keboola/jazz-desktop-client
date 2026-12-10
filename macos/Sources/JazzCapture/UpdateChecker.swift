@@ -17,6 +17,8 @@ final class UpdateChecker {
     private(set) var available: UpdateCheck.ReleaseInfo?
     /// Fired (on the main actor) when ``available`` flips non-nil, so the menu rebuilds.
     var onUpdateFound: (() -> Void)?
+    /// `update.auto` of the device policy: false means no check and no update item, as on Windows.
+    var automaticChecksAllowed = true
 
     /// GitHub Releases "latest" endpoint — excludes drafts and prereleases by definition.
     static let releasesLatestURL = URL(
@@ -35,6 +37,7 @@ final class UpdateChecker {
     /// so a failing network can't turn the check into a hammer — failures also wait out
     /// the full interval.
     func checkIfDue(now: Date = Date()) async {
+        guard automaticChecksAllowed else { return }
         guard
             UpdateCheck.shouldCheck(
                 now: now, lastCheck: AgentSettings.shared.lastUpdateCheckAt)
