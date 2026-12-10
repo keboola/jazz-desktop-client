@@ -1,7 +1,10 @@
 # Changelog
 
-## v0.27.0 — Enrolled devices know their Area (2026-12-10)
+## v0.27.1 — Enrolled devices know their Area (2026-12-10)
 
+v0.27.0 was tagged but not published. Its release qualification failed on the settings check of the upgrade test, so v0.27.1 is the first published release with the changes below.
+
+- **The release upgrade test accepts the settings migration of the client (Windows, #154).** The client rewrites `settings.json` at start on purpose: it clears a persisted pause and keeps screenshots on. The test now compares the settings by content, and a managed policy value keeps the test host from recording on the CI machine.
 - **Windows masks secrets in typed text, window titles and URLs (#148).** Before, only password fields, labels, e-mail addresses and digit runs were masked, so an API key or token typed into a normal field went out unchanged. The client now checks typed text, titles and URLs against the shared rules in `contract/secret-rules.json` and replaces a match with `[SECRET]`. Typed text is checked before digit runs are masked, so a token with a long number in it is still found.
 - **A label can carry its finished state (#151).** When a label ends, the client asks what the finished state looks like. The text goes into the optional `labelEndState` field of the `label_end` event (at most 1000 characters) and into `endState` of the archive label.
 - **The recording mode comes from the client policy (Windows, #128).** `client-policy.json` sets `continuous` (always on) or `session` (manual start and stop).
