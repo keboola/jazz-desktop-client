@@ -599,6 +599,11 @@ public actor JazzArchiveFinalizer {
                     startStreamSequence: start.record.streamSequence,
                     endObservationId: end?.record.observationId,
                     endStreamSequence: end?.record.streamSequence),
+                endState: end.flatMap { end in
+                    end.event.labelEndState.map {
+                        JazzArchiveLabelEndState(text: $0, declaredAt: end.event.timestamp)
+                    }
+                },
                 processBinding: processBinding,
                 lineage: lineage,
                 narrationArtifactRefs: narrationRefs,

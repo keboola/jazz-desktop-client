@@ -62,6 +62,12 @@ public sealed class CaptureEngine
     private const string SessionEndEventType = "session_end";
     private const string LabelStartEventType = "label_start";
     private const string LabelEndEventType = "label_end";
+
+    /// <summary>
+    /// Bound for the end-state text. The contract allows 1000 characters; the truncation suffix
+    /// takes one of them.
+    /// </summary>
+    public const int EndStateMaxLength = 999;
     private const string ObservationIdPrefix = "obs";
     private const string AssertionIdPrefix = "asrt";
 
@@ -494,8 +500,12 @@ public sealed class CaptureEngine
     /// Closes the open bracketed label, anchoring its interval to the <c>label_end</c> observation.
     /// Does nothing when no label is open.
     /// </summary>
+    /// <param name="endState">
+    /// What the finished state looks like, in the user's words, or null when they skipped the
+    /// question. Trimmed and length-bounded; a blank value is the same as null.
+    /// </param>
     /// <exception cref="InvalidOperationException">The engine is no longer recording.</exception>
-    public void EndLabel()
+    public void EndLabel(string? endState = null)
     {
         lock (_gate)
         {
@@ -506,7 +516,7 @@ public sealed class CaptureEngine
                 return;
             }
 
-            CloseOpenLabel(_config.Clock());
+            CloseOpenLabel(_config.Clock(), Redaction.Sanitize(endState, EndStateMaxLength));
         }
     }
 
@@ -836,7 +846,8 @@ public sealed class CaptureEngine
         string eventType,
         string labelId,
         string label,
-        DateTimeOffset occurredAt) => Append(
+        DateTimeOffset occurredAt,
+        string? labelEndState = null) => Append(
         (sequence, _) => new ActivityEvent
         {
             SessionId = Identity.SessionId,
@@ -847,6 +858,7 @@ public sealed class CaptureEngine
             Url = SessionUrl,
             LabelId = labelId,
             Label = label,
+            LabelEndState = labelEndState,
         },
         occurredAt);
 
@@ -860,7 +872,7 @@ public sealed class CaptureEngine
     /// is written. The narration record is appended <em>after</em> it, because the audio belongs to
     /// the segment the boundary just closed and has to sort after the close, not inside it.
     /// </remarks>
-    private void CloseOpenLabel(DateTimeOffset occurredAt)
+    private void CloseOpenLabel(DateTimeOffset occurredAt, string? endState = null)
     {
         if (_openLabelIndex < 0)
         {
@@ -871,12 +883,14 @@ public sealed class CaptureEngine
         LabelSegment open = _labels[index];
         NarrationSealResult? clip = StopNarrationClip();
 
-        Appended boundary = AppendLabelEvent(LabelEndEventType, open.LabelId, open.Text, occurredAt);
+        Appended boundary = AppendLabelEvent(LabelEndEventType, open.LabelId, open.Text, occurredAt, endState);
 
         _labels[index] = open with
         {
             EndObservationId = boundary.ObservationId,
             EndStreamSequence = boundary.StreamSequence,
+            EndState = endState,
+            EndStateDeclaredAt = endState is null ? null : Timestamps.IsoMillisUtc(occurredAt),
         };
         _openLabelIndex = -1;
 
@@ -1392,11 +1406,18 @@ public sealed class CaptureEngine
     /// </summary>
     private ActivityEvent Typed(ActivityEvent projected, InputEvent input)
     {
-        // The scanner runs on the full masked text, before the length bound: a cut could otherwise
-        // leave the first characters of a secret behind.
-        (string? masked, bool wasMasked) = Redaction.RedactTyped(input.RawText, int.MaxValue);
+        // The scanner runs on the full raw text, before the digit masking and the length bound:
+        // masked digits no longer match token rules, and a cut could leave part of a secret behind.
+        string scannedRaw = input.RawText.Trim();
         int secrets = 0;
-        string? value = ScannedText(masked, SecretField.TypedText, ref secrets);
+        if (MaskSecrets)
+        {
+            SecretScanResult scanned = SecretScanner.Default.Scan(scannedRaw, SecretField.TypedText);
+            secrets = scanned.Count;
+            scannedRaw = scanned.Text;
+        }
+
+        (string? value, bool wasMasked) = Redaction.RedactTyped(scannedRaw, _config.MaxTextLength);
 
         return projected with
         {
@@ -1608,6 +1629,7 @@ public sealed class CaptureEngine
         Put(payload, "audioFileId", value.AudioFileId);
         Put(payload, "labelId", value.LabelId);
         Put(payload, "label", value.Label);
+        Put(payload, "labelEndState", value.LabelEndState);
         Put(payload, "processId", value.ProcessId);
         Put(payload, "process", value.Process);
 

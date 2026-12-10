@@ -297,6 +297,12 @@ public static class OtlpMapper
         attributes.Add(OtlpKeyValue.Str("host.name", context.InstanceName));
         attributes.Add(OtlpKeyValue.Str("label.id", activityEvent.LabelId ?? string.Empty));
         attributes.Add(OtlpKeyValue.Str("label.name", activityEvent.Label ?? string.Empty));
+        if (!string.IsNullOrEmpty(activityEvent.LabelEndState))
+        {
+            // Only label_end carries it, so the key is omitted everywhere else.
+            attributes.Add(OtlpKeyValue.Str("label.end_state", activityEvent.LabelEndState));
+        }
+
         attributes.Add(OtlpKeyValue.Str("session.kind", context.Kind ?? string.Empty));
         attributes.Add(OtlpKeyValue.Str("area.id", context.AreaId ?? string.Empty));
         attributes.Add(OtlpKeyValue.Str("area.name", context.AreaName ?? string.Empty));

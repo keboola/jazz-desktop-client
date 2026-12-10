@@ -854,6 +854,34 @@ public sealed class CaptureEngineTests : IDisposable
         Assert.Equal(2L, (long?)events[2]["secretsMasked"]);
     }
 
+    [Theory]
+    [InlineData(
+        "export SLACK_TOKEN xoxb-123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx",
+        "export SLACK_TOKEN [SECRET]")]
+    [InlineData(
+        "token 1234567-89012345-aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0dE3fG6hJ9k",
+        "token [SECRET]")]
+    public void SecretsWithLongDigitRunsInTypedTextAreMaskedBeforeDigitMasking(string typed, string expected)
+    {
+        // Digit masking first would turn the 7+ digit runs into '•', and the token rules would no
+        // longer match.
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = typed,
+            TargetRole = "Edit",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject typedEvent = ActivityPayloads(engine)[1];
+        Assert.Equal(expected, (string?)typedEvent["value"]);
+        Assert.Equal(1L, (long?)typedEvent["secretsMasked"]);
+        Assert.True((bool?)typedEvent["inputMasked"]);
+    }
+
     [Fact]
     public void SecretsMaskedIsOmittedWhenNothingWasReplaced()
     {
@@ -1240,6 +1268,57 @@ public sealed class CaptureEngineTests : IDisposable
         // user stopped normally never leaves a label dangling.
         JsonObject label = Assert.Single(Labels(engine));
         Assert.Equal("closed", (string?)label["status"]);
+    }
+
+    [Fact]
+    public void AnEndStateIsRecordedOnTheClosingBoundaryAndOnTheLabel()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel("  All orders are booked and the list has no open items.  ");
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject[] events = ActivityPayloads(engine);
+        Assert.Null(events[1]["labelEndState"]);
+        Assert.Equal("label_end", (string?)events[2]["eventType"]);
+        Assert.Equal(
+            "All orders are booked and the list has no open items.",
+            (string?)events[2]["labelEndState"]);
+
+        JsonObject label = Assert.Single(Labels(engine));
+        var endState = Assert.IsType<JsonObject>(label["endState"]);
+        Assert.Equal("All orders are booked and the list has no open items.", (string?)endState["text"]);
+        Assert.Equal((string?)events[2]["timestamp"], (string?)endState["declaredAt"]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void ASkippedEndStateLeavesNoTrace(string? skipped)
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel(skipped);
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        Assert.All(ActivityPayloads(engine), payload => Assert.False(payload.ContainsKey("labelEndState")));
+        Assert.False(Assert.Single(Labels(engine)).ContainsKey("endState"));
+    }
+
+    [Fact]
+    public void ALongEndStateIsBoundedToTheContractLimit()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.StartLabel("Book the monthly orders");
+        engine.EndLabel(new string('x', 5000));
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        string text = (string)Assert.IsType<JsonObject>(Assert.Single(Labels(engine))["endState"])["text"]!;
+        Assert.Equal(1000, text.Length);
+        Assert.EndsWith(Redaction.TruncationSuffix, text, StringComparison.Ordinal);
     }
 
     [Fact]

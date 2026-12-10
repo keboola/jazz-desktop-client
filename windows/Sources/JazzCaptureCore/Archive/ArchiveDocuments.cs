@@ -167,6 +167,15 @@ public sealed record LabelSegment(
     /// </remarks>
     public IReadOnlyList<string> NarrationArtifactRefs { get; init; } = Array.Empty<string>();
 
+    /// <summary>
+    /// What the finished state looks like, as the user described it when they ended the label, or
+    /// null when they skipped the question. The same text is on the <c>label_end</c> observation.
+    /// </summary>
+    public string? EndState { get; init; }
+
+    /// <summary>When <see cref="EndState"/> was given; the <c>label_end</c> timestamp.</summary>
+    public string? EndStateDeclaredAt { get; init; }
+
     /// <summary>Whether the closing boundary reached the stream, which is what makes it closed.</summary>
     public bool IsClosed => EndObservationId is not null && EndStreamSequence is not null;
 }
@@ -451,7 +460,7 @@ public static class ArchiveDocuments
             narration.Add(artifactId);
         }
 
-        return new JsonObject
+        var document = new JsonObject
         {
             ["schemaVersion"] = SchemaVersion,
             ["labelId"] = segment.LabelId,
@@ -474,6 +483,18 @@ public static class ArchiveDocuments
                 ["sources"] = new JsonArray { ids.SourceId },
             },
         };
+
+        // The schema allows an end state only on a closed label.
+        if (segment is { IsClosed: true, EndState: { } endState, EndStateDeclaredAt: { } endStateDeclaredAt })
+        {
+            document["endState"] = new JsonObject
+            {
+                ["text"] = endState,
+                ["declaredAt"] = endStateDeclaredAt,
+            };
+        }
+
+        return document;
     }
 
     /// <summary>
