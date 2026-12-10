@@ -187,6 +187,9 @@ final class EntraProvisioner {
     private var loop: Task<Void, Never>?
     private var failures = 0
     private var nextAttempt = Date.distantPast
+    /// One fetch at a time: the timer and the menu action must not interleave and restore an
+    /// older expiry over a newer one.
+    private var tickInFlight = false
 
     var settings: EntraEnrollmentSettings? { ManagedSettings.entraEnrollment().settings }
 
@@ -206,6 +209,9 @@ final class EntraProvisioner {
     }
 
     private func tick(interactive: Bool) async {
+        guard !tickInFlight else { return }
+        tickInFlight = true
+        defer { tickInFlight = false }
         let read = ManagedSettings.entraEnrollment()
         guard let settings = read.settings else {
             update(read.detail, signIn: false)
