@@ -46,6 +46,17 @@ public sealed class VoiceConsentTests
         Assert.Equal(reset, VoiceConsent.AfterPolicyEpoch(reset, epoch: 2));
     }
 
+    [Theory]
+    [InlineData(false, true, true, true)]
+    [InlineData(true, true, true, false)]
+    [InlineData(false, false, true, false)]
+    [InlineData(false, true, false, false)]
+    public void NarrationOffEndsOnlyALabelWhoseMicrophoneRecords(
+        bool captureNarration, bool capturing, bool narrationRecording, bool ends)
+    {
+        Assert.Equal(ends, VoiceConsent.PolicyEndsNarratedLabel(captureNarration, capturing, narrationRecording));
+    }
+
     private static HostSettings Seed() => new(
         Array.Empty<string>(),
         HighlightClicks: false,

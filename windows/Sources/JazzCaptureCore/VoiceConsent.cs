@@ -38,6 +38,14 @@ public static class VoiceConsent
             : settings with { NarrationEnabled = false, SuppressVoicePrompt = true };
     }
 
+    /// <summary>
+    /// Whether a device policy that turns narration off ends the open label now: the label is ended
+    /// without the end-state prompt, so the microphone stops at once. An end-state prompt that is
+    /// already open does not delay it.
+    /// </summary>
+    public static bool PolicyEndsNarratedLabel(bool captureNarration, bool capturing, bool narrationRecording) =>
+        !captureNarration && capturing && narrationRecording;
+
     public static HostSettings AfterPolicyEpoch(HostSettings settings, int epoch)
     {
         ArgumentNullException.ThrowIfNull(settings);

@@ -1339,6 +1339,35 @@ public sealed class CaptureEngineTests : IDisposable
     }
 
     [Fact]
+    public void NarrationOffEndsTheLabelWithoutAnEndStateAndStopsTheMicrophone()
+    {
+        var narrator = new FakeNarrationSource();
+        CaptureEngine engine = CaptureEngine.Start(Config(screenshots: false) with
+        {
+            NarrationEnabled = true,
+            NarrationSource = narrator,
+        });
+        engine.StartLabel("Talk through the invoice");
+        Assert.True(engine.IsNarrationRecording);
+
+        // The policy end: no prompt, so no end state.
+        engine.EndLabel();
+        Assert.False(engine.IsNarrationRecording);
+        Assert.False(narrator.IsRecording);
+        Assert.Equal(1, narrator.SealCount);
+
+        // An end-state prompt that was already open answers late. The label is closed, so the
+        // answer changes nothing and the microphone stays off.
+        engine.EndLabel("All invoices are booked.");
+        Assert.Equal(1, narrator.SealCount);
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        Assert.False(Assert.Single(Labels(engine)).ContainsKey("endState"));
+        Assert.All(ActivityPayloads(engine), payload => Assert.False(payload.ContainsKey("labelEndState")));
+    }
+
+    [Fact]
     public void ALabelledArchiveResolvesEveryIntervalEndpointToARealObservation()
     {
         CaptureEngine engine = CaptureEngine.Start(Config());
