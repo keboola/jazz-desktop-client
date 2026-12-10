@@ -40,6 +40,18 @@ $snapshots = [ordered] @{}
 $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) $config.DataFolderName
 $installRoot = Join-Path $root $config.InstallFolderName
 $tempLogs = Join-Path ([IO.Path]::GetTempPath()) ('jazz-release-upgrade-' + [Guid]::NewGuid().ToString('N'))
+# Set once the candidate package is installed. From then on Restart Manager or this harness starts
+# the candidate host, and a candidate may rewrite settings.json at startup on purpose (see
+# Get-CandidateSettingsProblems), so settings are compared by meaning instead of by bytes.
+$candidateHostMayHaveRun = $false
+# The managed-policy rank of CaptureAtLaunch, composed from the installer preference key
+# (Software\<Manufacturer>\<DataFolderName>\Policy) so no identity literal is repeated. It matches
+# CaptureAtLaunchPolicyStore.ManagedPolicyKey (HKLM\Software\Policies\<Manufacturer>\<DataFolderName>).
+$policyKeySegments = $config.PolicyKey.Split('\')
+$managedPolicyKeyPath = 'Registry::HKEY_LOCAL_MACHINE\Software\Policies\' +
+    $policyKeySegments[1] + '\' + $policyKeySegments[2]
+$managedPolicyGuardValue = 'release-qualification-capture-off'
+$managedPolicyGuardSet = $false
 
 function Add-Check([string] $Id, [string] $Status, [string] $Detail) {
     $checks.Add([pscustomobject] @{ id = $Id; status = $Status; detail = $Detail })
@@ -101,7 +113,70 @@ function Add-Sentinel([string] $Kind, [string] $Path, [string] $Text) {
             Kind = $Kind
             Path = $Path
             Hash = Get-QualificationSha256 $Path
+            Text = $Text
         })
+}
+
+# The candidate client rewrites settings.json at startup on purpose: it clears a persisted pause
+# (a pause lasts one session, App.xaml.cs OnStartup), keeps screenshots on locally (Settings.With,
+# the device policy decides, #150), and HostSettingsStore writes every key in canonical order,
+# including keys the seed does not have. No user value may change. Returns an empty list when the
+# document is either the unchanged seed (a candidate that does not rewrite it) or exactly that
+# documented migration; otherwise one entry per problem.
+function Get-CandidateSettingsProblems($Sentinel, [string] $ActualHash) {
+    if ($ActualHash -eq $Sentinel.Hash) { return @() }
+    if ($ActualHash -eq 'missing') { return @('settings.json is missing') }
+    $problems = [System.Collections.Generic.List[string]]::new()
+    try {
+        $actual = [IO.File]::ReadAllText($Sentinel.Path) | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        return @('settings.json is not valid JSON')
+    }
+    $seed = $Sentinel.Text | ConvertFrom-Json
+    $seedKeys = @($seed.PSObject.Properties.Name)
+    $actualKeys = @($actual.PSObject.Properties.Name)
+    foreach ($key in $seedKeys) {
+        if ($actualKeys -cnotcontains $key) { $problems.Add("seeded key $key is missing") }
+    }
+    if ($problems.Count -gt 0) { return @($problems) }
+
+    if (-not (($actual.schemaVersion -is [long] -or $actual.schemaVersion -is [int]) -and
+            $actual.schemaVersion -eq 1)) {
+        $problems.Add('schemaVersion is not 1')
+    }
+    $seedApps = @($seed.excludedApplications | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique)
+    $actualApps = @($actual.excludedApplications | ForEach-Object {
+            if ($_ -is [string]) { $_.ToLowerInvariant() } else { '<non-string>' }
+        } | Sort-Object -Unique)
+    if (($seedApps -join "`n") -cne ($actualApps -join "`n")) {
+        $problems.Add('excludedApplications is not the seeded set')
+    }
+    $expectedBooleans = [ordered] @{
+        highlightClicks = $seed.highlightClicks
+        narrationEnabled = $seed.narrationEnabled
+        captureAtLaunchEnabled = $seed.captureAtLaunchEnabled
+        # The documented migration: the pause is cleared and screenshots are on.
+        captureAtLaunchPaused = $false
+        screenshotsEnabled = $true
+    }
+    foreach ($key in $expectedBooleans.Keys) {
+        $value = $actual.PSObject.Properties[$key].Value
+        if (-not ($value -is [bool] -and $value -eq $expectedBooleans[$key])) {
+            $problems.Add("$key is not $($expectedBooleans[$key].ToString().ToLowerInvariant())")
+        }
+    }
+    # Keys the seed does not have are allowed only with the value HostSettings writes by default.
+    foreach ($key in $actualKeys) {
+        if ($seedKeys -ccontains $key) { continue }
+        $value = $actual.PSObject.Properties[$key].Value
+        $isDefault = switch -CaseSensitive ($key) {
+            'suppressVoicePrompt' { $value -is [bool] -and -not $value }
+            'voiceConsentEpoch' { ($value -is [long] -or $value -is [int]) -and $value -eq 0 }
+            default { $false }
+        }
+        if (-not $isDefault) { $problems.Add("added key $key is unknown or not at its default") }
+    }
+    return @($problems)
 }
 
 function Assert-Data([string] $At) {
@@ -111,6 +186,17 @@ function Assert-Data([string] $At) {
             Get-QualificationSha256 $sentinel.Path
         } else { 'missing' }
         $row[$sentinel.Kind] = @{ before = $sentinel.Hash; after = $actual }
+        if ($sentinel.Kind -eq 'settings' -and $candidateHostMayHaveRun) {
+            $problems = @(Get-CandidateSettingsProblems $sentinel $actual)
+            $detail = 'settings are either the unchanged seed bytes or the documented candidate ' +
+                'migration: schemaVersion 1, same excludedApplications set (case-insensitive), ' +
+                'highlightClicks, narrationEnabled and captureAtLaunchEnabled as seeded, ' +
+                'captureAtLaunchPaused false, screenshotsEnabled true, no seeded key missing, added ' +
+                'keys only suppressVoicePrompt false and voiceConsentEpoch 0.'
+            if ($problems.Count -gt 0) { $detail += ' Problems: ' + ($problems -join '; ') + '.' }
+            Require "data-$At-$($sentinel.Kind)" ($problems.Count -eq 0) $detail
+            continue
+        }
         Require "data-$At-$($sentinel.Kind)" ($actual -eq $sentinel.Hash) `
             "$($sentinel.Kind) bytes remain unchanged."
     }
@@ -232,13 +318,32 @@ try {
         'No production Jazz product, process, resource, or data root exists.'
     [void] [IO.Directory]::CreateDirectory($tempLogs)
 
-    # A fully valid, explicitly *paused* settings document -- not the minimal {"schemaVersion":1}
-    # a bare data-safety sentinel would need, because this harness seeds a policy value of "1"
-    # below and later launches the real installed executable to test Restart Manager behavior
-    # across the running-host upgrade. An explicit pause suppresses automatic capture regardless
-    # of which layer would otherwise turn it on -- including an enforced managed policy
-    # (windows/README.md's cross-cutting precedence rule) -- so the launched host cannot begin a
-    # real, untracked capture on the CI desktop (a Copilot review finding).
+    # This harness seeds an installer preference of "1" below and launches the real installed
+    # baseline and candidate executables to test Restart Manager behavior across the running-host
+    # upgrade. The launched host must not begin a real, untracked capture on the CI desktop (a
+    # Copilot review finding). Two guards do that:
+    #
+    # - A fully valid, explicitly *paused* settings document. The baseline honors a persisted
+    #   pause. A candidate from v0.27.0 on clears it at startup (a pause lasts one session), so the
+    #   pause alone no longer stops capture.
+    # - A malformed managed-policy CaptureAtLaunch value under HKLM. EffectiveCaptureAtLaunch.Resolve
+    #   ranks the managed policy above the installer preference and resolves a malformed value as
+    #   enforced off, so the "1" seeded below cannot start capture. Recording mode stays Session:
+    #   no managed RecordingMode and no device credential, so no remote policy. The MSI does not
+    #   read or write this key, so the installer behavior under test does not change.
+    if ((Test-Path -LiteralPath $managedPolicyKeyPath) -and
+        $null -ne (Get-ItemProperty -LiteralPath $managedPolicyKeyPath `
+                -Name $config.PolicyValueName -ErrorAction SilentlyContinue)) {
+        throw 'A managed CaptureAtLaunch policy value already exists; refusing to overwrite it.'
+    }
+    Initialize-JazzRegistryKey -KeyPath $managedPolicyKeyPath
+    Set-ItemProperty -LiteralPath $managedPolicyKeyPath -Name $config.PolicyValueName `
+        -Value $managedPolicyGuardValue -Type String
+    $managedPolicyGuardSet = $true
+    $guardProperty = Get-ItemProperty -LiteralPath $managedPolicyKeyPath -Name $config.PolicyValueName
+    Require 'capture-start-guard' `
+        ($guardProperty.PSObject.Properties[$config.PolicyValueName].Value -ceq $managedPolicyGuardValue) `
+        'A malformed managed CaptureAtLaunch policy value is in place; the client resolves it as capture at launch enforced off.'
     $pausedSettingsJson = '{"captureAtLaunchEnabled":false,"captureAtLaunchPaused":true,' +
         '"excludedApplications":["1password","bitwarden","consent.exe","credentialuibroker",' +
         '"dashlane","keepass","lastpass","logonui.exe"],"highlightClicks":false,' +
@@ -289,6 +394,7 @@ try {
     Require 'candidate-upgrade' `
         ((Invoke-MatrixMsi '03-running-upgrade' Install $candidatePath) -eq 0) `
         'Exact candidate upgrades running baseline.'
+    $candidateHostMayHaveRun = $true
     [void] $oldProcess.WaitForExit(15000)
     Require 'old-host-closed' $oldProcess.HasExited 'Restart Manager closes baseline PID.'
 
@@ -418,6 +524,23 @@ try {
                 # Still there after the removal attempt: fail closed.
                 $failed = $true
             }
+        }
+    }
+    # Runs after the cleanup above has stopped every owned host. Removes only the value this run
+    # wrote, and only while it still holds the guard text; an empty key may stay behind on the
+    # disposable runner. A value still present afterwards fails the run.
+    if ($managedPolicyGuardSet) {
+        $guard = Get-ItemProperty -LiteralPath $managedPolicyKeyPath -Name $config.PolicyValueName `
+            -ErrorAction SilentlyContinue
+        if ($null -ne $guard -and
+            $guard.PSObject.Properties[$config.PolicyValueName].Value -ceq $managedPolicyGuardValue) {
+            Remove-ItemProperty -LiteralPath $managedPolicyKeyPath -Name $config.PolicyValueName `
+                -ErrorAction SilentlyContinue
+        }
+        if ($null -ne (Get-ItemProperty -LiteralPath $managedPolicyKeyPath `
+                    -Name $config.PolicyValueName -ErrorAction SilentlyContinue)) {
+            $failed = $true
+            Add-Check capture-start-guard-cleanup failed 'The managed CaptureAtLaunch guard value is still present.'
         }
     }
 
