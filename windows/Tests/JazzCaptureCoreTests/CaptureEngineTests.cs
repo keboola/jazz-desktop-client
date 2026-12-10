@@ -824,6 +824,107 @@ public sealed class CaptureEngineTests : IDisposable
     }
 
     [Fact]
+    public void SecretsInTypedTextTitleAndUrlAreMaskedAndCounted()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = "deploy with AKIAIOSFODNN7EXAMPLE now",
+            TargetRole = "Edit",
+        });
+        engine.Observe(new ScrollEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            PageTitle = "password=Sup3rSecret1 - Settings",
+            DocumentUrl = "https://admin:hunter22@contoso.example/settings",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject[] events = ActivityPayloads(engine);
+
+        Assert.Equal("deploy with [SECRET] now", (string?)events[1]["value"]);
+        Assert.Equal(1L, (long?)events[1]["secretsMasked"]);
+        Assert.True((bool?)events[1]["inputMasked"]);
+        Assert.Equal("password=[SECRET] - Settings", (string?)events[2]["pageTitle"]);
+        Assert.Equal("https://[SECRET]@contoso.example/settings", (string?)events[2]["documentURL"]);
+        Assert.Equal(2L, (long?)events[2]["secretsMasked"]);
+    }
+
+    [Theory]
+    [InlineData(
+        "export SLACK_TOKEN xoxb-123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx",
+        "export SLACK_TOKEN [SECRET]")]
+    [InlineData(
+        "token 1234567-89012345-aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0dE3fG6hJ9k",
+        "token [SECRET]")]
+    public void SecretsWithLongDigitRunsInTypedTextAreMaskedBeforeDigitMasking(string typed, string expected)
+    {
+        // Digit masking first would turn the 7+ digit runs into '•', and the token rules would no
+        // longer match.
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = typed,
+            TargetRole = "Edit",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        JsonObject typedEvent = ActivityPayloads(engine)[1];
+        Assert.Equal(expected, (string?)typedEvent["value"]);
+        Assert.Equal(1L, (long?)typedEvent["secretsMasked"]);
+        Assert.True((bool?)typedEvent["inputMasked"]);
+    }
+
+    [Fact]
+    public void SecretsMaskedIsOmittedWhenNothingWasReplaced()
+    {
+        CaptureEngine engine = CaptureEngine.Start(Config());
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = "quarterly report",
+            TargetRole = "Edit",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        Assert.False(ActivityPayloads(engine)[1].ContainsKey("secretsMasked"));
+    }
+
+    [Theory]
+    [InlineData(false, false, "deploy with AKIAIOSFODNN7EXAMPLE now")]
+    [InlineData(false, true, "deploy with [SECRET] now")]
+    [InlineData(true, false, "deploy with [SECRET] now")]
+    public void MaskSecretsSettingCanBeForcedOn(bool maskSecrets, bool forceMaskSecrets, string expected)
+    {
+        // MaskSecrets defaults to true, so the default row is covered by the test above.
+        CaptureEngine engine = CaptureEngine.Start(Config() with
+        {
+            MaskSecrets = maskSecrets,
+            ForceMaskSecrets = forceMaskSecrets,
+        });
+        engine.Observe(new InputEvent
+        {
+            OccurredAt = _clock.Next(),
+            Application = new AppIdentity(AppIdentity.AumidNamespace, Editor),
+            RawText = "deploy with AKIAIOSFODNN7EXAMPLE now",
+            TargetRole = "Edit",
+        });
+        engine.Stop();
+        engine.ConfirmAndExport(QueueDir());
+
+        Assert.Equal(expected, (string?)ActivityPayloads(engine)[1]["value"]);
+    }
+
+    [Fact]
     public void KeydownCarriesTheComboAsValueAndNoTarget()
     {
         CaptureEngine engine = CaptureEngine.Start(Config());
