@@ -122,6 +122,7 @@ final class JazzArchiveFinalizerTests: XCTestCase {
         observationId: String,
         eventType: EventType,
         labelId: String,
+        labelEndState: String? = nil,
         extensions: [String: JazzArchiveJSONValue]? = nil
     ) -> ArchiveRecord<ActivityEvent> {
         ArchiveRecord(
@@ -135,6 +136,7 @@ final class JazzArchiveFinalizerTests: XCTestCase {
                 url: "app://session",
                 labelId: labelId,
                 label: "Book monthly orders",
+                labelEndState: labelEndState,
                 processId: "monthly-booking",
                 process: "Monthly booking"),
             observationId: observationId,
@@ -244,7 +246,8 @@ final class JazzArchiveFinalizerTests: XCTestCase {
             sequence: 2,
             observationId: endObservationId,
             eventType: .labelEnd,
-            labelId: labelId)
+            labelId: labelId,
+            labelEndState: "All monthly orders are booked.")
 
         let bytes = Data("narration".utf8)
         let digest = JazzArchiveDigest.sha256Hex(bytes)
@@ -336,6 +339,10 @@ final class JazzArchiveFinalizerTests: XCTestCase {
         XCTAssertEqual(
             label.lineage,
             JazzArchiveLabelLineage(baselineLabelId: labelId))
+        XCTAssertEqual(
+            label.endState,
+            JazzArchiveLabelEndState(
+                text: "All monthly orders are booked.", declaredAt: end.payload.timestamp))
 
         let exportURL = root.appendingPathComponent("canonical-layout.jazz-archive")
         _ = try await JazzArchiveFinalizer(root: root).export(package, to: exportURL)

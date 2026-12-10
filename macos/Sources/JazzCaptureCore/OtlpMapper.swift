@@ -278,6 +278,10 @@ public enum OtlpMapper {
         // stream); downstream reads label via PARSE_JSON(attributes):"label.name", like enduser.id.
         attrs.append(str("label.id", event.labelId ?? ""))
         attrs.append(str("label.name", event.label ?? ""))
+        // Only label_end carries the end state, so the key is omitted everywhere else.
+        if let endState = event.labelEndState, !endState.isEmpty {
+            attrs.append(str("label.end_state", endState))
+        }
         // The session's type (process-mapping vs bdm-workshop) on every record. session.kind is
         // also a span attribute, but span/resource attrs don't promote to queryable columns on
         // this stream — the per-event attributes JSON is the reliable carrier the processor reads,

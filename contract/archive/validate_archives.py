@@ -1027,6 +1027,24 @@ def _label_semantic_key(label: dict[str, Any]) -> tuple[str, ...]:
     return ("declaration", " ".join(normalized.split()))
 
 
+def _label_end_state_errors(label: dict[str, Any], end: dict[str, Any] | None) -> list[str]:
+    """The label's endState and its label_end observation must carry the same text."""
+    label_id = label.get("labelId")
+    end_state = label.get("endState")
+    label_text = end_state.get("text") if isinstance(end_state, dict) else None
+    payload = end.get("payload") if isinstance(end, dict) else None
+    observed_text = payload.get("labelEndState") if isinstance(payload, dict) else None
+    if label_text is None and observed_text is None:
+        return []
+    if end is None:
+        return [f"label {label_id} has an end state but no end boundary"]
+    if not isinstance(payload, dict) or payload.get("eventType") != "label_end":
+        return [f"label {label_id} end boundary is not a label_end observation"]
+    if label_text != observed_text:
+        return [f"label {label_id} endState differs from its label_end labelEndState"]
+    return []
+
+
 def _label_lineage_errors(
     labels: list[dict[str, Any]],
     records_by_id: dict[str, dict[str, Any]],
@@ -1835,6 +1853,7 @@ def _validate_fixture(
             or end.get("streamSequence") != interval.get("endStreamSequence")
         ):
             errors.append(f"label {label_id} has invalid end boundary")
+        errors.extend(_label_end_state_errors(label, end))
         if interval.get("endStreamSequence", interval["startStreamSequence"]) < interval[
             "startStreamSequence"
         ]:
@@ -2322,6 +2341,18 @@ def _negative_mutation_self_check(
         raise ValueError("negative self-check: text placeholder was accepted as meeting MP4")
     if not _ogg_opus_fixture_errors(b"JAZZ-FIXTURE-OPUS\n"):
         raise ValueError("negative self-check: text placeholder was accepted as meeting Opus")
+
+    end_state_label = {"labelId": "label-e", "endState": {"text": "Order is booked"}}
+    end_state_record = {"payload": {"eventType": "label_end", "labelEndState": "Order is booked"}}
+    if _label_end_state_errors(end_state_label, end_state_record):
+        raise ValueError("negative self-check: matching label end state was rejected")
+    if not _label_end_state_errors(
+        end_state_label,
+        {"payload": {"eventType": "label_end", "labelEndState": "Order is sent"}},
+    ):
+        raise ValueError("negative self-check: different label end state was accepted")
+    if not _label_end_state_errors({"labelId": "label-e"}, end_state_record):
+        raise ValueError("negative self-check: label without its observed end state was accepted")
 
     lineage_records = {
         "start-a": {"streamId": "stream-a", "streamSequence": 1},

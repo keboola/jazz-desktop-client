@@ -41,6 +41,17 @@ public struct JazzArchiveProcessBinding: Codable, Equatable, Sendable {
     public var resolution: JazzArchiveProcessBindingResolution
 }
 
+/// The user's description of the finished state, given when the label was ended.
+public struct JazzArchiveLabelEndState: Codable, Equatable, Sendable {
+    public var text: String
+    public var declaredAt: String
+
+    public init(text: String, declaredAt: String) {
+        self.text = text
+        self.declaredAt = declaredAt
+    }
+}
+
 /// Portable lineage for separately recorded segments of the same declared process step.
 ///
 /// The baseline is the first immutable label segment. Every later segment points to exactly one
@@ -68,6 +79,7 @@ public struct JazzArchiveLabel: Codable, Equatable, Sendable {
     public var status: JazzArchiveLabelStatus
     public var declaration: JazzArchiveLabelDeclaration
     public var interval: JazzArchiveLabelInterval
+    public var endState: JazzArchiveLabelEndState? = nil
     public var processBinding: JazzArchiveProcessBinding?
     public var lineage: JazzArchiveLabelLineage? = nil
     public var narrationArtifactRefs: [String]
@@ -105,6 +117,13 @@ public struct JazzArchiveLabel: Codable, Equatable, Sendable {
             guard Self.isUUIDv7(endObservationId, prefix: "obs"),
                 endStreamSequence >= interval.startStreamSequence
             else { throw JazzArchiveImportError.invalidArchive("label interval \(labelId)") }
+        }
+        if let endState {
+            guard status == .closed,
+                !endState.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                endState.text.unicodeScalars.count <= LabelEndState.maxLength,
+                Timestamps.parse(endState.declaredAt) != nil
+            else { throw JazzArchiveImportError.invalidArchive("label end state \(labelId)") }
         }
         if let processBinding {
             guard !processBinding.areaId.trimmingCharacters(

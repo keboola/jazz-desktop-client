@@ -191,6 +191,9 @@ public sealed class TrayHost : IDisposable
     private bool _captureStopping;
     private bool _captureDrainFaulted;
     private bool _labelPromptOpen;
+
+    /// <summary>Whether the end-state question is on screen; guards against a second one.</summary>
+    private bool _endStatePromptOpen;
     private bool _settingsPromptOpen;
     private bool _disposed;
     private bool _completionDrainAttempted;
@@ -710,7 +713,7 @@ public sealed class TrayHost : IDisposable
     /// </summary>
     public void MarkSessionEnd()
     {
-        if (!_capturing || !_continuousSession || _captureStopping || _labelPromptOpen)
+        if (!_capturing || !_continuousSession || _captureStopping || _labelPromptOpen || _endStatePromptOpen)
         {
             return;
         }
@@ -822,14 +825,41 @@ public sealed class TrayHost : IDisposable
         DeclareLabel();
     }
 
-    /// <summary>Closes the open bracketed label. Does nothing when none is open.</summary>
+    /// <summary>
+    /// Asks what the finished state looks like, then closes the open bracketed label with the
+    /// answer. Does nothing when none is open.
+    /// </summary>
+    /// <remarks>
+    /// The label stays open while the question is on screen, so a microphone that records this
+    /// label also records a spoken answer. The dialog is modal and the tray menu keeps pumping under
+    /// it (see <see cref="DeclareLabel"/>), so the capture state is read again after it returns.
+    /// </remarks>
     public void EndLabel()
     {
+        if (!_capturing || _coordinator is null || _endStatePromptOpen
+            || _engine?.OpenLabel is not { } open)
+        {
+            return;
+        }
+
+        string? endState;
+        _endStatePromptOpen = true;
+        RefreshStatus();
+        try
+        {
+            endState = LabelEndStateWindow.Ask(open.Text, _voiceOnOpenLabel);
+        }
+        finally
+        {
+            _endStatePromptOpen = false;
+        }
+
         _voiceOnOpenLabel = false;
         _micStartWarned = false;
-        if (_capturing && _coordinator is not null)
+        CaptureCoordinator? coordinator = _coordinator;
+        if (_capturing && coordinator is not null && _engine?.OpenLabel?.LabelId == open.LabelId)
         {
-            _coordinator.SubmitLabelEnd();
+            coordinator.SubmitLabelEnd(endState);
         }
         RefreshStatus();
     }
@@ -1028,6 +1058,18 @@ public sealed class TrayHost : IDisposable
     {
         if (_capturing)
         {
+            if (_endStatePromptOpen)
+            {
+                return;
+            }
+
+            // A user stop with a label open asks the end-state question first; the queued
+            // label_end is drained before the engine stops.
+            if (_engine?.OpenLabel is not null)
+            {
+                EndLabel();
+            }
+
             StopCapture();
         }
         else
@@ -1512,7 +1554,7 @@ public sealed class TrayHost : IDisposable
                 ? recording ? "Pause capture" : "Resume capture"
                 : presentation.ActionText;
         _markSessionEndItem.Available = _continuousSession;
-        _markSessionEndItem.Enabled = recording && !_labelPromptOpen;
+        _markSessionEndItem.Enabled = recording && !_labelPromptOpen && !_endStatePromptOpen;
         _updateItem.Available = _availableRelease is not null;
         if (_availableRelease is not null)
         {

@@ -489,7 +489,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: JazzArchiveDigest.sha256Hex(bytes),
             byteLength: Int64(bytes.count),
             downloadOperationId: request.downloadOperationId,
@@ -584,7 +584,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: JazzArchiveDigest.sha256Hex(bytes),
             byteLength: Int64(bytes.count),
             downloadOperationId: request.downloadOperationId,
@@ -786,7 +786,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: JazzArchiveDigest.sha256Hex(bytes),
             byteLength: Int64(bytes.count),
             downloadOperationId: durableOperationId,
@@ -1309,7 +1309,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: JazzArchiveDigest.sha256Hex(bytes),
             byteLength: Int64(bytes.count),
             downloadOperationId: request.downloadOperationId,
@@ -1669,7 +1669,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: String(repeating: "0", count: 64),
             byteLength: Int64(bytes.count),
             downloadOperationId: request.downloadOperationId,
@@ -1722,7 +1722,7 @@ final class JazzArchiveImporterTests: XCTestCase {
             archiveId: "ar-22222222-2222-7222-8222-222222222222",
             formatVersion: 1,
             contentDigest:
-                "653b1ed188997c985a4b09cf940034babdb7ab901a73fc591d6aa9257888ab81",
+                "5f3951b7a6b3e93d669b3f81b73c07497f4db8d30d6adf6fc101316d7be873b7",
             rawSha256: JazzArchiveDigest.sha256Hex(bytes),
             byteLength: Int64(bytes.count) + 1,
             downloadOperationId: request.downloadOperationId,

@@ -37,6 +37,16 @@
         "endStreamSequence": ["endObservationId"]
       }
     },
+    "endState": {
+      "description": "The user's own description of the finished state of this label (what 'done' looks like), given when the label was ended. Absent when the user skipped the question or the label was closed without asking. It is the same text as 'labelEndState' on the label_end observation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "declaredAt"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "declaredAt": {"type": "string", "format": "date-time"}
+      }
+    },
     "processBinding": {
       "type": "object",
       "additionalProperties": false,
@@ -68,6 +78,10 @@
     "extensions": {"type": "object", "additionalProperties": true}
   },
   "allOf": [
+    {
+      "if": {"required": ["endState"]},
+      "then": {"properties": {"status": {"const": "closed"}}}
+    },
     {
       "if": {"properties": {"status": {"const": "closed"}}, "required": ["status"]},
       "then": {

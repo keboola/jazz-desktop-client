@@ -153,6 +153,13 @@ public sealed record ActivityEvent
     [JsonPropertyName("label")]
     public string? Label { get; init; }
 
+    /// <summary>
+    /// What the finished state looks like, in the user's own words. Set only on <c>label_end</c>,
+    /// and only when the user answered. Projected as <c>label.end_state</c>.
+    /// </summary>
+    [JsonPropertyName("labelEndState")]
+    public string? LabelEndState { get; init; }
+
     [JsonPropertyName("processId")]
     public string? ProcessId { get; init; }
 
