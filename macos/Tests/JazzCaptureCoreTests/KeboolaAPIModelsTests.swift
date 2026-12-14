@@ -42,8 +42,26 @@ final class KeboolaAPIModelsTests: XCTestCase {
         XCTAssertTrue(verify.canManageBuckets == true)
         XCTAssertNil(verify.expires)
         XCTAssertEqual(verify.bucketPermissions, ["in.c-otlp-jazz": "manage"])
-        // Email comes from creatorToken.description; the token's own description is not one.
-        XCTAssertEqual(verify.userEmail, "petr@example.com")
+        // A scoped token's creator is the token that issued it, not the person on this Mac.
+        XCTAssertNil(verify.userEmail)
+        XCTAssertEqual(verify.legacyCreatorEmail, "petr@example.com")
+    }
+
+    func testScopedDeviceTokenNeverGivesTheMasterOwnerEmail() throws {
+        // A device token the Jazz server issued: its creator is the server's master token.
+        let fixture = """
+            {
+              "id": "7000001",
+              "description": "jazz-device ops@example.com",
+              "isMasterToken": false,
+              "creatorToken": {"id": 6504066, "description": "owner@example.com"},
+              "owner": {"id": 2968, "name": "Jazz"}
+            }
+            """
+        let verify = try JSONDecoder().decode(KeboolaAPI.TokenVerify.self, from: Data(fixture.utf8))
+        XCTAssertFalse(verify.isMaster)
+        XCTAssertNil(verify.userEmail)
+        XCTAssertEqual(verify.legacyCreatorEmail, "owner@example.com")
     }
 
     func testDecodesFullScopedTokenSecurityShape() throws {
@@ -112,6 +130,7 @@ final class KeboolaAPIModelsTests: XCTestCase {
         let verify = try JSONDecoder().decode(KeboolaAPI.TokenVerify.self, from: Data(fixture.utf8))
         XCTAssertTrue(verify.isMaster)
         XCTAssertEqual(verify.userEmail, "petr@example.com")
+        XCTAssertNil(verify.legacyCreatorEmail)
 
         // And the explicit flag alone is enough too.
         let flagged = """
@@ -132,6 +151,22 @@ final class KeboolaAPIModelsTests: XCTestCase {
             """
         let verify = try JSONDecoder().decode(KeboolaAPI.TokenVerify.self, from: Data(fixture.utf8))
         XCTAssertNil(verify.userEmail)
+        XCTAssertNil(verify.legacyCreatorEmail)
+    }
+
+    func testMasterTokenUsesItsOwnDescriptionNotTheCreator() throws {
+        let fixture = """
+            {
+              "id": "12346",
+              "description": "petr@example.com",
+              "isMasterToken": true,
+              "creatorToken": {"id": 1, "description": "someone-else@example.com"},
+              "owner": {"id": 2968, "name": "Jazz"}
+            }
+            """
+        let verify = try JSONDecoder().decode(KeboolaAPI.TokenVerify.self, from: Data(fixture.utf8))
+        XCTAssertEqual(verify.userEmail, "petr@example.com")
+        XCTAssertNil(verify.legacyCreatorEmail)
     }
 
     // MARK: files/prepare
