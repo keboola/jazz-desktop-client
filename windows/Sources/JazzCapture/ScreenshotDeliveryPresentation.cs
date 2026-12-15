@@ -1,4 +1,4 @@
-using System.Globalization;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -62,12 +62,12 @@ public readonly record struct ScreenshotDeliveryPresentation(ScreenshotDeliveryP
     /// </summary>
     public string Describe() => State switch
     {
-        ScreenshotDeliveryPresentationState.NotProvisioned => "not provisioned",
-        ScreenshotDeliveryPresentationState.Uploading => "uploading " + Count.ToString(CultureInfo.InvariantCulture),
-        ScreenshotDeliveryPresentationState.Retrying => "retrying " + Count.ToString(CultureInfo.InvariantCulture),
+        ScreenshotDeliveryPresentationState.NotProvisioned => UiText.Get("Delivery_NotProvisioned"),
+        ScreenshotDeliveryPresentationState.Uploading => UiText.Format("Delivery_UploadingFormat", Count),
+        ScreenshotDeliveryPresentationState.Retrying => UiText.Format("Delivery_RetryingFormat", Count),
         ScreenshotDeliveryPresentationState.Abandoned =>
-            Count.ToString(CultureInfo.InvariantCulture) + " undelivered",
-        _ => Count == 0 ? "up to date" : "waiting " + Count.ToString(CultureInfo.InvariantCulture),
+            UiText.Format("Delivery_UndeliveredFormat", Count),
+        _ => Count == 0 ? UiText.Get("Delivery_UpToDate") : UiText.Format("Delivery_WaitingFormat", Count),
     };
 }
 

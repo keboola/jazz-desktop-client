@@ -55,6 +55,29 @@
         </enum>
       </elements>
     </policy>
+    <policy name="Language" class="Machine" displayName="$(string.Language)" explainText="$(string.Language_Explain)" presentation="$(presentation.Language)" key="Software\Policies\Keboola\Jazz">
+      <parentCategory ref="KeboolaJazz" />
+      <supportedOn ref="windows:SUPPORTED_Windows_10_0" />
+      <elements>
+        <enum id="Language" valueName="Language" required="true">
+          <item displayName="$(string.Language_Czech)">
+            <value>
+              <string>cs</string>
+            </value>
+          </item>
+          <item displayName="$(string.Language_Slovak)">
+            <value>
+              <string>sk</string>
+            </value>
+          </item>
+          <item displayName="$(string.Language_English)">
+            <value>
+              <string>en</string>
+            </value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
     <policy name="CaptureAtLaunch" class="Machine" displayName="$(string.CaptureAtLaunch)" explainText="$(string.CaptureAtLaunch_Explain)" key="Software\Policies\Keboola\Jazz" valueName="CaptureAtLaunch">
       <parentCategory ref="KeboolaJazz" />
       <supportedOn ref="windows:SUPPORTED_Windows_10_0" />

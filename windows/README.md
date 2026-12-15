@@ -372,11 +372,26 @@ not send a field means today's behaviour.
 
 A missing or unreadable field keeps its default. The command-center registry value and
 `client-policy.json` are retired. The client does not read them. Intune
-holds only `EnrollmentServerUrl`, `EntraClientId`, `EntraApiId` or `EnrollmentCode`, plus the offline
-fallbacks `RecordingMode` and `CaptureAtLaunch`. ADMX and ADML templates for these values are in
-`windows/policies`. See [`docs/INTUNE_DEPLOYMENT.md`](../docs/INTUNE_DEPLOYMENT.md).
+holds only `EnrollmentServerUrl`, `EntraClientId`, `EntraApiId` or `EnrollmentCode`, the offline
+fallbacks `RecordingMode` and `CaptureAtLaunch`, and the UI language `Language`. ADMX and ADML
+templates for these values are in `windows/policies`. See
+[`docs/INTUNE_DEPLOYMENT.md`](../docs/INTUNE_DEPLOYMENT.md).
 
 macOS does not yet read these settings; parity is tracked separately from issue #128.
+
+## UI language
+
+The client UI is in Czech (`cs`), Slovak (`sk`) or English (`en`). The client picks the language once at start, in this order:
+
+1. The `Language` policy value: `HKLM\Software\Policies\Keboola\Jazz\Language`, then `HKCU\Software\Keboola\Jazz\Policy\Language`. A `REG_SZ` string `cs`, `sk` or `en` (any case). Any other value, or another value type, is ignored and the next location is read. When a value applies, the language list in Settings is disabled and says the administrator set it.
+2. The user's choice in Settings (Automatic, Čeština, Slovenčina, English), stored as `language` (`auto`, `cs`, `sk` or `en`) in `settings.json`. Saving Settings while a policy value applies keeps the user's own choice.
+3. The Windows display language: Czech gives `cs`, Slovak gives `sk`, anything else gives `en`.
+
+A change takes effect the next time Jazz starts; Settings says so under the language list.
+
+The texts are in `Sources/JazzCaptureCore/Localization/Strings.resx` (English), `Strings.cs.resx` and `Strings.sk.resx`. `UiText.Get` and `UiText.Format` read them in C#, and `{l:Loc Key}` reads them in XAML. `UiTextResourceTests` checks that every key used in the sources exists in all three files, that no key is unused, and that every translation keeps the placeholders of the English text. Log messages, telemetry, wire values and diagnostic details that quote registry paths stay in English. The Czech and Slovak texts build into `cs\JazzCaptureCore.resources.dll` and `sk\JazzCaptureCore.resources.dll` beside the executable. `SatelliteResourceLanguages` in `JazzCapture.csproj` keeps these (and drops the other translated framework assemblies), and both MSI verifiers check that the two files are in the package.
+
+The consent, company-wide notice and mode-change notice texts come from the Jazz server. Every `GET /device/policy` and `POST /device/consent` request (Entra and signed routes) carries the effective language in the `X-Jazz-Language` header (`cs`, `sk` or `en`), so the server can send those texts in the UI language. On the signed route the header is not part of the signature.
 
 ## Run tests
 

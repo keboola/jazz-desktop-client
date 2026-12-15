@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using JazzCaptureCore.Journal;
 using JazzCaptureCore.Json;
+using JazzCaptureCore.Localization;
 
 namespace JazzCaptureCore;
 
@@ -33,6 +34,10 @@ namespace JazzCaptureCore;
 /// Whether the user paused an enabled launch preference by stopping capture. A later manual start
 /// clears this flag, while a relaunch respects it.
 /// </param>
+/// <param name="Language">
+/// The UI language the user chose in Settings: <see cref="UiLanguage.Automatic"/> (follow the Windows
+/// display language) or a language code. A <c>Language</c> policy value outranks it.
+/// </param>
 public sealed record HostSettings(
     IReadOnlyList<string> ExcludedApplications,
     bool HighlightClicks,
@@ -41,7 +46,8 @@ public sealed record HostSettings(
     bool CaptureAtLaunchEnabled = false,
     bool CaptureAtLaunchPaused = false,
     bool SuppressVoicePrompt = false,
-    int VoiceConsentEpoch = 0);
+    int VoiceConsentEpoch = 0,
+    string Language = UiLanguage.Automatic);
 
 /// <summary>How <see cref="HostSettingsStore.Load"/> arrived at the settings it returned.</summary>
 public enum HostSettingsOrigin
@@ -146,6 +152,9 @@ public static class HostSettingsStore
 
     public const int DefaultVoiceConsentEpoch = 0;
 
+    /// <summary>Default for <see cref="HostSettings.Language"/>: follow the Windows display language.</summary>
+    public const string DefaultLanguage = UiLanguage.Automatic;
+
     private const string SchemaVersionKey = "schemaVersion";
     private const string ExcludedApplicationsKey = "excludedApplications";
     private const string HighlightClicksKey = "highlightClicks";
@@ -155,6 +164,7 @@ public static class HostSettingsStore
     private const string CaptureAtLaunchPausedKey = "captureAtLaunchPaused";
     private const string SuppressVoicePromptKey = "suppressVoicePrompt";
     private const string VoiceConsentEpochKey = "voiceConsentEpoch";
+    private const string LanguageKey = "language";
 
     /// <summary>Reads the settings, falling back to <paramref name="seeds"/> rather than failing.</summary>
     /// <param name="path">Full path of the settings document; it need not exist.</param>
@@ -239,6 +249,7 @@ public static class HostSettingsStore
             [CaptureAtLaunchPausedKey] = JsonValue.Create(settings.CaptureAtLaunchPaused),
             [SuppressVoicePromptKey] = JsonValue.Create(settings.SuppressVoicePrompt),
             [VoiceConsentEpochKey] = JsonValue.Create(settings.VoiceConsentEpoch),
+            [LanguageKey] = JsonValue.Create(NormalizeLanguage(settings.Language)),
         });
     }
 
@@ -289,7 +300,33 @@ public static class HostSettingsStore
             OptionalFlag(root, CaptureAtLaunchEnabledKey, DefaultCaptureAtLaunchEnabled),
             OptionalFlag(root, CaptureAtLaunchPausedKey, DefaultCaptureAtLaunchPaused),
             OptionalFlag(root, SuppressVoicePromptKey, DefaultSuppressVoicePrompt),
-            OptionalInt(root, VoiceConsentEpochKey, DefaultVoiceConsentEpoch));
+            OptionalInt(root, VoiceConsentEpochKey, DefaultVoiceConsentEpoch),
+            OptionalLanguage(root));
+    }
+
+    /// <summary>A language choice this build knows, or <see cref="DefaultLanguage"/>.</summary>
+    private static string NormalizeLanguage(string? choice) =>
+        UiLanguage.TryParseChoice(choice, out string normalized) ? normalized : DefaultLanguage;
+
+    /// <summary>
+    /// Reads the language choice. A value that is not a string is a parse failure, like any other
+    /// mistyped key. A string this build does not know (for example a language a later version
+    /// added) falls back to <see cref="DefaultLanguage"/>, so it does not discard the whole file.
+    /// </summary>
+    /// <exception cref="FormatException">The key is present but is not a string.</exception>
+    private static string OptionalLanguage(JsonObject root)
+    {
+        if (root[LanguageKey] is not { } node)
+        {
+            return DefaultLanguage;
+        }
+
+        if (node is not JsonValue value || !value.TryGetValue(out string? choice) || choice is null)
+        {
+            throw new FormatException("The settings document's " + LanguageKey + " is not a string.");
+        }
+
+        return NormalizeLanguage(choice);
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using System.Windows;
 using JazzCaptureCore;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -41,15 +42,15 @@ public partial class ReviewWindow : System.Windows.Window
 
         StatusText.Text = _engine.State switch
         {
-            EngineState.Committed => "Committed - awaiting review",
-            EngineState.Confirmed => "Confirmed and queued for delivery - no transport is configured",
-            EngineState.Rejected => "Rejected during local review - no delivery was queued",
+            EngineState.Committed => UiText.Get("Review_Committed"),
+            EngineState.Confirmed => UiText.Get("Review_Confirmed"),
+            EngineState.Rejected => UiText.Get("Review_Rejected"),
             _ => _engine.State.ToString(),
         };
 
-        SummaryText.Text = "Archive " + _engine.Identity.ArchiveId;
+        SummaryText.Text = UiText.Format("Review_ArchiveFormat", _engine.Identity.ArchiveId);
         ArchivePathText.Text = _engine.ArchiveDirectory is { } directory
-            ? "Finalized: " + directory
+            ? UiText.Format("Review_FinalizedFormat", directory)
             : string.Empty;
 
         ConfirmButton.IsEnabled = _engine.State == EngineState.Committed;
@@ -64,12 +65,12 @@ public partial class ReviewWindow : System.Windows.Window
         try
         {
             string zipPath = _engine.ConfirmAndExport(_settings.QueueDirectory);
-            ArchivePathText.Text = "Queued: " + zipPath;
+            ArchivePathText.Text = UiText.Format("Review_QueuedFormat", zipPath);
             Refresh();
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(this, ex.Message, "Confirm failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(this, ex.Message, UiText.Get("Review_ConfirmFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -85,7 +86,7 @@ public partial class ReviewWindow : System.Windows.Window
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(this, ex.Message, "Reject failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(this, ex.Message, UiText.Get("Review_RejectFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -97,8 +98,8 @@ public partial class ReviewWindow : System.Windows.Window
         {
             System.Windows.MessageBox.Show(
                 this,
-                "Describe the correction first.",
-                "Correction",
+                UiText.Get("Review_DescribeCorrection"),
+                UiText.Get("Review_Correction"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -107,11 +108,11 @@ public partial class ReviewWindow : System.Windows.Window
         try
         {
             _engine.Correct(ReasonBox.Text.Trim());
-            StatusText.Text = "Correction saved - confirm to export, or reject";
+            StatusText.Text = UiText.Get("Review_CorrectionSaved");
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(this, ex.Message, "Correction failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(this, ex.Message, UiText.Get("Review_CorrectionFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -120,11 +121,11 @@ public partial class ReviewWindow : System.Windows.Window
         try
         {
             string zipPath = _engine.ConfirmAndExport(_settings.QueueDirectory);
-            ArchivePathText.Text = "Queued: " + zipPath;
+            ArchivePathText.Text = UiText.Format("Review_QueuedFormat", zipPath);
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(this, ex.Message, "Export failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(this, ex.Message, UiText.Get("Review_ExportFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

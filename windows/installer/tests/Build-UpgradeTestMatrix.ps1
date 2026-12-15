@@ -25,7 +25,7 @@ if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse 
 New-Item -ItemType Directory -Path $publish -Force | Out-Null
 $builtPackages = [System.Collections.Generic.List[string]]::new()
 dotnet publish $hostProject --configuration $Configuration --runtime win-x64 --self-contained true `
-    -p:SatelliteResourceLanguages=en --output $publish --nologo
+    --output $publish --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Test-only payload publish failed.' }
 
 function Assert-Version([string] $Version) {

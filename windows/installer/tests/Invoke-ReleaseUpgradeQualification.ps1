@@ -172,6 +172,7 @@ function Get-CandidateSettingsProblems($Sentinel, [string] $ActualHash) {
         $isDefault = switch -CaseSensitive ($key) {
             'suppressVoicePrompt' { $value -is [bool] -and -not $value }
             'voiceConsentEpoch' { ($value -is [long] -or $value -is [int]) -and $value -eq 0 }
+            'language' { $value -is [string] -and $value -ceq 'auto' }
             default { $false }
         }
         if (-not $isDefault) { $problems.Add("added key $key is unknown or not at its default") }
@@ -192,7 +193,7 @@ function Assert-Data([string] $At) {
                 'migration: schemaVersion 1, same excludedApplications set (case-insensitive), ' +
                 'highlightClicks, narrationEnabled and captureAtLaunchEnabled as seeded, ' +
                 'captureAtLaunchPaused false, screenshotsEnabled true, no seeded key missing, added ' +
-                'keys only suppressVoicePrompt false and voiceConsentEpoch 0.'
+                'keys only suppressVoicePrompt false, voiceConsentEpoch 0 and language auto.'
             if ($problems.Count -gt 0) { $detail += ' Problems: ' + ($problems -join '; ') + '.' }
             Require "data-$At-$($sentinel.Kind)" ($problems.Count -eq 0) $detail
             continue

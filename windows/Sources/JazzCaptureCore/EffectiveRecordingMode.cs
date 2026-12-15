@@ -1,3 +1,5 @@
+using JazzCaptureCore.Localization;
+
 namespace JazzCaptureCore;
 
 /// <summary>Where the effective recording mode came from.</summary>
@@ -39,8 +41,8 @@ public sealed record EffectiveRecordingMode(
 
     public string TrayDescription =>
         UsingDocumentedDefault
-            ? "Recording: session (default)"
+            ? UiText.Get("RecordingMode_SessionDefault")
             : Mode == RecordingMode.Continuous
-                ? "Recording: continuous"
-                : "Recording: session";
+                ? UiText.Get("RecordingMode_Continuous")
+                : UiText.Get("RecordingMode_Session");
 }

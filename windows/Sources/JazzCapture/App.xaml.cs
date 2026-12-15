@@ -12,6 +12,7 @@ using JazzCaptureCore.Journal;
 using JazzCaptureCore.Enrollment;
 using JazzCaptureCore.Delivery;
 using JazzCaptureCore.Consent;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -28,6 +29,9 @@ public partial class App
     private UserActivation? _activation;
     private FirstRunStateStore? _startupState;
     private Settings? _settings;
+    // The UI language of this process. Resolved once, right after the settings are read; a change
+    // in Settings or in the Language policy value takes effect at the next launch.
+    private UiLanguageDecision _language = UiLanguageDecision.Default;
     // #60: read exactly once, alongside the launch switch, and never re-read for this process's
     // lifetime -- see OnStartup's own remarks on why a policy change takes effect only at the next
     // launch. _captureAtLaunchPolicyDetail is non-null only when a rank was Malformed or a registry
@@ -171,6 +175,26 @@ public partial class App
             presentation => _host?.SetNarrationDeliveryStatus(presentation));
     }
 
+    /// <summary>
+    /// Picks the UI language for this process and applies it before any window or tray text exists:
+    /// the <c>Language</c> policy value, then the user's choice in Settings, then the Windows display
+    /// language. A registry read failure counts as no policy value.
+    /// </summary>
+    private void ApplyLanguage(Settings settings)
+    {
+        LanguagePolicyRead policy = new LanguagePolicyStore().Read();
+        if (policy.Detail is not null)
+        {
+            System.Diagnostics.Trace.WriteLine("Jazz: " + policy.Detail);
+        }
+
+        _language = UiLanguage.Resolve(policy.Language, settings.Language, CultureInfo.CurrentUICulture);
+        CultureInfo culture = CultureInfo.GetCultureInfo(_language.Language);
+        UiText.Culture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+    }
+
     /// <inheritdoc />
     /// <remarks>
     /// The user's saved preferences are read here, before anything else exists, because the
@@ -210,6 +234,7 @@ public partial class App
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jazz"));
         (Settings settings, HostSettingsLoad load) = Settings.Load();
         _settings = settings;
+        ApplyLanguage(settings);
 
         // #76: the only read of the command line this client performs. LaunchOptions retains
         // nothing it did not recognise (no secret, and nothing else, can travel through it -- see
@@ -269,7 +294,8 @@ public partial class App
             captureAtLaunchPolicyDetail: _captureAtLaunchPolicyDetail,
             applyUpdate: release => _ = ApplyMsiUpdateAsync(release),
             initialRecordingMode: initialRecordingMode,
-            managedRecordingMode: recordingModePolicy.Mode);
+            managedRecordingMode: recordingModePolicy.Mode,
+            language: _language);
         _host.BeginRecovery();
 
         // Constructing the staging area runs its launch cleanup exactly once, here, before any
@@ -433,12 +459,14 @@ public partial class App
                     _entraTokens,
                     _entraHttpClient,
                     () => TryReadCredential()?.DeviceId,
-                    BuildIdentity.ProducerVersion),
+                    BuildIdentity.ProducerVersion,
+                    language: _language.Language),
                 new SignedConsentTransport(
                     _signedEnrollmentPolicy.Read,
                     new DeviceKeyStore(_credentialStore.SecurityDirectory, () => TryReadCredential()?.DeviceId),
                     SignedConsentTransport.CreateProductionClient(),
-                    BuildIdentity.ProducerVersion)),
+                    BuildIdentity.ProducerVersion,
+                    language: _language.Language)),
             new FileConsentStorage(JazzProfileDirectory),
             BuildIdentity.ProducerVersion,
             Dispatcher,
@@ -572,7 +600,7 @@ public partial class App
         catch
         {
             if (!Dispatcher.HasShutdownStarted)
-                await Dispatcher.InvokeAsync(() => _host?.SetProvisioningStatus(new(DeviceCredentialState.Invalid, "Provisioning could not be checked.")));
+                await Dispatcher.InvokeAsync(() => _host?.SetProvisioningStatus(new(DeviceCredentialState.Invalid, UiText.Get("App_ProvisioningCheckFailed"))));
         }
     }
 
@@ -1532,7 +1560,7 @@ public partial class App
     {
         if (recovery.NeedsAttention > 0)
         {
-            return "Some interrupted capture journals need local attention.";
+            return UiText.Get("App_RecoveryNeedsAttention");
         }
 
         // A normal recovery is local housekeeping, not a user-visible error. Surface only journals
@@ -1576,7 +1604,7 @@ public partial class App
             if (entraRead.Settings is not { } entra)
             {
                 _host?.SetProvisioningStatus(new(_credentialStore.State(DateTimeOffset.UtcNow),
-                    entraRead.Detail ?? "Work account sign-in is not configured on this computer."));
+                    entraRead.Detail ?? UiText.Get("App_WorkAccountNotConfigured")));
                 return;
             }
 
@@ -1595,7 +1623,7 @@ public partial class App
         catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            _host?.SetProvisioningStatus(new(DeviceCredentialState.Invalid, "Work account sign-in failed (" + ex.GetType().Name + ")."));
+            _host?.SetProvisioningStatus(new(DeviceCredentialState.Invalid, UiText.Format("App_WorkAccountSignInFailedFormat", ex.GetType().Name)));
         }
         finally
         {
@@ -1648,7 +1676,7 @@ public partial class App
             ?? EffectiveCaptureAtLaunch.Resolve(settings.Persisted, launchSwitchPresent: false, _captureAtLaunchPolicy);
         string projectInfo;
         try { projectInfo = OnboardingWindowContent.DescribeProject(_credentialStore.Read()); }
-        catch (DeviceCredentialStoreException) { projectInfo = "Project: could not be read"; }
+        catch (DeviceCredentialStoreException) { projectInfo = UiText.Get("App_ProjectUnreadable"); }
         if (_statusWindow is null || !_statusWindow.IsLoaded)
         {
             _statusWindow = new OnboardingWindow(
@@ -1768,14 +1796,14 @@ public partial class App
             await Dispatcher.InvokeAsync(() =>
             {
                 if (result.Started) _host?.ReportUpdateStarted();
-                else _host?.ReportUpdateFailed(result.Error ?? "Update failed.");
+                else _host?.ReportUpdateFailed(result.Error ?? UiText.Get("Update_Failed"));
             });
         }
         catch (Exception exception) when (
             exception is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException)
         {
             if (Dispatcher.HasShutdownStarted) return;
-            await Dispatcher.InvokeAsync(() => _host?.ReportUpdateFailed("Update download failed."));
+            await Dispatcher.InvokeAsync(() => _host?.ReportUpdateFailed(UiText.Get("Update_DownloadFailed")));
         }
     }
 

@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Windows;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -12,19 +12,16 @@ namespace JazzCapture;
 /// </remarks>
 public partial class LabelEndStateWindow : System.Windows.Window
 {
-    private const string QuestionFormat = "What does the finished state of \"{0}\" look like?";
+    private const string QuestionFormatKey = "Label_EndQuestionFormat";
 
-    private const string Hint =
-        "Describe the result: how do you know this task is done? You can leave this empty and skip.";
+    private static string Hint => UiText.Get("Label_EndHint");
 
-    private const string VoiceHint =
-        "Describe the result: how do you know this task is done? Type it, or say it aloud while this "
-        + "window is open. You can also skip.";
+    private static string VoiceHint => UiText.Get("Label_EndVoiceHint");
 
     private LabelEndStateWindow(string labelText, bool voiceRecording)
     {
         InitializeComponent();
-        QuestionText.Text = string.Format(CultureInfo.InvariantCulture, QuestionFormat, labelText);
+        QuestionText.Text = UiText.Format(QuestionFormatKey, labelText);
         HintText.Text = voiceRecording ? VoiceHint : Hint;
     }
 

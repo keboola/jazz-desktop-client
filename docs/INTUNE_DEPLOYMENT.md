@@ -82,6 +82,7 @@ Intune holds only the values that install and enrolment need:
 
 - `EnrollmentServerUrl`, `EntraClientId` and `EntraApiId` for machines joined to Entra ID, or `EnrollmentCode` for PCs without Entra ID.
 - The offline fallbacks `RecordingMode` and `CaptureAtLaunch`. They apply only until the client has received a device policy from the Jazz server.
+- The client UI language `Language` (`cs`, `sk` or `en`). See "Client language (`Language`)" below.
 
 Everything else comes from the Jazz server in the device policy. The project person changes it in the Jazz web app, and customer IT does not need to do anything. The device policy sets:
 
@@ -124,9 +125,20 @@ secret. The organization's administrator must grant admin consent to the Jazz ap
 cannot issue a token silently (the machine is not joined, or consent is missing), the client shows
 the reason in **Status and onboarding** and tries again every 15 minutes.
 
+### Client language (`Language`)
+
+The Windows client UI is in Czech, Slovak or English. Without a policy value, the client uses the user's choice in Jazz Settings, or else the Windows display language (Czech gives Czech, Slovak gives Slovak, anything else gives English).
+
+To set the language centrally, deploy the string value `Language` with `cs`, `sk` or `en`:
+
+1. `HKLM\Software\Policies\Keboola\Jazz\Language` (managed config, ADMX "Client language")
+2. `HKCU\Software\Keboola\Jazz\Policy\Language` (per-user script)
+
+The first location with a valid value wins. Any other value is ignored. When a value applies, the user cannot change the language in Jazz Settings. The client reads the value at start, so a change takes effect at the next start or login. The client sends the language to the Jazz server, which then serves the consent and notice texts in that language.
+
 ### ADMX and ADML templates
 
-`windows/policies/Jazz.admx` and `windows/policies/en-US/Jazz.adml` define the Intune values for `HKLM\Software\Policies\Keboola\Jazz` under the category "Keboola Jazz": `EnrollmentServerUrl`, `EntraClientId`, `EntraApiId`, `EnrollmentCode`, `RecordingMode` and `CaptureAtLaunch`.
+`windows/policies/Jazz.admx` and `windows/policies/en-US/Jazz.adml` define the Intune values for `HKLM\Software\Policies\Keboola\Jazz` under the category "Keboola Jazz": `EnrollmentServerUrl`, `EntraClientId`, `EntraApiId`, `EnrollmentCode`, `RecordingMode`, `CaptureAtLaunch` and `Language`.
 
 - Intune: go to Devices > Configuration > Import ADMX, then import both files. Create a configuration profile from the imported "Keboola Jazz" settings.
 - A single PC: copy `Jazz.admx` to `C:\Windows\PolicyDefinitions` and `Jazz.adml` to `C:\Windows\PolicyDefinitions\en-US`. Open `gpedit.msc` and find "Keboola Jazz" under Computer Configuration > Administrative Templates.

@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using JazzCaptureCore;
 using JazzCaptureCore.Enrollment;
+using JazzCaptureCore.Localization;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Client.Broker;
 
@@ -247,15 +248,15 @@ public sealed class EntraBundleClient
         catch (MsalException ex)
         {
             // The MSAL error code is not secret and is the one fact that makes this failure findable.
-            return new(EntraBundleOutcome.Unavailable, "Windows could not get a work account token right now (" + ex.ErrorCode + ").");
+            return new(EntraBundleOutcome.Unavailable, UiText.Format("Entra_TokenUnavailableFormat", ex.ErrorCode));
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
         {
-            return new(EntraBundleOutcome.Unavailable, "Windows could not get a work account token right now.");
+            return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_TokenUnavailable"));
         }
 
         if (token is null)
-            return new(EntraBundleOutcome.SignInRequired, "Windows needs your confirmation: use \"Sign in with work account...\" in this menu.");
+            return new(EntraBundleOutcome.SignInRequired, UiText.Format("Entra_SignInRequiredFormat", UiText.Get("Tray_SignInWorkAccount")));
 
         // One overall deadline, so a slow server cannot hold the provisioning loop for the full
         // per-request timeout times the poll count.
@@ -270,18 +271,18 @@ public sealed class EntraBundleClient
                 if (startStatus != HttpStatusCode.OK)
                     return Failure(startStatus, start);
                 if (start is null || !start.RootElement.TryGetProperty("jobId", out JsonElement job) || job.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(job.GetString()))
-                    return new(EntraBundleOutcome.Unavailable, "The Jazz server sent an unexpected answer.");
+                    return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_UnexpectedAnswer"));
                 return await PollAsync(settings, token, job.GetString()!, deadline.Token).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
-            return new(EntraBundleOutcome.Unavailable, "The Jazz server did not finish the device bundle in time.");
+            return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_BundleTimeout"));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException or InvalidDataException)
         {
-            return new(EntraBundleOutcome.Unavailable, "The Jazz server could not be reached.");
+            return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_ServerUnreachable"));
         }
     }
 
@@ -301,16 +302,16 @@ public sealed class EntraBundleClient
                     case "running":
                         continue;
                     case "done" when root.TryGetProperty("bundle", out JsonElement bundle) && bundle.ValueKind == JsonValueKind.Object:
-                        return new(EntraBundleOutcome.Received, "The Jazz server issued a device bundle.", bundle.GetRawText());
+                        return new(EntraBundleOutcome.Received, UiText.Get("Entra_BundleIssued"), bundle.GetRawText());
                     case "error":
-                        return new(EntraBundleOutcome.Unavailable, "The Jazz server could not issue a device bundle.");
+                        return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_BundleNotIssued"));
                     default:
-                        return new(EntraBundleOutcome.Unavailable, "The Jazz server sent an unexpected answer.");
+                        return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_UnexpectedAnswer"));
                 }
             }
         }
 
-        return new(EntraBundleOutcome.Unavailable, "The Jazz server did not finish the device bundle in time.");
+        return new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_BundleTimeout"));
     }
 
     private async Task<(HttpStatusCode Status, JsonDocument? Body)> SendAsync(
@@ -350,12 +351,12 @@ public sealed class EntraBundleClient
         return status switch
         {
             HttpStatusCode.Forbidden when code == "ENTRA_TENANT_NOT_ALLOWED" =>
-                new(EntraBundleOutcome.Refused, "Your organization is not enabled for Jazz."),
+                new(EntraBundleOutcome.Refused, UiText.Get("Entra_TenantNotAllowed")),
             HttpStatusCode.Conflict when code == "DEVICE_REVOKED" =>
-                new(EntraBundleOutcome.Refused, "An administrator revoked this device."),
+                new(EntraBundleOutcome.Refused, UiText.Get("Entra_DeviceRevoked")),
             HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.Conflict or HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity or HttpStatusCode.NotImplemented =>
-                new(EntraBundleOutcome.Refused, "The Jazz server refused the device bundle request (" + (code ?? ((int)status).ToString(CultureInfo.InvariantCulture)) + ")."),
-            _ => new(EntraBundleOutcome.Unavailable, "The Jazz server is not available right now."),
+                new(EntraBundleOutcome.Refused, UiText.Format("Entra_RefusedFormat", code ?? ((int)status).ToString(CultureInfo.InvariantCulture))),
+            _ => new(EntraBundleOutcome.Unavailable, UiText.Get("Entra_ServerUnavailable")),
         };
     }
 

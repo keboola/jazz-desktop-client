@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.IO;
 using JazzCaptureCore;
 using JazzCaptureCore.Enrollment;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -57,13 +58,13 @@ public sealed class DeviceCredentialStore
         try
         {
             DeviceBundle? bundle = Read();
-            if (bundle is null) return new(DeviceCredentialState.NotProvisioned, "No device bundle has been provisioned.");
+            if (bundle is null) return new(DeviceCredentialState.NotProvisioned, UiText.Get("Credential_NotProvisioned"));
             TimeSpan warning = renewsAutomatically() ? EntraBundleSchedule.RefreshBefore : ManualRenewalWarning;
             return Timestamps.TryParseRfc3339(bundle.ExpiresAt) is { } expiry && expiry > now
-                ? expiry - now <= warning ? new(DeviceCredentialState.Expiring, "The device credential expires soon.") : new(DeviceCredentialState.Active, "Device credential is active.")
-                : new(DeviceCredentialState.Expired, "The device credential has expired.");
+                ? expiry - now <= warning ? new(DeviceCredentialState.Expiring, UiText.Get("Credential_Expiring")) : new(DeviceCredentialState.Active, UiText.Get("Credential_Active"))
+                : new(DeviceCredentialState.Expired, UiText.Get("Credential_Expired"));
         }
-        catch (DeviceCredentialStoreException) { return new(DeviceCredentialState.Invalid, "The protected credential store could not be read."); }
+        catch (DeviceCredentialStoreException) { return new(DeviceCredentialState.Invalid, UiText.Get("Credential_StoreUnreadable")); }
     }
 
     public DeviceBundle? Read()
@@ -140,7 +141,7 @@ public sealed class DeviceCredentialStore
             return Status(now);
         }
         catch (DeviceBundleException ex) { return new(DeviceCredentialState.Invalid, DeviceBundleException.Describe(ex.Reason)); }
-        catch (DeviceCredentialStoreException) { return new(DeviceCredentialState.Invalid, "The protected credential store could not be written."); }
+        catch (DeviceCredentialStoreException) { return new(DeviceCredentialState.Invalid, UiText.Get("Credential_StoreUnwritable")); }
     }
 
     public async Task<DeviceCredentialStatus> ConsumeProvisioningFileAsync(
@@ -160,13 +161,13 @@ public sealed class DeviceCredentialStore
             }
             if (provisioningFiles is ProvisioningFileOperations
                 && (File.GetAttributes(provisioningPath) & FileAttributes.ReparsePoint) != 0)
-                return Complete(new(DeviceCredentialState.Invalid, "The provisioning bundle path is not a regular file."));
+                return Complete(new(DeviceCredentialState.Invalid, UiText.Get("Credential_BundlePathNotFile")));
             if (!provisioningAcl(provisioningPath))
             {
                 // Per-user MSI copies the bundle with inherited ACLs. If this user can write the
                 // file, lock it to current-user+SYSTEM and continue; otherwise refuse.
                 if (!EnsureProvisioningAcl(provisioningPath) || !provisioningAcl(provisioningPath))
-                    return Complete(new(DeviceCredentialState.Invalid, "The provisioning bundle is not protected for this user."));
+                    return Complete(new(DeviceCredentialState.Invalid, UiText.Get("Credential_BundleNotProtected")));
             }
             string text;
             try { text = provisioningFiles.ReadAllTextBounded(provisioningPath, MaximumProvisioningBundleBytes); }
@@ -253,7 +254,7 @@ public sealed class DeviceCredentialStore
 
     private DeviceCredentialStatus RefusedSource(string path, DeviceBundleException error) => Neutralize(path)
         ? new(DeviceCredentialState.Invalid, DeviceBundleException.Describe(error.Reason))
-        : new(DeviceCredentialState.Invalid, "The provisioning bundle could not be neutralized.");
+        : new(DeviceCredentialState.Invalid, UiText.Get("Credential_BundleNotNeutralized"));
 
     private bool PromotePendingIfSourceGone(string source)
     {

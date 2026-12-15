@@ -1,4 +1,5 @@
 using JazzCaptureCore;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -155,24 +156,13 @@ public sealed record OnboardingWindowContent(
     /// the profile this client is actually provisioned with today.
     /// </para>
     /// </remarks>
-    private const string DeliveryText =
-        "Once a device bundle has been provisioned for this machine, what Jazz Capture records "
-        + "— the event record, plus the screenshots and narration audio you have turned on — "
-        + "is sent to Keboola in the background, including after a capture has ended. Provisioning "
-        + "is the only condition; there is no separate step you confirm first. Applications you "
-        + "exclude are never recorded, credential fields are dropped, and sensitive typed text is "
-        + "masked — always before anything is written down, so none of it is ever sent. With no "
-        + "bundle, nothing recorded is sent anywhere, and either way capture still writes its "
-        + "journal and local archives to this machine.";
+    private static string DeliveryText => UiText.Get("Onboarding_Delivery");
 
-    private const string ControlsText =
-        "Screenshots, narration, exclusions, and permissions are controlled in Settings.";
+    private static string ControlsText => UiText.Get("Onboarding_Controls");
 
-    private const string FleetPolicyText =
-        "Settings from your administrator: recording on or off, automatic updates and excluded apps come from the Jazz server.";
+    private static string FleetPolicyText => UiText.Get("Onboarding_FleetPolicy");
 
-    private const string UpdateStatusText =
-        "Update status: checked only in the background; failures never affect capture.";
+    private static string UpdateStatusText => UiText.Get("Onboarding_UpdateStatus");
 
     /// <summary>
     /// Projects <paramref name="settings"/> to the window's text.
@@ -260,15 +250,14 @@ public sealed record OnboardingWindowContent(
     public static string DescribeProject(JazzCaptureCore.Enrollment.DeviceBundle? bundle)
     {
         if (bundle is null)
-            return "Project: not provisioned";
+            return UiText.Get("Onboarding_ProjectNotProvisioned");
 
         string stack = Uri.TryCreate(bundle.StackUrl, UriKind.Absolute, out Uri? uri) && uri.Host.Length > 0
             ? uri.Host
-            : "unknown-stack";
-        string sink = string.IsNullOrWhiteSpace(bundle.SinkBucketId) ? "(none)" : bundle.SinkBucketId;
-        return string.Format(
-            System.Globalization.CultureInfo.InvariantCulture,
-            "Project {0}  ·  device {1}  ·  token {2}  ·  sink {3}  ·  {4}",
+            : UiText.Get("Onboarding_UnknownStack");
+        string sink = string.IsNullOrWhiteSpace(bundle.SinkBucketId) ? UiText.Get("Onboarding_None") : bundle.SinkBucketId;
+        return UiText.Format(
+            "Onboarding_ProjectFormat",
             bundle.ProjectId,
             bundle.DeviceId,
             bundle.TokenId,
@@ -293,12 +282,12 @@ public sealed record OnboardingWindowContent(
             {
                 (true, false, _) => (
                     CaptureAtLaunchDisclosure.StartsAtLaunch,
-                    "Jazz Capture starts when Jazz opens",
-                    "This client is configured to start capturing as soon as it opens, including at login, so a capture may be running right now. The notification-area menu shows whether it is. Pause lasts until you choose Resume, or until Jazz starts again (logon or relaunch)."),
+                    UiText.Get("Onboarding_StartsAtLaunchHeadline"),
+                    UiText.Get("Onboarding_StartsAtLaunchDetail")),
                 (true, true, _) => (
                     CaptureAtLaunchDisclosure.Paused,
-                    "Automatic capture is paused",
-                    "Capture is paused for this session. Choose Resume capture from the notification-area menu to continue now. Jazz will start capturing again the next time it opens, including at login."),
+                    UiText.Get("Onboarding_PausedHeadline"),
+                    UiText.Get("Onboarding_PausedDetail")),
                 // #60 amendment 4: the only way a managed policy or installer preference ever
                 // decides *and* leaves capture off is a value that failed to parse -- neither rank
                 // can enforce "off" (see CaptureAtLaunchPolicyValue's remarks). This is a
@@ -307,16 +296,18 @@ public sealed record OnboardingWindowContent(
                 // decided anything, and must never contain the value that failed to parse.
                 (false, _, CaptureAtLaunchSource.ManagedPolicy or CaptureAtLaunchSource.InstallerPreference) => (
                     CaptureAtLaunchDisclosure.PolicyUnreadable,
-                    "Jazz Capture is not starting capture on its own",
-                    "A setting deployed to this machine could not be read, so Jazz Capture is not starting capture automatically. You can still start a capture yourself from the notification-area menu. If this is unexpected, ask whoever manages this machine to check it."),
+                    UiText.Get("Onboarding_PolicyUnreadableHeadline"),
+                    UiText.Get("Onboarding_PolicyUnreadableDetail")),
                 _ => (
                     CaptureAtLaunchDisclosure.NotConfigured,
-                    "Jazz Capture does not start by itself",
-                    "This client is not configured to start capturing when it opens. Start a capture from the notification-area menu when you want one. To have it start on its own, turn on \"Start local capture automatically when Jazz opens\" in Settings."),
+                    UiText.Get("Onboarding_NotConfiguredHeadline"),
+                    UiText.Get("Onboarding_NotConfiguredDetail")),
             };
 
-        string modalities =
-            $"Screenshots: {(settings.ScreenshotsEnabled ? "enabled" : "off")}; narration: {(settings.NarrationEnabled ? "enabled" : "off")}";
+        string modalities = UiText.Format(
+            "Onboarding_ModalitiesFormat",
+            UiText.Get(settings.ScreenshotsEnabled ? "Onboarding_Enabled" : "Onboarding_Off"),
+            UiText.Get(settings.NarrationEnabled ? "Onboarding_Enabled" : "Onboarding_Off"));
 
         return new OnboardingWindowContent(
             disclosure,

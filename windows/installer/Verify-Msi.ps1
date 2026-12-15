@@ -384,6 +384,22 @@ if ($exeRows.Count -eq 1) {
         "its component installs into '$exeDirectory'"
 }
 
+# The Czech and Slovak UI texts live in satellite assemblies under cs\ and sk\ beside the
+# executable. A publish that drops them still runs, in English only, so only this check notices.
+foreach ($culture in @('cs', 'sk')) {
+    $satelliteRows = @($fileRows | Where-Object {
+        if ((Get-LongName $_.FileName) -ne 'JazzCaptureCore.resources.dll') { return $false }
+        $componentId = $_.Component
+        $component = @($componentRows | Where-Object { $_.Id -eq $componentId })
+        if ($component.Count -ne 1 -or -not $directories.ContainsKey($component[0].Directory)) { return $false }
+        $directory = $directories[$component[0].Directory]
+        (Get-LongName $directory.DefaultDir) -eq $culture -and $directory.Parent -eq 'INSTALLFOLDER'
+    })
+    Assert-That "the $culture UI texts are in the payload ($culture\JazzCaptureCore.resources.dll)" `
+        ($satelliteRows.Count -eq 1) `
+        "$($satelliteRows.Count) files named JazzCaptureCore.resources.dll in $culture under the payload directory"
+}
+
 # Nothing may be installed straight into the data root: that directory belongs to the user's
 # recordings, and a file the installer owns there would be a file uninstall deletes there.
 $componentsInDataRoot = @($componentRows | Where-Object { $_.Directory -in @('JazzDataFolder', 'LocalAppDataFolder') })

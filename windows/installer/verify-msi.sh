@@ -249,6 +249,23 @@ done
 assert "the tray host installs into the payload directory" "$exe_under_installfolder" \
     "its component installs into '$exe_directory'"
 
+# The Czech and Slovak UI texts live in satellite assemblies under cs\ and sk\ beside the
+# executable. A publish that drops them still runs, in English only, so only this check notices.
+for culture in cs sk; do
+    satellite_count=0
+    while IFS=$'\t' read -r _ satellite_component _; do
+        [ -n "$satellite_component" ] || continue
+        satellite_directory="$(awk -F'\t' -v c="$satellite_component" '$1==c {print $3; exit}' "$work/Component")"
+        if [ "$(directory_name "$satellite_directory")" = "$culture" ] &&
+           [ "$(directory_parent "$satellite_directory")" = "INSTALLFOLDER" ]; then
+            satellite_count=$((satellite_count + 1))
+        fi
+    done < <(awk -F'\t' '{ n = $3; sub(/^.*\|/, "", n); if (n == "JazzCaptureCore.resources.dll") print }' "$work/File")
+    ok=0; [ "$satellite_count" = "1" ] || ok=1
+    assert "the $culture UI texts are in the payload ($culture/JazzCaptureCore.resources.dll)" "$ok" \
+        "$satellite_count files named JazzCaptureCore.resources.dll in $culture under the payload directory"
+done
+
 # Nothing may be installed straight into the data root: that directory belongs to the user's
 # recordings, and a file the installer owns there would be a file uninstall deletes there.
 components_in_data_root="$(awk -F'\t' '$3=="JazzDataFolder" || $3=="LocalAppDataFolder" {print $1}' "$work/Component" || true)"

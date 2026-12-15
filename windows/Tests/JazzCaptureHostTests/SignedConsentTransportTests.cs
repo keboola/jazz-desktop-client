@@ -30,8 +30,8 @@ public sealed class SignedConsentTransportTests : IDisposable
 
     private DeviceKeyStore Keys(string? bundleDeviceId = "pilot-dev-1") => new(_directory, () => bundleDeviceId, tryHardware: false);
 
-    private SignedConsentTransport Create(ScriptedHandler handler, DeviceKeyStore? keys = null) =>
-        new(() => _settings, keys ?? Keys(), new HttpClient(handler), "0.27.0", () => _now, () => (@"ACME\JNovak", Sid), () => "PC-01");
+    private SignedConsentTransport Create(ScriptedHandler handler, DeviceKeyStore? keys = null, string language = "en") =>
+        new(() => _settings, keys ?? Keys(), new HttpClient(handler), "0.27.0", () => _now, () => (@"ACME\JNovak", Sid), () => "PC-01", language);
 
     private static bool SignatureVerifies(Seen request, byte[] publicKey)
     {
@@ -233,6 +233,33 @@ public sealed class SignedConsentTransportTests : IDisposable
         Assert.Equal(@"acme\jnovak", body.RootElement.GetProperty("consentKey").GetString());
         using JsonDocument enroll = JsonDocument.Parse(handler.Requests[0].Body!);
         Assert.True(SignatureVerifies(post, Decode(enroll.RootElement.GetProperty("proofPublicKey").GetString()!)));
+    }
+
+    [Theory]
+    [InlineData("cs")]
+    [InlineData("sk")]
+    [InlineData("en")]
+    public async Task SignedPolicyAndDecisionRequestsCarryTheUiLanguageAndStillVerify(string language)
+    {
+        var handler = new ScriptedHandler(request => request.Uri.EndsWith("/device/enroll", StringComparison.Ordinal)
+            ? Reply(HttpStatusCode.OK, "{}")
+            : Reply(HttpStatusCode.OK, "{}"));
+        SignedConsentTransport transport = Create(handler, language: language);
+
+        await transport.FetchPolicyAsync(_identity, null, CancellationToken.None);
+        await transport.PostDecisionAsync(
+            _identity, new DecisionPost(ConsentDecision.Agreed, "0.3", new string('a', 64), "continuous"), CancellationToken.None);
+
+        Assert.Equal(
+            new[] { "/device/enroll", "/device/policy", "/device/consent" },
+            handler.Requests.Select(request => new Uri(request.Uri).AbsolutePath).ToArray());
+        using JsonDocument enroll = JsonDocument.Parse(handler.Requests[0].Body!);
+        byte[] publicKey = Decode(enroll.RootElement.GetProperty("proofPublicKey").GetString()!);
+        foreach (Seen request in handler.Requests.Skip(1))
+        {
+            Assert.Equal(language, request.Header("X-Jazz-Language"));
+            Assert.True(SignatureVerifies(request, publicKey));
+        }
     }
 
     [Theory]

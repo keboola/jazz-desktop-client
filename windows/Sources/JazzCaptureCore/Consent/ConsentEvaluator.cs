@@ -1,3 +1,5 @@
+using JazzCaptureCore.Localization;
+
 namespace JazzCaptureCore.Consent;
 
 public enum ConsentStatus
@@ -70,20 +72,20 @@ public sealed record ConsentVerdict(
     public static ConsentVerdict NoRecording(ConsentStatus status, RecordingMode? mode = null) =>
         new(status, false, mode, ConsentPrompt.None, ConsentNotice.None, false, false, null, null);
 
-    public const string CaptureOffText = "Recording turned off by your administrator";
+    public static string CaptureOffText => UiText.Get("Consent_CaptureOffByAdmin");
 
     public string StatusText => Status switch
     {
-        ConsentStatus.NotSetUp => "Not set up",
-        ConsentStatus.SetupNotFinished => "Setup not finished",
-        ConsentStatus.UpdateRequired => "Update required",
-        ConsentStatus.TextError => "Not recording - the consent text could not be verified",
-        ConsentStatus.AwaitingAnswer or ConsentStatus.AwaitingNewAnswer => "Not recording - waiting for your answer",
-        ConsentStatus.Declined => "Not recording - you did not agree",
-        ConsentStatus.Withdrawn => "Not recording - consent withdrawn",
+        ConsentStatus.NotSetUp => UiText.Get("Consent_NotSetUp"),
+        ConsentStatus.SetupNotFinished => UiText.Get("Consent_SetupNotFinished"),
+        ConsentStatus.UpdateRequired => UiText.Get("Consent_UpdateRequired"),
+        ConsentStatus.TextError => UiText.Get("Consent_TextError"),
+        ConsentStatus.AwaitingAnswer or ConsentStatus.AwaitingNewAnswer => UiText.Get("Consent_AwaitingAnswer"),
+        ConsentStatus.Declined => UiText.Get("Consent_Declined"),
+        ConsentStatus.Withdrawn => UiText.Get("Consent_Withdrawn"),
         ConsentStatus.CaptureOffByAdmin => CaptureOffText,
-        ConsentStatus.CompanyWide => "Recording allowed - company-wide consent",
-        _ => "Recording allowed - you agreed",
+        ConsentStatus.CompanyWide => UiText.Get("Consent_CompanyWide"),
+        _ => UiText.Get("Consent_Agreed"),
     };
 }
 

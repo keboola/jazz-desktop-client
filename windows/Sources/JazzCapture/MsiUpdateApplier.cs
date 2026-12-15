@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
 using JazzCaptureCore;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -29,7 +30,7 @@ internal sealed class MsiUpdateApplier
         ArgumentNullException.ThrowIfNull(release);
         ArgumentNullException.ThrowIfNull(http);
         if (release.Size <= 0 || release.Size > ReleaseAvailability.MaximumPackageBytes)
-            return MsiUpdateApplyResult.Failed("Update package is larger than allowed.");
+            return MsiUpdateApplyResult.Failed(UiText.Get("Update_PackageTooLarge"));
 
         string destination = Path.Combine(updatesDirectory, "JazzCapture-" + release.Version + "-win-x64-unsigned.msi");
         string temporary = destination + ".part";
@@ -43,11 +44,11 @@ internal sealed class MsiUpdateApplier
                 cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                downloadError = MsiUpdateApplyResult.Failed("Update download failed.");
+                downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_DownloadFailed"));
             }
             else if (response.Content.Headers.ContentLength is long declared && declared != release.Size)
             {
-                downloadError = MsiUpdateApplyResult.Failed("Update package size did not match the release.");
+                downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_SizeMismatch"));
             }
             else
             {
@@ -63,7 +64,7 @@ internal sealed class MsiUpdateApplier
                     total += read;
                     if (total > release.Size)
                     {
-                        downloadError = MsiUpdateApplyResult.Failed("Update package size did not match the release.");
+                        downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_SizeMismatch"));
                         break;
                     }
                     hasher.AppendData(buffer.AsSpan(0, read));
@@ -74,12 +75,12 @@ internal sealed class MsiUpdateApplier
                 {
                     await file.FlushAsync(cancellationToken).ConfigureAwait(false);
                     if (total != release.Size)
-                        downloadError = MsiUpdateApplyResult.Failed("Update package size did not match the release.");
+                        downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_SizeMismatch"));
                     else
                     {
                         string actual = Convert.ToHexString(hasher.GetHashAndReset());
                         if (!actual.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
-                            downloadError = MsiUpdateApplyResult.Failed("Update file did not match its checksum.");
+                            downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_ChecksumMismatch"));
                     }
                 }
             }
@@ -87,7 +88,7 @@ internal sealed class MsiUpdateApplier
         catch (Exception exception) when (
             exception is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException)
         {
-            downloadError = MsiUpdateApplyResult.Failed("Update download failed.");
+            downloadError = MsiUpdateApplyResult.Failed(UiText.Get("Update_DownloadFailed"));
         }
 
         if (downloadError is { } failed)
@@ -103,13 +104,13 @@ internal sealed class MsiUpdateApplier
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             TryDelete(temporary);
-            return MsiUpdateApplyResult.Failed("Update file could not be saved.");
+            return MsiUpdateApplyResult.Failed(UiText.Get("Update_SaveFailed"));
         }
 
         if (!_startInstaller(destination))
         {
             TryDelete(destination);
-            return MsiUpdateApplyResult.Failed("Could not start the installer.");
+            return MsiUpdateApplyResult.Failed(UiText.Get("Update_InstallerStartFailed"));
         }
 
         return MsiUpdateApplyResult.Ok;

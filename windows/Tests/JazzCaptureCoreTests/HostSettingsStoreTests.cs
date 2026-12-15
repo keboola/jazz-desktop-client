@@ -251,7 +251,7 @@ public sealed class HostSettingsStoreTests : IDisposable
         Assert.Equal(
             "{\"captureAtLaunchEnabled\":false,\"captureAtLaunchPaused\":false,"
             + "\"excludedApplications\":[\"alpha\",\"mike\",\"Zulu\"],"
-            + "\"highlightClicks\":false,\"narrationEnabled\":false,\"schemaVersion\":1,"
+            + "\"highlightClicks\":false,\"language\":\"auto\",\"narrationEnabled\":false,\"schemaVersion\":1,"
             + "\"screenshotsEnabled\":false,\"suppressVoicePrompt\":false,\"voiceConsentEpoch\":0}",
             text);
         Assert.Equal(text, JsonCanonicalizer.Canonicalize(JsonStrictParser.Parse(text)));
@@ -386,7 +386,7 @@ public sealed class HostSettingsStoreTests : IDisposable
             "{\"captureAtLaunchEnabled\":true,\"captureAtLaunchPaused\":false,"
             + "\"excludedApplications\":[\"1password\",\"bitwarden\",\"consent.exe\","
             + "\"credentialuibroker\",\"dashlane\",\"keepass\",\"lastpass\",\"logonui.exe\"],"
-            + "\"highlightClicks\":false,\"narrationEnabled\":false,\"schemaVersion\":1,"
+            + "\"highlightClicks\":false,\"language\":\"auto\",\"narrationEnabled\":false,\"schemaVersion\":1,"
             + "\"screenshotsEnabled\":true,\"suppressVoicePrompt\":false,\"voiceConsentEpoch\":0}";
         File.WriteAllText(Path_, canonicalPreset, Encoding.UTF8);
 
@@ -443,5 +443,59 @@ public sealed class HostSettingsStoreTests : IDisposable
         Assert.Equal(HostSettingsOrigin.Loaded, load.Origin);
         Assert.Equal(new[] { "vault.exe" }, load.Settings.ExcludedApplications);
         Assert.False(load.Settings.ScreenshotsEnabled);
+    }
+
+    [Fact]
+    public void TheLanguageChoiceIsSavedAndReadBack()
+    {
+        HostSettingsStore.Save(
+            Path_,
+            new HostSettings(Seeds, HighlightClicks: false, NarrationEnabled: false, ScreenshotsEnabled: true, Language: "sk"));
+
+        HostSettingsLoad load = HostSettingsStore.Load(Path_, Seeds);
+
+        Assert.Equal(HostSettingsOrigin.Loaded, load.Origin);
+        Assert.Equal("sk", load.Settings.Language);
+        Assert.Contains("\"language\":\"sk\"", File.ReadAllText(Path_, Encoding.UTF8), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFileWithoutALanguageFollowsWindows()
+    {
+        File.WriteAllText(
+            Path_,
+            "{\"excludedApplications\":[],\"highlightClicks\":false,\"schemaVersion\":1}",
+            Encoding.UTF8);
+
+        Assert.Equal("auto", HostSettingsStore.Load(Path_, Seeds).Settings.Language);
+    }
+
+    [Fact]
+    public void AnUnknownLanguageFallsBackToAutomaticAndKeepsTheRestOfTheFile()
+    {
+        File.WriteAllText(
+            Path_,
+            "{\"excludedApplications\":[\"vault.exe\"],\"highlightClicks\":true,\"language\":\"de\",\"schemaVersion\":1}",
+            Encoding.UTF8);
+
+        HostSettingsLoad load = HostSettingsStore.Load(Path_, Seeds);
+
+        Assert.Equal(HostSettingsOrigin.Loaded, load.Origin);
+        Assert.Equal("auto", load.Settings.Language);
+        Assert.True(load.Settings.HighlightClicks);
+    }
+
+    [Fact]
+    public void ANonStringLanguageIsRejected()
+    {
+        File.WriteAllText(
+            Path_,
+            "{\"excludedApplications\":[],\"highlightClicks\":false,\"language\":1,\"schemaVersion\":1}",
+            Encoding.UTF8);
+
+        HostSettingsLoad load = HostSettingsStore.Load(Path_, Seeds);
+
+        Assert.Equal(HostSettingsOrigin.Unreadable, load.Origin);
+        Assert.Contains("language", load.Detail!, StringComparison.Ordinal);
     }
 }

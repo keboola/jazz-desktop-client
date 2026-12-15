@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using JazzCaptureCore.Consent;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -187,12 +188,10 @@ internal sealed class ConsentCoordinator
     {
         string message = outcome switch
         {
-            ConsentActionOutcome.Refused =>
-                "The Jazz server did not accept your agreement. Nothing is recorded.",
-            ConsentActionOutcome.Unavailable =>
-                "Jazz could not reach its server. Nothing is recorded. Choose \"Answer consent question...\" in the Jazz menu to try again.",
-            _ => "The consent text could not be verified. Nothing is recorded.",
+            ConsentActionOutcome.Refused => UiText.Get("Consent_AgreeRefused"),
+            ConsentActionOutcome.Unavailable => UiText.Format("Consent_AgreeUnavailableFormat", UiText.Get("Tray_AnswerConsent")),
+            _ => UiText.Get("Consent_AgreeTextError"),
         };
-        System.Windows.MessageBox.Show(message, "Jazz consent", MessageBoxButton.OK, MessageBoxImage.Warning);
+        System.Windows.MessageBox.Show(message, UiText.Get("Consent_WindowTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }
