@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.28.0 — Czech and Slovak UI (2026-12-16)
+
+- **The Windows client shows its UI in Czech, Slovak or English (#157).** The client selects the language from the policy value `Language` (`cs`, `sk`, `en`), then the user choice in Settings, then the Windows display language. A change applies after a restart. The client sends the selected language in the header `X-Jazz-Language`, so a server that supports it sends the consent texts in that language. The ADMX template has the new policy "Client language".
+- **The Windows release MSI is signed (#158).** CI on `main` signs `JazzCapture.exe`, the Jazz libraries and the MSI with Keboola's Authenticode certificate. The release file is now `JazzCapture-<version>-win-x64.msi`; an `-unsigned` file is a development build. Promotion and release qualification accept only a valid signature. Clients up to 0.27.1 look only for the old file name and do not update to this release by themselves: install it again (see `docs/INTUNE_DEPLOYMENT.md`, section 15).
+- **macOS gets the Windows fleet features (#152).** A configuration profile for `dev.jazz.capture` sets
+  `EnrollmentServerUrl`, `EntraClientId` and `EntraApiId`; the Mac then gets its device bundle
+  through Entra ID (MSAL with the Microsoft Enterprise SSO plug-in), asks for consent with the text
+  from `GET /device/policy`, takes the recording mode, capture options, enforced exclusions and
+  `update.auto` from that policy, masks secrets with `contract/secret-rules.json`, and delivers live
+  like the Windows client. `build-pkg.sh` builds an Intune package; see
+  `docs/INTUNE_DEPLOYMENT_MACOS.md`.
+
 ## v0.27.1 — Enrolled devices know their Area (2026-12-10)
 
 v0.27.0 was tagged but not published. Its release qualification failed on the settings check of the upgrade test, so v0.27.1 is the first published release with the changes below.
@@ -13,14 +25,6 @@ v0.27.0 was tagged but not published. Its release qualification failed on the se
 - **Less disk and CPU load during recording (Windows).** Pointer gestures in the same window get at most one screenshot every 800 ms (#142). Finished journal files are merged during a recording (#143), and the journal is written at most once per second (#146), so a crash can lose at most the last second of events. The tray icon shows before crash recovery runs (#142).
 - **An unreadable window AUMID no longer counts as "not excluded" (Windows, #145).** When the AUMID cannot be read and the denylist is not empty, the event gets no owner instead of a possibly excluded one.
 - **The release MSI safety check refuses device bundles and secret files (#141).**
-
-- **macOS gets the Windows fleet features.** A configuration profile for `dev.jazz.capture` sets
-  `EnrollmentServerUrl`, `EntraClientId` and `EntraApiId`; the Mac then gets its device bundle
-  through Entra ID (MSAL with the Microsoft Enterprise SSO plug-in), asks for consent with the text
-  from `GET /device/policy`, takes the recording mode, capture options, enforced exclusions and
-  `update.auto` from that policy, masks secrets with `contract/secret-rules.json`, and delivers live
-  like the Windows client. `build-pkg.sh` builds an Intune package; see
-  `docs/INTUNE_DEPLOYMENT_MACOS.md`.
 
 - **Windows records only when the company policy and the person allow it (#133).** The client reads
   the capture mode, the consent policy and the consent texts from `GET /device/policy` and builds none
