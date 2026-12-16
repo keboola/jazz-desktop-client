@@ -195,6 +195,52 @@ public sealed class DeviceOperationsTests
     }
 }
 
+public sealed class DeviceOperationsRecordingIdentityTests
+{
+    private static RecordingIdentityMode Mode(string? extra)
+    {
+        string json = PolicyJson(new { policy = "company_wide", key = "entra_tid_oid", text = ServedObject(Text("0.3")) }, extra: extra);
+        Assert.True(DevicePolicy.TryParse(json, out DevicePolicy? policy));
+        return policy!.Operations!.RecordingIdentity;
+    }
+
+    [Fact]
+    public void AbsentObjectMeansEmailMode()
+    {
+        Assert.Equal(RecordingIdentityMode.Email, Mode(null));
+        Assert.Equal(RecordingIdentityMode.Email, DeviceOperations.Default.RecordingIdentity);
+    }
+
+    [Fact]
+    public void EmailAndAnonymousModesAreRead()
+    {
+        Assert.Equal(RecordingIdentityMode.Email, Mode(",\"recordingIdentity\":{\"mode\":\"email\"}"));
+        Assert.Equal(RecordingIdentityMode.Anonymous, Mode(",\"recordingIdentity\":{\"mode\":\"anonymous\"}"));
+    }
+
+    [Theory]
+    [InlineData(",\"recordingIdentity\":{\"mode\":\"pseudonym\",\"user\":\"u-1\",\"host\":\"h-1\"}")]
+    [InlineData(",\"recordingIdentity\":{\"mode\":\"Anonymous\"}")]
+    [InlineData(",\"recordingIdentity\":{}")]
+    [InlineData(",\"recordingIdentity\":{\"mode\":1}")]
+    [InlineData(",\"recordingIdentity\":\"anonymous\"")]
+    public void UnknownModeOrShapeMeansEmailMode(string extra)
+    {
+        Assert.Equal(RecordingIdentityMode.Email, Mode(extra));
+    }
+
+    [Fact]
+    public void AnonymousModeStillRecords()
+    {
+        string json = PolicyJson(
+            new { policy = "company_wide", key = "entra_tid_oid", text = ServedObject(Text("0.3")) },
+            extra: ",\"recordingIdentity\":{\"mode\":\"anonymous\"}");
+        Assert.True(DevicePolicy.TryParse(json, out DevicePolicy? policy));
+
+        Assert.True(ConsentEvaluator.Evaluate(policy, false, CurrentVersion, PersonConsentState.Empty).MayRecord);
+    }
+}
+
 public sealed class DeviceOperationsVoiceAndMaskingTests
 {
     private static DeviceOperations Operations(string extra)

@@ -303,6 +303,9 @@
   <data name="Onboarding_PolicyUnreadableHeadline" xml:space="preserve">
     <value>Jazz Capture is not starting capture on its own</value>
   </data>
+  <data name="Onboarding_AnonymousIdFormat" xml:space="preserve">
+    <value>Anonymous ID of your recordings: {0}</value>
+  </data>
   <data name="Onboarding_ProjectFormat" xml:space="preserve">
     <value>Project {0}  ·  device {1}  ·  token {2}  ·  sink {3}  ·  {4}</value>
   </data>

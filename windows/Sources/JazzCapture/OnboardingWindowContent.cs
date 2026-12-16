@@ -265,6 +265,12 @@ public sealed record OnboardingWindowContent(
             stack);
     }
 
+    /// <summary>Adds the line with the anonymous recording ID when there is one (anonymous mode only).</summary>
+    public static string WithAnonymousId(string projectInfo, string? anonymousId) =>
+        anonymousId is null
+            ? projectInfo
+            : projectInfo + Environment.NewLine + UiText.Format("Onboarding_AnonymousIdFormat", anonymousId);
+
     public static OnboardingWindowContent Resolve(Settings settings, EffectiveCaptureAtLaunch captureAtLaunch)
         => Resolve(settings, captureAtLaunch, DescribeProject(null));
 

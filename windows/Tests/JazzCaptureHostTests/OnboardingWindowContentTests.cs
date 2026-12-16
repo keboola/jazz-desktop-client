@@ -518,3 +518,16 @@ public sealed class OnboardingWindowContentTests
             ReadOnboardingWindowXamlText());
     }
 }
+
+public sealed class OnboardingWindowAnonymousIdTests
+{
+    [Fact]
+    public void TheAnonymousIdLineIsAddedOnlyWithAnId()
+    {
+        Assert.Equal("Project 1", OnboardingWindowContent.WithAnonymousId("Project 1", null));
+        Assert.EndsWith(
+            "a-mfrggzdfmztwq2lknnwg23tpoa",
+            OnboardingWindowContent.WithAnonymousId("Project 1", "a-mfrggzdfmztwq2lknnwg23tpoa"),
+            StringComparison.Ordinal);
+    }
+}

@@ -366,6 +366,7 @@ not send a field means today's behaviour.
 - `offline.retentionHours` (1–168, default 48): how long undelivered events stay in the event
   spool. It replaces the 48-hour bound at once, at the next eviction sweep. The spool size limit,
   and the screenshot and narration retention, stay as they are.
+- `recordingIdentity`: the company setting "identity in recordings". See [Recording user](#recording-user).
 - `commandCenterUrl`: the `https` address of the Jazz web app, ending with `/`. The client parses
   it and ignores the registry value `CommandCenterUrl`. The Windows client has no "open Jazz" link
   yet, so the value is not used for anything else.
@@ -378,6 +379,44 @@ templates for these values are in `windows/policies`. See
 [`docs/INTUNE_DEPLOYMENT.md`](../docs/INTUNE_DEPLOYMENT.md).
 
 macOS does not yet read these settings; parity is tracked separately from issue #128.
+
+## Recording user
+
+Every OTLP record carries the user the recording belongs to, as `enduser.id` and as the resource attribute `service.instance.id`, and the machine name as `host.name`. The Jazz web app shows a person the recordings whose user matches their sign-in name.
+
+The device policy can set the company option "identity in recordings":
+
+```json
+"recordingIdentity": { "mode": "anonymous" }
+```
+
+`mode` is `email` or `anonymous`. Without the object, with another `mode` value or with an object of another shape, the client uses `email`.
+
+### Email mode
+
+- A device without Entra ID enrollment settings uses the Windows login name (`Environment.UserName`).
+- A device with Entra ID enrollment settings (`EnrollmentServerUrl`, `EntraClientId`, `EntraApiId`) uses the account name (UPN, in email form) of the last Entra ID token that Windows gave the client. The client stores that name in `%LOCALAPPDATA%\Jazz\entra-user.txt`, so a capture that starts at launch has it before the first token of the run arrives. Before the first token ever, the client uses the Windows login name.
+- `host.name` is the machine name, and the records carry `device.id` from the device bundle.
+
+### Anonymous mode
+
+- At the first anonymous capture the client creates a random ID: `a-` and 128 bits from the Windows cryptographic random number generator, in lower-case base32. It is not computed from any name or ID, so nobody (the company, Keboola, the Jazz server) can compute it from a person, and nothing maps it back to one.
+- The ID is stored in `%LOCALAPPDATA%\Jazz\anonymous-id.txt` and used for every later capture of this Windows profile, so all recordings of one person on one profile stay linked.
+- The ID replaces `enduser.id`, `service.instance.id`, `host.name` and the user in the narration spool. The records carry no `device.id`, because the Entra device ID is a hash of the person and the machine. `company.id` and `area.id` stay.
+- In the application path and the `app://` URL of an event, the user profile folder (for example `C:\Users\jnovak`) becomes `%USERPROFILE%`. Document addresses of local files were already reduced to the file name.
+- The ID goes only into recording data. It is not sent in policy, consent, enrollment or bundle requests.
+- The status window ("Status and onboarding...") shows the ID, so the person can ask for a copy or for deletion of their recordings.
+
+Limits of anonymous mode:
+
+- One person on two computers or two Windows profiles has two IDs. A new Windows profile or a deleted `anonymous-id.txt` gives a new ID.
+- People who share one Windows account share one ID.
+- Screen content (screenshots, window titles, typed text, accessible names) and the time of the activity can still identify a person.
+- The client delivers with the device credential of the bundle. Each Entra device has its own Data Stream source and its own Storage token (`jazz-device:<device id>`), and the Jazz server keeps the device record of the person. Whoever can read the Keboola project can therefore link the anonymous ID to the device, and so to the person, until the server delivers anonymous recordings through a shared source and token.
+
+### When the names change
+
+The names are chosen when a capture starts and do not change during that capture. A capture that started with the Windows login name keeps it; the next capture (after a pause, "Mark session end" or a restart) uses the account name. When a new policy changes the mode, the running capture ends and a continuous client starts a new one with the new names; in session mode the person starts the next capture. Events and narration clips that were already in the delivery spools keep the names they were recorded with. The consent person (Entra tenant and object ID, or the qualified Windows user name plus the SID) and `X-Jazz-Os-User` do not change.
 
 ## UI language
 

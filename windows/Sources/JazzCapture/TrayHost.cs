@@ -170,6 +170,18 @@ public sealed class TrayHost : IDisposable
     /// <summary>Set by <c>App</c>. Runs on the UI thread with every device policy that is applied.</summary>
     internal Action<DeviceOperations>? OperationsApplied { get; set; }
 
+    /// <summary>
+    /// Set by <c>App</c>. Read at capture start: whether the device has Entra ID enrollment, and the
+    /// account name of the last Entra ID token (null before the first one).
+    /// </summary>
+    internal Func<(bool Configured, string? AccountName)>? ReadEntraAccount { get; set; }
+
+    /// <summary>
+    /// Set by <c>App</c>. Gives the stored random ID of this Windows profile, or creates and stores
+    /// one. Called only when an anonymous capture starts.
+    /// </summary>
+    internal Func<string>? ReadOrCreateAnonymousId { get; set; }
+
     private CaptureEngine? _engine;
     private AppIdentityResolver? _identity;
     private UiaResolver? _uia;
@@ -189,6 +201,11 @@ public sealed class TrayHost : IDisposable
     // bundle rotates mid-session.
     private EnrolledScope? _enrolledScope;
     private EnrolledScope? _sessionScope;
+    // The user and machine names on this session's records, chosen at capture start like
+    // _sessionScope, so one session never carries two values. A new policy with another
+    // "identity in recordings" mode ends the capture.
+    private RecordingLabels _sessionLabels = new(string.Empty, string.Empty);
+    private RecordingIdentityMode _sessionIdentityMode = RecordingIdentityMode.Email;
     private string _spanId = string.Empty;
     private bool _capturing;
     private bool _didCapture;
@@ -476,8 +493,14 @@ public sealed class TrayHost : IDisposable
         _deviceRecordingMode = verdict.Mode;
         ApplyOperations(verdict.Settings);
 
+        // A capture keeps the names it started with. When the company changes "identity in
+        // recordings", the capture ends and a continuous client starts a new one with the new names.
+        bool identityChanged = _capturing
+            && verdict.MayRecord
+            && verdict.Settings.RecordingIdentity != _sessionIdentityMode;
+
         // Same stop as a mode switch to session mode: the open segment ends cleanly and nothing records.
-        if (!verdict.MayRecord && _capturing)
+        if ((!verdict.MayRecord || identityChanged) && _capturing)
         {
             StopCapture();
             // The policy stopped this capture, not the person, so it is not a pause. A later
@@ -489,7 +512,7 @@ public sealed class TrayHost : IDisposable
         ApplyResolvedRecordingMode();
 
         if (verdict.MayRecord
-            && !wasAllowed
+            && (!wasAllowed || identityChanged)
             && !_capturing
             && _recordingMode.Mode == RecordingMode.Continuous
             && !CurrentCaptureAtLaunch.Paused)
@@ -612,10 +635,20 @@ public sealed class TrayHost : IDisposable
                     () => DateTimeOffset.UtcNow)
                 : null;
 
-            var config = new EngineConfig(
-                _settings.CaptureRoot,
+            (bool entraConfigured, string? entraAccountName) = ReadEntraAccount?.Invoke() ?? (false, null);
+            _sessionIdentityMode = _operations.RecordingIdentity;
+            _sessionLabels = RecordingUser.Resolve(
                 _settings.User,
                 _settings.InstanceName,
+                entraConfigured,
+                entraAccountName,
+                _sessionIdentityMode,
+                ReadOrCreateAnonymousId ?? AnonymousRecordingId.Create);
+
+            var config = new EngineConfig(
+                _settings.CaptureRoot,
+                _sessionLabels.User,
+                _sessionLabels.Host,
                 _settings.ProducerVersion,
                 EffectiveExcludedApplications,
                 ScreenshotsEnabled: _settings.ScreenshotsEnabled && _operations.CaptureScreenshots,
@@ -1446,7 +1479,7 @@ public sealed class TrayHost : IDisposable
     private void SendCapturedEvent(CaptureEngine engine, ActivityEvent activityEvent)
     {
         if (_sendEvent is null) return;
-        _ = _sendEvent(activityEvent, BuildSessionContext(engine));
+        _ = _sendEvent(ForDelivery(activityEvent), BuildSessionContext(engine));
     }
 
     /// <summary>
@@ -1463,7 +1496,7 @@ public sealed class TrayHost : IDisposable
             return false;
         }
 
-        return _narrationDeliveryHandler(descriptor, activityEvent, BuildSessionContext(engine));
+        return _narrationDeliveryHandler(descriptor, ForDelivery(activityEvent), BuildSessionContext(engine));
     }
 
     /// <summary>
@@ -1473,9 +1506,17 @@ public sealed class TrayHost : IDisposable
     /// </summary>
     private SessionContext BuildSessionContext(CaptureEngine engine) =>
         new(engine.Identity.SessionId, _traceId, _spanId,
-            engine.StartedAt, null, _settings.User, _settings.InstanceName,
+            engine.StartedAt, null, _sessionLabels.User, _sessionLabels.Host,
             AreaId: _sessionScope?.AreaId, AreaName: null,
-            CompanyId: _sessionScope?.CompanyId, DeviceId: _sessionScope?.DeviceId);
+            CompanyId: _sessionScope?.CompanyId,
+            // The device ID is a hash of the person and the machine, so anonymous records leave it out.
+            DeviceId: _sessionLabels.Anonymous ? null : _sessionScope?.DeviceId);
+
+    /// <summary>In anonymous mode, the event without the user profile folder in its application path.</summary>
+    private ActivityEvent ForDelivery(ActivityEvent activityEvent) =>
+        _sessionLabels.Anonymous
+            ? RecordingUser.HideProfileFolder(activityEvent, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))
+            : activityEvent;
 
     /// <summary>Accepts safe state text only; credentials, endpoints and file paths never reach the
     /// tray. A distinct line from <see cref="SetScreenshotDeliveryStatus"/>: capture, screenshot
