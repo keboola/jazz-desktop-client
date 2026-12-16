@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using JazzCaptureCore.Localization;
 
 namespace JazzCaptureCore.Enrollment;
 
@@ -123,20 +124,20 @@ public sealed class DeviceBundleException : Exception
     public DeviceBundleError Reason { get; }
     public static string Describe(DeviceBundleError reason) => reason switch
     {
-        DeviceBundleError.WrongKind => "The supplied document is not a Jazz device bundle.",
-        DeviceBundleError.MissingCredential => "The device bundle is missing a scoped credential.",
-        DeviceBundleError.Expired => "The device bundle credential has expired.",
-        DeviceBundleError.InvalidRouting => "The device bundle has invalid routing metadata.",
-        DeviceBundleError.MasterToken => "A project master token cannot be enrolled on a device.",
-        DeviceBundleError.InvalidCredential => "The device credential was refused by the storage service.",
-        DeviceBundleError.VerificationUnavailable => "The device credential could not be verified right now.",
-        DeviceBundleError.MissingMvpProfile => "This unsigned device bundle is not an MVP enrollment handoff.",
-        DeviceBundleError.TokenIdMismatch => "The verified credential does not match this device bundle.",
-        DeviceBundleError.ExpiryMismatch => "The verified credential lifetime does not match this device bundle.",
-        DeviceBundleError.ProjectMismatch => "The token belongs to a different project than this bundle.",
-        DeviceBundleError.PrivilegedToken => "This token is too privileged for device enrollment.",
-        DeviceBundleError.BucketScopeMismatch => "The token's bucket write scope does not match sinkBucketId.",
-        _ => "The device bundle is malformed.",
+        DeviceBundleError.WrongKind => UiText.Get("Bundle_WrongKind"),
+        DeviceBundleError.MissingCredential => UiText.Get("Bundle_MissingCredential"),
+        DeviceBundleError.Expired => UiText.Get("Bundle_Expired"),
+        DeviceBundleError.InvalidRouting => UiText.Get("Bundle_InvalidRouting"),
+        DeviceBundleError.MasterToken => UiText.Get("Bundle_MasterToken"),
+        DeviceBundleError.InvalidCredential => UiText.Get("Bundle_InvalidCredential"),
+        DeviceBundleError.VerificationUnavailable => UiText.Get("Bundle_VerificationUnavailable"),
+        DeviceBundleError.MissingMvpProfile => UiText.Get("Bundle_MissingMvpProfile"),
+        DeviceBundleError.TokenIdMismatch => UiText.Get("Bundle_TokenIdMismatch"),
+        DeviceBundleError.ExpiryMismatch => UiText.Get("Bundle_ExpiryMismatch"),
+        DeviceBundleError.ProjectMismatch => UiText.Get("Bundle_ProjectMismatch"),
+        DeviceBundleError.PrivilegedToken => UiText.Get("Bundle_PrivilegedToken"),
+        DeviceBundleError.BucketScopeMismatch => UiText.Get("Bundle_BucketScopeMismatch"),
+        _ => UiText.Get("Bundle_Malformed"),
     };
 }
 

@@ -1,4 +1,4 @@
-<Window x:Class="JazzCapture.OnboardingWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Jazz Capture status" SizeToContent="WidthAndHeight" MinWidth="520" MaxWidth="560" WindowStartupLocation="CenterScreen">
+<Window x:Class="JazzCapture.OnboardingWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:JazzCapture" Title="{l:Loc Onboarding_Title}" SizeToContent="WidthAndHeight" MinWidth="520" MaxWidth="560" WindowStartupLocation="CenterScreen">
   <StackPanel Margin="24">
     <TextBlock FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Headline}" />
     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding CaptureAtLaunchDetail}" />
@@ -8,10 +8,10 @@
     <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Exclusions}" />
     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding CaptureDirectory}" />
     <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding QueueDirectory}" />
-    <TextBlock Margin="0,12,0,0" Text="Version" /><TextBlock Text="{Binding Version}" />
+    <TextBlock Margin="0,12,0,0" Text="{l:Loc Onboarding_Version}" /><TextBlock Text="{Binding Version}" />
     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ProjectInfo}" />
     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding FleetPolicy}" />
     <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding UpdateStatus}" />
-    <Button Margin="0,20,0,0" Width="100" HorizontalAlignment="Right" IsDefault="True" Click="Close_Click" Content="Close" />
+    <Button Margin="0,20,0,0" Width="100" HorizontalAlignment="Right" IsDefault="True" Click="Close_Click" Content="{l:Loc Common_Close}" />
   </StackPanel>
 </Window>

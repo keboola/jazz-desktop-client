@@ -1,0 +1,639 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_ProjectUnreadable" xml:space="preserve">
+    <value>Projekt: nepodařilo se přečíst</value>
+  </data>
+  <data name="App_ProvisioningCheckFailed" xml:space="preserve">
+    <value>Nastavení zařízení se nepodařilo zkontrolovat.</value>
+  </data>
+  <data name="App_RecoveryNeedsAttention" xml:space="preserve">
+    <value>Některé přerušené deníky záznamu vyžadují kontrolu na tomto počítači.</value>
+  </data>
+  <data name="App_WorkAccountNotConfigured" xml:space="preserve">
+    <value>Přihlášení pracovním účtem není na tomto počítači nastaveno.</value>
+  </data>
+  <data name="App_WorkAccountSignInFailedFormat" xml:space="preserve">
+    <value>Přihlášení pracovním účtem selhalo ({0}).</value>
+  </data>
+  <data name="Bundle_BucketScopeMismatch" xml:space="preserve">
+    <value>Oprávnění tokenu k zápisu do bucketu neodpovídá hodnotě sinkBucketId.</value>
+  </data>
+  <data name="Bundle_Expired" xml:space="preserve">
+    <value>Platnost přihlašovacího údaje v balíčku zařízení vypršela.</value>
+  </data>
+  <data name="Bundle_ExpiryMismatch" xml:space="preserve">
+    <value>Platnost ověřeného přihlašovacího údaje neodpovídá tomuto balíčku zařízení.</value>
+  </data>
+  <data name="Bundle_InvalidCredential" xml:space="preserve">
+    <value>Služba úložiště odmítla přihlašovací údaj zařízení.</value>
+  </data>
+  <data name="Bundle_InvalidRouting" xml:space="preserve">
+    <value>Balíček zařízení má neplatné údaje o směrování.</value>
+  </data>
+  <data name="Bundle_Malformed" xml:space="preserve">
+    <value>Balíček zařízení má chybný formát.</value>
+  </data>
+  <data name="Bundle_MasterToken" xml:space="preserve">
+    <value>Hlavní token projektu nelze zaregistrovat na zařízení.</value>
+  </data>
+  <data name="Bundle_MissingCredential" xml:space="preserve">
+    <value>V balíčku zařízení chybí přihlašovací údaj s omezeným rozsahem.</value>
+  </data>
+  <data name="Bundle_MissingMvpProfile" xml:space="preserve">
+    <value>Tento nepodepsaný balíček zařízení není předávací balíček registrace MVP.</value>
+  </data>
+  <data name="Bundle_PrivilegedToken" xml:space="preserve">
+    <value>Tento token má pro registraci zařízení příliš velká oprávnění.</value>
+  </data>
+  <data name="Bundle_ProjectMismatch" xml:space="preserve">
+    <value>Token patří k jinému projektu než tento balíček.</value>
+  </data>
+  <data name="Bundle_TokenIdMismatch" xml:space="preserve">
+    <value>Ověřený přihlašovací údaj neodpovídá tomuto balíčku zařízení.</value>
+  </data>
+  <data name="Bundle_VerificationUnavailable" xml:space="preserve">
+    <value>Přihlašovací údaj zařízení teď nelze ověřit.</value>
+  </data>
+  <data name="Bundle_WrongKind" xml:space="preserve">
+    <value>Zadaný dokument není balíček zařízení Jazz.</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Uložit</value>
+  </data>
+  <data name="Consent_Agree" xml:space="preserve">
+    <value>Souhlasím</value>
+  </data>
+  <data name="Consent_AgreeRefused" xml:space="preserve">
+    <value>Server Jazz váš souhlas nepřijal. Nic se nezaznamenává.</value>
+  </data>
+  <data name="Consent_AgreeTextError" xml:space="preserve">
+    <value>Text souhlasu se nepodařilo ověřit. Nic se nezaznamenává.</value>
+  </data>
+  <data name="Consent_AgreeUnavailableFormat" xml:space="preserve">
+    <value>Jazzu se nepodařilo spojit se serverem. Nic se nezaznamenává. Chcete-li to zkusit znovu, zvolte v nabídce Jazz „{0}“.</value>
+  </data>
+  <data name="Consent_Agreed" xml:space="preserve">
+    <value>Záznam povolen – souhlasili jste</value>
+  </data>
+  <data name="Consent_AwaitingAnswer" xml:space="preserve">
+    <value>Záznam neprobíhá – čeká se na vaši odpověď</value>
+  </data>
+  <data name="Consent_CaptureOffByAdmin" xml:space="preserve">
+    <value>Záznam vypnul váš správce</value>
+  </data>
+  <data name="Consent_CompanyWide" xml:space="preserve">
+    <value>Záznam povolen – souhlas za celou firmu</value>
+  </data>
+  <data name="Consent_Decline" xml:space="preserve">
+    <value>Nesouhlasím</value>
+  </data>
+  <data name="Consent_Declined" xml:space="preserve">
+    <value>Záznam neprobíhá – nesouhlasili jste</value>
+  </data>
+  <data name="Consent_NotSetUp" xml:space="preserve">
+    <value>Nenastaveno</value>
+  </data>
+  <data name="Consent_NoticeTitle" xml:space="preserve">
+    <value>Oznámení Jazz</value>
+  </data>
+  <data name="Consent_SetupNotFinished" xml:space="preserve">
+    <value>Nastavení není dokončeno</value>
+  </data>
+  <data name="Consent_TextError" xml:space="preserve">
+    <value>Záznam neprobíhá – text souhlasu se nepodařilo ověřit</value>
+  </data>
+  <data name="Consent_UpdateRequired" xml:space="preserve">
+    <value>Je nutná aktualizace</value>
+  </data>
+  <data name="Consent_WindowTitle" xml:space="preserve">
+    <value>Souhlas pro Jazz</value>
+  </data>
+  <data name="Consent_WithdrawButton" xml:space="preserve">
+    <value>Odvolat souhlas</value>
+  </data>
+  <data name="Consent_Withdrawn" xml:space="preserve">
+    <value>Záznam neprobíhá – souhlas byl odvolán</value>
+  </data>
+  <data name="Credential_Active" xml:space="preserve">
+    <value>Přihlašovací údaj zařízení je platný.</value>
+  </data>
+  <data name="Credential_BundleNotNeutralized" xml:space="preserve">
+    <value>Balíček zařízení se nepodařilo zneplatnit.</value>
+  </data>
+  <data name="Credential_BundleNotProtected" xml:space="preserve">
+    <value>Balíček zařízení není chráněn pro tohoto uživatele.</value>
+  </data>
+  <data name="Credential_BundlePathNotFile" xml:space="preserve">
+    <value>Cesta k balíčku zařízení nevede na běžný soubor.</value>
+  </data>
+  <data name="Credential_Expired" xml:space="preserve">
+    <value>Platnost přihlašovacího údaje zařízení vypršela.</value>
+  </data>
+  <data name="Credential_Expiring" xml:space="preserve">
+    <value>Platnost přihlašovacího údaje zařízení brzy vyprší.</value>
+  </data>
+  <data name="Credential_NotProvisioned" xml:space="preserve">
+    <value>Balíček zařízení není nastaven.</value>
+  </data>
+  <data name="Credential_StoreUnreadable" xml:space="preserve">
+    <value>Chráněné úložiště přihlašovacích údajů se nepodařilo přečíst.</value>
+  </data>
+  <data name="Credential_StoreUnwritable" xml:space="preserve">
+    <value>Do chráněného úložiště přihlašovacích údajů se nepodařilo zapsat.</value>
+  </data>
+  <data name="Delivery_EventsUnavailable" xml:space="preserve">
+    <value>fronta není dostupná; události se nedoručují</value>
+  </data>
+  <data name="Delivery_NarrationUnavailable" xml:space="preserve">
+    <value>fronta není dostupná; hlasový komentář se nedoručuje</value>
+  </data>
+  <data name="Delivery_NotProvisioned" xml:space="preserve">
+    <value>nenastaveno</value>
+  </data>
+  <data name="Delivery_RetryingFormat" xml:space="preserve">
+    <value>opakuje se: {0}</value>
+  </data>
+  <data name="Delivery_SendingFormat" xml:space="preserve">
+    <value>odesílá se: {0}</value>
+  </data>
+  <data name="Delivery_UndeliveredFormat" xml:space="preserve">
+    <value>nedoručeno: {0}</value>
+  </data>
+  <data name="Delivery_UpToDate" xml:space="preserve">
+    <value>vše odesláno</value>
+  </data>
+  <data name="Delivery_UploadingFormat" xml:space="preserve">
+    <value>nahrává se: {0}</value>
+  </data>
+  <data name="Delivery_Waiting" xml:space="preserve">
+    <value>čeká</value>
+  </data>
+  <data name="Delivery_WaitingFormat" xml:space="preserve">
+    <value>čeká: {0}</value>
+  </data>
+  <data name="Entra_BundleIssued" xml:space="preserve">
+    <value>Server Jazz vydal balíček zařízení.</value>
+  </data>
+  <data name="Entra_BundleNotIssued" xml:space="preserve">
+    <value>Server Jazz nemohl vydat balíček zařízení.</value>
+  </data>
+  <data name="Entra_BundleTimeout" xml:space="preserve">
+    <value>Server Jazz nedokončil balíček zařízení včas.</value>
+  </data>
+  <data name="Entra_DeviceRevoked" xml:space="preserve">
+    <value>Správce zrušil oprávnění tohoto zařízení.</value>
+  </data>
+  <data name="Entra_RefusedFormat" xml:space="preserve">
+    <value>Server Jazz odmítl žádost o balíček zařízení ({0}).</value>
+  </data>
+  <data name="Entra_ServerUnavailable" xml:space="preserve">
+    <value>Server Jazz teď není dostupný.</value>
+  </data>
+  <data name="Entra_ServerUnreachable" xml:space="preserve">
+    <value>K serveru Jazz se nepodařilo připojit.</value>
+  </data>
+  <data name="Entra_SignInRequiredFormat" xml:space="preserve">
+    <value>Systém Windows potřebuje vaše potvrzení: použijte v této nabídce „{0}“.</value>
+  </data>
+  <data name="Entra_TenantNotAllowed" xml:space="preserve">
+    <value>Vaše organizace nemá Jazz povolený.</value>
+  </data>
+  <data name="Entra_TokenUnavailable" xml:space="preserve">
+    <value>Systém Windows teď nemohl získat token pracovního účtu.</value>
+  </data>
+  <data name="Entra_TokenUnavailableFormat" xml:space="preserve">
+    <value>Systém Windows teď nemohl získat token pracovního účtu ({0}).</value>
+  </data>
+  <data name="Entra_UnexpectedAnswer" xml:space="preserve">
+    <value>Server Jazz poslal neočekávanou odpověď.</value>
+  </data>
+  <data name="Hotkey_AlreadyTakenFormat" xml:space="preserve">
+    <value>Zkratku {0} už používá jiná aplikace</value>
+  </data>
+  <data name="Hotkey_ListenerFailedFormat" xml:space="preserve">
+    <value>Zkratku {0} se nepodařilo zaregistrovat (chyba {1})</value>
+  </data>
+  <data name="Hotkey_NotAvailableFormat" xml:space="preserve">
+    <value>Zkratka {0} není k dispozici (chyba {1})</value>
+  </data>
+  <data name="Label_EndHint" xml:space="preserve">
+    <value>Popište výsledek: podle čeho poznáte, že je úloha hotová? Pole můžete nechat prázdné a přeskočit.</value>
+  </data>
+  <data name="Label_EndQuestionFormat" xml:space="preserve">
+    <value>Jak vypadá dokončený stav úlohy „{0}“?</value>
+  </data>
+  <data name="Label_EndTitle" xml:space="preserve">
+    <value>Ukončit úlohu</value>
+  </data>
+  <data name="Label_EndVoiceHint" xml:space="preserve">
+    <value>Popište výsledek: podle čeho poznáte, že je úloha hotová? Napište to, nebo to řekněte nahlas, dokud je toto okno otevřené. Můžete také přeskočit.</value>
+  </data>
+  <data name="Label_PromptHint" xml:space="preserve">
+    <value>Vše, co se od této chvíle do ukončení úlohy zaznamená, se přiřadí k této úloze.</value>
+  </data>
+  <data name="Label_PromptQuestion" xml:space="preserve">
+    <value>Na čem pracujete?</value>
+  </data>
+  <data name="Label_PromptTitle" xml:space="preserve">
+    <value>Pojmenovat aktuální úlohu</value>
+  </data>
+  <data name="Label_Skip" xml:space="preserve">
+    <value>Přeskočit</value>
+  </data>
+  <data name="Label_Start" xml:space="preserve">
+    <value>Začít úlohu</value>
+  </data>
+  <data name="Onboarding_Controls" xml:space="preserve">
+    <value>Snímky obrazovky, hlasový komentář, vyloučené aplikace a oprávnění ovládáte v Nastavení.</value>
+  </data>
+  <data name="Onboarding_Delivery" xml:space="preserve">
+    <value>Jakmile je pro tento počítač nastaven balíček zařízení, vše, co Jazz Capture zaznamená – záznam událostí a také snímky obrazovky a zvuk hlasového komentáře, pokud je máte zapnuté –, se na pozadí odesílá do služby Keboola, a to i po skončení záznamu. Nastavený balíček je jedinou podmínkou; žádný samostatný krok, který byste nejdřív potvrzovali, neexistuje. Aplikace, které vyloučíte, se nikdy nezaznamenávají, pole s přihlašovacími údaji se zahazují a citlivý psaný text se maskuje – vždy dříve, než se cokoli zapíše, takže se nic z toho nikdy neodešle. Bez balíčku se nic zaznamenaného nikam neodesílá a v obou případech záznam dál ukládá svůj deník a místní archivy do tohoto počítače.</value>
+  </data>
+  <data name="Onboarding_Enabled" xml:space="preserve">
+    <value>zapnuto</value>
+  </data>
+  <data name="Onboarding_FleetPolicy" xml:space="preserve">
+    <value>Nastavení od správce: zapnutí nebo vypnutí záznamu, automatické aktualizace a vyloučené aplikace přicházejí ze serveru Jazz.</value>
+  </data>
+  <data name="Onboarding_ModalitiesFormat" xml:space="preserve">
+    <value>Snímky obrazovky: {0}; hlasový komentář: {1}</value>
+  </data>
+  <data name="Onboarding_None" xml:space="preserve">
+    <value>(žádný)</value>
+  </data>
+  <data name="Onboarding_NotConfiguredDetail" xml:space="preserve">
+    <value>Tento klient není nastaven tak, aby po otevření začal zaznamenávat. Když chcete záznam, spusťte ho z nabídky v oznamovací oblasti. Pokud chcete, aby se spouštěl sám, zapněte v Nastavení volbu „Automaticky spustit místní záznam při otevření Jazzu“.</value>
+  </data>
+  <data name="Onboarding_NotConfiguredHeadline" xml:space="preserve">
+    <value>Jazz Capture se sám nespouští</value>
+  </data>
+  <data name="Onboarding_Off" xml:space="preserve">
+    <value>vypnuto</value>
+  </data>
+  <data name="Onboarding_PausedDetail" xml:space="preserve">
+    <value>Záznam je pro tuto relaci pozastaven. Chcete-li pokračovat hned, zvolte v nabídce v oznamovací oblasti Obnovit záznam. Při příštím otevření, i při přihlášení, začne Jazz zaznamenávat znovu.</value>
+  </data>
+  <data name="Onboarding_PausedHeadline" xml:space="preserve">
+    <value>Automatický záznam je pozastaven</value>
+  </data>
+  <data name="Onboarding_PolicyUnreadableDetail" xml:space="preserve">
+    <value>Nastavení nasazené na tento počítač se nepodařilo přečíst, proto Jazz Capture nespouští záznam automaticky. Záznam můžete i tak spustit sami z nabídky v oznamovací oblasti. Pokud to nečekáte, požádejte toho, kdo tento počítač spravuje, o kontrolu.</value>
+  </data>
+  <data name="Onboarding_PolicyUnreadableHeadline" xml:space="preserve">
+    <value>Jazz Capture nespouští záznam sám</value>
+  </data>
+  <data name="Onboarding_ProjectFormat" xml:space="preserve">
+    <value>Projekt {0}  ·  zařízení {1}  ·  token {2}  ·  cílový bucket {3}  ·  {4}</value>
+  </data>
+  <data name="Onboarding_ProjectNotProvisioned" xml:space="preserve">
+    <value>Projekt: nenastaveno</value>
+  </data>
+  <data name="Onboarding_StartsAtLaunchDetail" xml:space="preserve">
+    <value>Tento klient je nastaven tak, aby začal zaznamenávat hned po otevření, i při přihlášení, takže záznam může právě probíhat. Zda probíhá, ukazuje nabídka v oznamovací oblasti. Pozastavení trvá, dokud nezvolíte Obnovit, nebo dokud se Jazz znovu nespustí (přihlášením nebo opětovným spuštěním).</value>
+  </data>
+  <data name="Onboarding_StartsAtLaunchHeadline" xml:space="preserve">
+    <value>Jazz Capture začne zaznamenávat při otevření Jazzu</value>
+  </data>
+  <data name="Onboarding_Title" xml:space="preserve">
+    <value>Stav Jazz Capture</value>
+  </data>
+  <data name="Onboarding_UnknownStack" xml:space="preserve">
+    <value>neznámé prostředí</value>
+  </data>
+  <data name="Onboarding_UpdateStatus" xml:space="preserve">
+    <value>Stav aktualizací: kontroluje se jen na pozadí; chyby nikdy neovlivní záznam.</value>
+  </data>
+  <data name="Onboarding_Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="Pause_Body" xml:space="preserve">
+    <value>Pokud je to záměr, můžete toto upozornění ignorovat. Až budete chtít v záznamu pokračovat, obnovte ho.</value>
+  </data>
+  <data name="Pause_Headline" xml:space="preserve">
+    <value>Jazz Capture je stále pozastaven</value>
+  </data>
+  <data name="Provisioning_Instructions" xml:space="preserve">
+    <value>Vložte připravený balíček zařízení. Před uložením se ověří.</value>
+  </data>
+  <data name="Provisioning_Title" xml:space="preserve">
+    <value>Nastavit balíček zařízení</value>
+  </data>
+  <data name="Provisioning_VerifyAndSave" xml:space="preserve">
+    <value>Ověřit a uložit</value>
+  </data>
+  <data name="Provisioning_VerifyFailed" xml:space="preserve">
+    <value>Balíček zařízení se nepodařilo ověřit.</value>
+  </data>
+  <data name="Provisioning_Verifying" xml:space="preserve">
+    <value>Ověřuje se balíček zařízení…</value>
+  </data>
+  <data name="RecordingMode_Continuous" xml:space="preserve">
+    <value>Režim záznamu: nepřetržitý</value>
+  </data>
+  <data name="RecordingMode_Session" xml:space="preserve">
+    <value>Režim záznamu: relace</value>
+  </data>
+  <data name="RecordingMode_SessionDefault" xml:space="preserve">
+    <value>Režim záznamu: relace (výchozí)</value>
+  </data>
+  <data name="Review_ArchiveFormat" xml:space="preserve">
+    <value>Archiv {0}</value>
+  </data>
+  <data name="Review_Committed" xml:space="preserve">
+    <value>Uloženo – čeká na kontrolu</value>
+  </data>
+  <data name="Review_Confirm" xml:space="preserve">
+    <value>Potvrdit</value>
+  </data>
+  <data name="Review_ConfirmFailed" xml:space="preserve">
+    <value>Potvrzení se nezdařilo</value>
+  </data>
+  <data name="Review_Confirmed" xml:space="preserve">
+    <value>Potvrzeno a zařazeno k doručení – není nastaven žádný přenos</value>
+  </data>
+  <data name="Review_Correction" xml:space="preserve">
+    <value>Oprava</value>
+  </data>
+  <data name="Review_CorrectionFailed" xml:space="preserve">
+    <value>Oprava se nezdařila</value>
+  </data>
+  <data name="Review_CorrectionSaved" xml:space="preserve">
+    <value>Oprava uložena – potvrďte pro export, nebo zamítněte</value>
+  </data>
+  <data name="Review_DescribeCorrection" xml:space="preserve">
+    <value>Nejdříve popište opravu.</value>
+  </data>
+  <data name="Review_Export" xml:space="preserve">
+    <value>Exportovat archiv Jazz</value>
+  </data>
+  <data name="Review_ExportFailed" xml:space="preserve">
+    <value>Export se nezdařil</value>
+  </data>
+  <data name="Review_FinalizedFormat" xml:space="preserve">
+    <value>Dokončeno: {0}</value>
+  </data>
+  <data name="Review_QueuedFormat" xml:space="preserve">
+    <value>Ve frontě: {0}</value>
+  </data>
+  <data name="Review_ReasonLabel" xml:space="preserve">
+    <value>Oprava nebo důvod zamítnutí</value>
+  </data>
+  <data name="Review_Reject" xml:space="preserve">
+    <value>Zamítnout</value>
+  </data>
+  <data name="Review_RejectFailed" xml:space="preserve">
+    <value>Zamítnutí se nezdařilo</value>
+  </data>
+  <data name="Review_Rejected" xml:space="preserve">
+    <value>Zamítnuto při místní kontrole – nic nebylo zařazeno k doručení</value>
+  </data>
+  <data name="Review_SaveCorrection" xml:space="preserve">
+    <value>Uložit opravu</value>
+  </data>
+  <data name="Review_Title" xml:space="preserve">
+    <value>Kontrola archivu Jazz</value>
+  </data>
+  <data name="Settings_AdministratorOffNotice" xml:space="preserve">
+    <value>Vypnul to váš správce. Zde to nelze změnit.</value>
+  </data>
+  <data name="Settings_EnforcedNotice" xml:space="preserve">
+    <value>Toto určují zásady vaší organizace a zde to nelze změnit.</value>
+  </data>
+  <data name="Settings_HighlightClicks" xml:space="preserve">
+    <value>Zvýraznit místo, kam na obrazovce kliknu</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="Settings_LanguageAutomatic" xml:space="preserve">
+    <value>Automaticky (podle jazyka Windows)</value>
+  </data>
+  <data name="Settings_LanguagePolicy" xml:space="preserve">
+    <value>Jazyk určuje váš správce. Zde ho nelze změnit.</value>
+  </data>
+  <data name="Settings_LanguageRestart" xml:space="preserve">
+    <value>Nový jazyk se použije při příštím spuštění Jazzu.</value>
+  </data>
+  <data name="Settings_PolicyUnreadableNotice" xml:space="preserve">
+    <value>Nastavení nasazené na tento počítač se nepodařilo přečíst, proto to zde nelze změnit.</value>
+  </data>
+  <data name="Settings_RecordingNotice" xml:space="preserve">
+    <value>Záznam probíhá. Změna zvýrazňování kliknutí platí od dalšího záznamu.</value>
+  </data>
+  <data name="Settings_SaveFailedTitle" xml:space="preserve">
+    <value>Nastavení se nepodařilo uložit</value>
+  </data>
+  <data name="Settings_Screenshots" xml:space="preserve">
+    <value>Pořizovat snímky okna, do kterého kliknu</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Nastavení Jazz Capture</value>
+  </data>
+  <data name="Settings_UnreadableNoticeFormat" xml:space="preserve">
+    <value>Uložené nastavení se nepodařilo přečíst, proto se místo něj zobrazují výchozí hodnoty ({0}). Stávající soubor zůstal beze změny; uložením zde ho nahradíte.</value>
+  </data>
+  <data name="Settings_VoiceRecording" xml:space="preserve">
+    <value>Povolit nahrávání hlasu během pojmenované úlohy</value>
+  </data>
+  <data name="Status_Idle" xml:space="preserve">
+    <value>Záznam neprobíhá</value>
+  </data>
+  <data name="Status_Recording" xml:space="preserve">
+    <value>Probíhá záznam</value>
+  </data>
+  <data name="Status_RetrySafeStop" xml:space="preserve">
+    <value>Znovu bezpečně zastavit</value>
+  </data>
+  <data name="Status_SafeStopFaulted" xml:space="preserve">
+    <value>Záznam zastaven – deník zachován</value>
+  </data>
+  <data name="Status_SafeStopFaultedAction" xml:space="preserve">
+    <value>Deník záznamu zachován – ukončete Jazz</value>
+  </data>
+  <data name="Status_SafeStopPending" xml:space="preserve">
+    <value>Záznam zastaven – čeká na bezpečné uložení</value>
+  </data>
+  <data name="Tray_AddRunningApp" xml:space="preserve">
+    <value>Přidat spuštěnou aplikaci</value>
+  </data>
+  <data name="Tray_AnswerConsent" xml:space="preserve">
+    <value>Odpovědět na otázku souhlasu...</value>
+  </data>
+  <data name="Tray_CaptureCompletionFailed" xml:space="preserve">
+    <value>Dokončení záznamu selhalo; deník záznamu zůstal zachován pro obnovu.</value>
+  </data>
+  <data name="Tray_CaptureDrainTimedOut" xml:space="preserve">
+    <value>Dokončení záznamu nestihlo proběhnout včas; deník záznamu zůstal zachován pro opakování nebo obnovu.</value>
+  </data>
+  <data name="Tray_CapturePipelineFaulted" xml:space="preserve">
+    <value>Zpracování záznamu selhalo; deník záznamu zůstal zachován.</value>
+  </data>
+  <data name="Tray_ConsentFormat" xml:space="preserve">
+    <value>Souhlas: {0}</value>
+  </data>
+  <data name="Tray_DeclareLabelFormat" xml:space="preserve">
+    <value>Pojmenovat aktuální úlohu... ({0})</value>
+  </data>
+  <data name="Tray_DownloadingUpdate" xml:space="preserve">
+    <value>Stahuje se aktualizace...</value>
+  </data>
+  <data name="Tray_EndLabelFormat" xml:space="preserve">
+    <value>Ukončit úlohu - {0}</value>
+  </data>
+  <data name="Tray_EnforcedEntryFormat" xml:space="preserve">
+    <value>{0} (nastavil váš správce)</value>
+  </data>
+  <data name="Tray_EnforcedEntryTooltip" xml:space="preserve">
+    <value>Nastavil váš správce. Nelze to odebrat.</value>
+  </data>
+  <data name="Tray_ExemptApps" xml:space="preserve">
+    <value>Vyloučené aplikace</value>
+  </data>
+  <data name="Tray_ExemptChangeNextCapture" xml:space="preserve">
+    <value>Změna vyloučených aplikací platí od dalšího záznamu</value>
+  </data>
+  <data name="Tray_GiveConsentAgain" xml:space="preserve">
+    <value>Znovu udělit souhlas</value>
+  </data>
+  <data name="Tray_HotkeyNeedsCaptureFormat" xml:space="preserve">
+    <value>{0}: před pojmenováním úlohy spusťte záznam</value>
+  </data>
+  <data name="Tray_IdleTooltip" xml:space="preserve">
+    <value>Jazz Capture - záznam neprobíhá</value>
+  </data>
+  <data name="Tray_InputHookReArmedFormat" xml:space="preserve">
+    <value>Zachytávání vstupu v této relaci obnoveno: {0}×</value>
+  </data>
+  <data name="Tray_InstallingUpdate" xml:space="preserve">
+    <value>Instaluje se aktualizace...</value>
+  </data>
+  <data name="Tray_LaunchPreferenceNotSavedFormat" xml:space="preserve">
+    <value>Volba spouštění záznamu se změnila jen pro tuto relaci; nastavení se nepodařilo uložit: {0}</value>
+  </data>
+  <data name="Tray_MarkSessionEnd" xml:space="preserve">
+    <value>Označit konec relace</value>
+  </data>
+  <data name="Tray_MicrophoneDidNotStart" xml:space="preserve">
+    <value>Mikrofon se nespustil – chybí záznamové zařízení.</value>
+  </data>
+  <data name="Tray_NarratedLabelFormat" xml:space="preserve">
+    <value>Mikrofon - Úloha: {0}</value>
+  </data>
+  <data name="Tray_NarratingFormat" xml:space="preserve">
+    <value>Mikrofon - {0}</value>
+  </data>
+  <data name="Tray_NarrationFormat" xml:space="preserve">
+    <value>Hlasový komentář: {0}</value>
+  </data>
+  <data name="Tray_OpenLabelFormat" xml:space="preserve">
+    <value>Úloha: {0}</value>
+  </data>
+  <data name="Tray_PauseCapture" xml:space="preserve">
+    <value>Pozastavit záznam</value>
+  </data>
+  <data name="Tray_PauseReminderBody" xml:space="preserve">
+    <value>Jazz Capture je stále pozastaven. Pokud je to záměr, můžete toto upozornění ignorovat. Až budete chtít v záznamu pokračovat, obnovte ho.</value>
+  </data>
+  <data name="Tray_PausedByYou" xml:space="preserve">
+    <value>Pozastaveno vámi</value>
+  </data>
+  <data name="Tray_ProvisionBundle" xml:space="preserve">
+    <value>Nastavit balíček zařízení...</value>
+  </data>
+  <data name="Tray_ProvisioningFormat" xml:space="preserve">
+    <value>Zařízení: {0}</value>
+  </data>
+  <data name="Tray_RecordingFormat" xml:space="preserve">
+    <value>ZÁZNAM {0:hh\:mm\:ss} - událostí: {1}</value>
+  </data>
+  <data name="Tray_RecoveryPending" xml:space="preserve">
+    <value>Obnova po spuštění ještě probíhá; zkuste to za chvíli znovu.</value>
+  </data>
+  <data name="Tray_RemoveExemptTooltip" xml:space="preserve">
+    <value>Odebrat ze seznamu vyloučených</value>
+  </data>
+  <data name="Tray_ResumeCapture" xml:space="preserve">
+    <value>Obnovit záznam</value>
+  </data>
+  <data name="Tray_ScreenshotsFormat" xml:space="preserve">
+    <value>Snímky obrazovky: {0}</value>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Nastavení...</value>
+  </data>
+  <data name="Tray_SettingsNotSavedFormat" xml:space="preserve">
+    <value>Nastavení se nepodařilo uložit: {0}</value>
+  </data>
+  <data name="Tray_SignInWorkAccount" xml:space="preserve">
+    <value>Přihlásit se pracovním účtem...</value>
+  </data>
+  <data name="Tray_StatusWindow" xml:space="preserve">
+    <value>Stav a úvodní informace...</value>
+  </data>
+  <data name="Tray_StreamingFormat" xml:space="preserve">
+    <value>Odesílání událostí: {0}</value>
+  </data>
+  <data name="Tray_UpdateNowFormat" xml:space="preserve">
+    <value>Aktualizovat nyní: v{0}</value>
+  </data>
+  <data name="Tray_UpdatingBalloonFormat" xml:space="preserve">
+    <value>Probíhá aktualizace na v{0}. Záznam se asi na minutu pozastaví.</value>
+  </data>
+  <data name="Update_ChecksumMismatch" xml:space="preserve">
+    <value>Soubor aktualizace neodpovídá kontrolnímu součtu.</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>Stažení aktualizace selhalo.</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Aktualizace selhala.</value>
+  </data>
+  <data name="Update_InstallerStartFailed" xml:space="preserve">
+    <value>Instalační program se nepodařilo spustit.</value>
+  </data>
+  <data name="Update_PackageTooLarge" xml:space="preserve">
+    <value>Balíček aktualizace je větší, než je povoleno.</value>
+  </data>
+  <data name="Update_SaveFailed" xml:space="preserve">
+    <value>Soubor aktualizace se nepodařilo uložit.</value>
+  </data>
+  <data name="Update_SizeMismatch" xml:space="preserve">
+    <value>Velikost balíčku aktualizace neodpovídá vydání.</value>
+  </data>
+  <data name="Voice_Body" xml:space="preserve">
+    <value>Jazz bude nahrávat zvuk z vašeho mikrofonu, dokud tuto úlohu neukončíte. Systém Windows neuvede Jazz mezi aplikacemi z Microsoft Storu (Copilot, Záznam zvuku). Desktopové programy sdílejí jeden přepínač: Ochrana osobních údajů → Mikrofon → Povolit desktopovým aplikacím přístup k mikrofonu. Tento přepínač je už zapnutý, takže Jazz může nahrávat, aniž by se v tomto seznamu aplikací z Microsoft Storu objevil. Později to můžete změnit v nastavení Jazzu.</value>
+  </data>
+  <data name="Voice_DontAskAgain" xml:space="preserve">
+    <value>Už se neptat</value>
+  </data>
+  <data name="Voice_NotNow" xml:space="preserve">
+    <value>Teď ne</value>
+  </data>
+  <data name="Voice_Question" xml:space="preserve">
+    <value>Chcete popsat, co děláte?</value>
+  </data>
+  <data name="Voice_Yes" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+</root>

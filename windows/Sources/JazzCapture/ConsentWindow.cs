@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using JazzCaptureCore.Consent;
+using JazzCaptureCore.Localization;
 using Button = System.Windows.Controls.Button;
 
 namespace JazzCapture;
@@ -70,17 +71,17 @@ internal sealed class ConsentWindow : Window
     /// <summary>Asks for an answer. "I agree" and "I don't agree" are the only buttons.</summary>
     internal static ConsentChoice AskForAnswer(ServedText text) =>
         Display(
-            "Jazz consent",
+            UiText.Get("Consent_WindowTitle"),
             text,
-            new[] { ("I agree", ConsentChoice.Agree), ("I don't agree", ConsentChoice.Decline) });
+            new[] { (UiText.Get("Consent_Agree"), ConsentChoice.Agree), (UiText.Get("Consent_Decline"), ConsentChoice.Decline) });
 
     /// <summary>A passive notice. A company-wide notice also offers "Withdraw consent".</summary>
     internal static ConsentChoice ShowNotice(ServedText text, bool offerWithdraw)
     {
         (string, ConsentChoice)[] buttons = offerWithdraw
-            ? new[] { ("OK", ConsentChoice.Ok), ("Withdraw consent", ConsentChoice.Withdraw) }
-            : new[] { ("OK", ConsentChoice.Ok) };
-        return Display("Jazz notice", text, buttons);
+            ? new[] { (UiText.Get("Common_Ok"), ConsentChoice.Ok), (UiText.Get("Consent_WithdrawButton"), ConsentChoice.Withdraw) }
+            : new[] { (UiText.Get("Common_Ok"), ConsentChoice.Ok) };
+        return Display(UiText.Get("Consent_NoticeTitle"), text, buttons);
     }
 
     private static ConsentChoice Display(string title, ServedText text, IReadOnlyList<(string Label, ConsentChoice Choice)> buttons)

@@ -5,6 +5,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using JazzCaptureCore.Consent;
+using JazzCaptureCore.Localization;
 using Microsoft.Identity.Client;
 
 namespace JazzCapture;
@@ -13,7 +14,8 @@ namespace JazzCapture;
 /// <c>GET /device/policy</c> and <c>POST /device/consent</c> for a device that uses Entra ID. The
 /// request carries the Entra token of the signed-in person in <c>X-Jazz-Entra-Token</c> and the
 /// device id of the bundle. This client has no device-key request signing yet, so the signed route
-/// is not available and a device without Entra ID gets no policy.
+/// is not available and a device without Entra ID gets no policy. Every request carries the UI
+/// language in <c>X-Jazz-Language</c>, so the served consent and notice texts match the UI.
 /// </summary>
 internal sealed class EntraConsentTransport : IConsentTransport
 {
@@ -27,6 +29,7 @@ internal sealed class EntraConsentTransport : IConsentTransport
     private readonly Func<string?> _readDeviceId;
     private readonly Func<(string QualifiedUser, string? Sid)> _windowsUser;
     private readonly string _clientVersion;
+    private readonly string _language;
 
     internal EntraConsentTransport(
         Func<EntraEnrollmentRead> readSettings,
@@ -34,7 +37,8 @@ internal sealed class EntraConsentTransport : IConsentTransport
         HttpClient http,
         Func<string?> readDeviceId,
         string clientVersion,
-        Func<(string QualifiedUser, string? Sid)>? windowsUser = null)
+        Func<(string QualifiedUser, string? Sid)>? windowsUser = null,
+        string language = UiLanguage.English)
     {
         _readSettings = readSettings;
         _tokens = tokens;
@@ -42,6 +46,7 @@ internal sealed class EntraConsentTransport : IConsentTransport
         _readDeviceId = readDeviceId;
         _clientVersion = clientVersion;
         _windowsUser = windowsUser ?? CurrentWindowsUser;
+        _language = language;
     }
 
     public async Task<ConsentIdentity?> ResolveIdentityAsync(CancellationToken cancellationToken)
@@ -123,6 +128,8 @@ internal sealed class EntraConsentTransport : IConsentTransport
             request.Headers.TryAddWithoutValidation(EntraBundleClient.EntraTokenHeader, token);
             request.Headers.TryAddWithoutValidation(DeviceIdHeader, deviceId);
             request.Headers.TryAddWithoutValidation(ClientVersionHeader, _clientVersion);
+            // The server picks the language of the consent and notice texts from this header.
+            request.Headers.TryAddWithoutValidation(UiLanguage.HeaderName, _language);
             if (IsPlainAscii(identity.QualifiedUser))
                 request.Headers.TryAddWithoutValidation(OsUserHeader, identity.QualifiedUser);
             request.Headers.UserAgent.ParseAdd("JazzCapture/" + _clientVersion);

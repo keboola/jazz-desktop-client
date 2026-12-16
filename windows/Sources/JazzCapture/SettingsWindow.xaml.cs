@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using JazzCaptureCore;
+using JazzCaptureCore.Localization;
 using JazzCapture.Capture;
 
 namespace JazzCapture;
@@ -36,12 +37,9 @@ namespace JazzCapture;
 /// </remarks>
 public partial class SettingsWindow : System.Windows.Window
 {
-    private const string RecordingNotice =
-        "Capture is running. Highlight-clicks changes apply on the next stream.";
+    private static string RecordingNotice => UiText.Get("Settings_RecordingNotice");
 
-    private const string UnreadableNoticeFormat =
-        "The saved settings could not be read, so the built-in defaults are shown instead ({0}). "
-        + "The existing file has been left alone; saving here replaces it.";
+    private const string UnreadableNoticeFormatKey = "Settings_UnreadableNoticeFormat";
 
     /// <summary>
     /// #60 amendment 2: shown beneath the checkbox whenever a managed policy or installer
@@ -51,8 +49,7 @@ public partial class SettingsWindow : System.Windows.Window
     /// i.e. not the <see cref="PolicyUnreadableNotice"/> case below. Exact copy from the decisions
     /// comment on #60, verbatim.
     /// </summary>
-    private const string EnforcedNotice =
-        "This is set by your organisation's policy and cannot be changed here.";
+    private static string EnforcedNotice => UiText.Get("Settings_EnforcedNotice");
 
     /// <summary>
     /// #60 amendment 4: shown instead of <see cref="EnforcedNotice"/> when the deciding rank's
@@ -60,12 +57,10 @@ public partial class SettingsWindow : System.Windows.Window
     /// misconfiguration, not an organisational decision, so the copy must not claim one was made.
     /// Exact copy from the decisions comment on #60, verbatim.
     /// </summary>
-    private const string PolicyUnreadableNotice =
-        "A setting deployed to this machine could not be read, so this cannot be changed here.";
+    private static string PolicyUnreadableNotice => UiText.Get("Settings_PolicyUnreadableNotice");
 
     /// <summary>Shown under a setting that the device policy turned off.</summary>
-    internal const string AdministratorOffNotice =
-        "Turned off by your administrator. You cannot change it here.";
+    internal static string AdministratorOffNotice => UiText.Get("Settings_AdministratorOffNotice");
 
     private readonly Settings _settings;
     private readonly AppIdentityResolver _identity;
@@ -73,6 +68,7 @@ public partial class SettingsWindow : System.Windows.Window
     private readonly bool _built;
     private readonly bool _captureAtLaunchEnforced;
     private readonly bool _narrationLockedOff;
+    private readonly bool _languageEnforced;
     // Not currently rendered anywhere -- see ResolveEnforcedNoticeText's remarks for why the
     // enforced/unreadable choice is derived structurally instead. Kept for a future diagnostic
     // surface and for API symmetry with CaptureAtLaunchPolicyStore's read result.
@@ -102,6 +98,10 @@ public partial class SettingsWindow : System.Windows.Window
     /// </param>
     /// <param name="screenshotsLockedOff">The device policy turned screenshots off.</param>
     /// <param name="narrationLockedOff">The device policy turned voice narration off.</param>
+    /// <param name="language">
+    /// The UI language this process runs in and who decided it. A <see cref="UiLanguageSource.Policy"/>
+    /// decision locks the language choice, the same way an enforced capture-at-launch value is locked.
+    /// </param>
     public SettingsWindow(
         Settings settings,
         bool isCapturing,
@@ -109,7 +109,8 @@ public partial class SettingsWindow : System.Windows.Window
         string? loadDetail = null,
         string? policyDetail = null,
         bool screenshotsLockedOff = false,
-        bool narrationLockedOff = false)
+        bool narrationLockedOff = false,
+        UiLanguageDecision? language = null)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         ArgumentNullException.ThrowIfNull(captureAtLaunch);
@@ -139,8 +140,53 @@ public partial class SettingsWindow : System.Windows.Window
             AdministratorText.Visibility = Visibility.Visible;
         }
 
+        language ??= UiLanguageDecision.Default;
+        _languageEnforced = language.Source == UiLanguageSource.Policy;
+        ShowLanguage(_languageEnforced ? language.Language : settings.Language);
+
         ShowNotice(isCapturing, loadDetail);
     }
+
+    /// <summary>
+    /// The language choices. "Automatic" is shown in the current UI language; each language is shown
+    /// in its own name, so a person who cannot read the current language can still find theirs.
+    /// </summary>
+    private void ShowLanguage(string selected)
+    {
+        (string Choice, string Name)[] choices =
+        {
+            (UiLanguage.Automatic, UiText.Get("Settings_LanguageAutomatic")),
+            (UiLanguage.Czech, "Čeština"),
+            (UiLanguage.Slovak, "Slovenčina"),
+            (UiLanguage.English, "English"),
+        };
+
+        foreach ((string choice, string name) in choices)
+        {
+            var item = new ComboBoxItem { Content = name, Tag = choice };
+            LanguageBox.Items.Add(item);
+            if (string.Equals(choice, selected, StringComparison.Ordinal))
+            {
+                LanguageBox.SelectedItem = item;
+            }
+        }
+
+        if (LanguageBox.SelectedItem is null)
+        {
+            LanguageBox.SelectedIndex = 0;
+        }
+
+        LanguageBox.IsEnabled = !_languageEnforced;
+        LanguageNoteText.Text = UiText.Get(_languageEnforced ? "Settings_LanguagePolicy" : "Settings_LanguageRestart");
+    }
+
+    /// <summary>
+    /// What <see cref="OnSave"/> writes for the language. While a policy sets the language, the
+    /// disabled list shows the policy value, which is not a user choice, so the user's own setting
+    /// stays as it was and applies again when the policy is removed.
+    /// </summary>
+    internal static string ResolveSavedLanguage(string? selected, bool enforced, string prior) =>
+        enforced || !UiLanguage.TryParseChoice(selected, out string choice) ? prior : choice;
 
     /// <summary>
     /// The preferences the user saved, or <see langword="null"/> when they closed without saving.
@@ -159,7 +205,7 @@ public partial class SettingsWindow : System.Windows.Window
                 ? null
                 : string.Format(
                     System.Globalization.CultureInfo.CurrentCulture,
-                    UnreadableNoticeFormat,
+                    UiText.Get(UnreadableNoticeFormatKey),
                     loadDetail);
 
         if (notice is null)
@@ -309,7 +355,11 @@ public partial class SettingsWindow : System.Windows.Window
             _settings.CaptureAtLaunchEnabled,
             _settings.CaptureAtLaunchPaused,
             toggled.SuppressVoicePrompt,
-            _settings.VoiceConsentEpoch);
+            _settings.VoiceConsentEpoch,
+            ResolveSavedLanguage(
+                (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string,
+                _languageEnforced,
+                _settings.Language));
 
         try
         {
@@ -322,7 +372,7 @@ public partial class SettingsWindow : System.Windows.Window
             System.Windows.MessageBox.Show(
                 this,
                 ex.Message,
-                "Could not save settings",
+                UiText.Get("Settings_SaveFailedTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             return;

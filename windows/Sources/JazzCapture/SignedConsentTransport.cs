@@ -6,6 +6,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using JazzCaptureCore.Consent;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -13,7 +14,8 @@ namespace JazzCapture;
 /// The signed route for a device without Entra ID. The device enrolls once with the per-tenant
 /// enrollment code and its own P-256 key, then signs <c>GET /device/policy</c>,
 /// <c>POST /device/consent</c> and <c>POST /device/token/renew</c>. The person is the qualified
-/// Windows user name plus the SID, and the SID goes with every decision.
+/// Windows user name plus the SID, and the SID goes with every decision. Every signed request also
+/// carries the UI language in <c>X-Jazz-Language</c>.
 /// </summary>
 internal sealed class SignedConsentTransport : IConsentTransport
 {
@@ -27,6 +29,7 @@ internal sealed class SignedConsentTransport : IConsentTransport
     private readonly Func<DateTimeOffset> _clock;
     private readonly Func<(string QualifiedUser, string? Sid)> _windowsUser;
     private readonly Func<string> _hostName;
+    private readonly string _language;
     private DateTimeOffset _nextEnroll = DateTimeOffset.MinValue;
 
     internal SignedConsentTransport(
@@ -36,7 +39,8 @@ internal sealed class SignedConsentTransport : IConsentTransport
         string clientVersion,
         Func<DateTimeOffset>? clock = null,
         Func<(string QualifiedUser, string? Sid)>? windowsUser = null,
-        Func<string>? hostName = null)
+        Func<string>? hostName = null,
+        string language = UiLanguage.English)
     {
         _readSettings = readSettings;
         _keys = keys;
@@ -45,6 +49,7 @@ internal sealed class SignedConsentTransport : IConsentTransport
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
         _windowsUser = windowsUser ?? CurrentWindowsUser;
         _hostName = hostName ?? (() => Environment.MachineName);
+        _language = language;
     }
 
     /// <summary>A client for the signed route. Header values go out as UTF-8, and the signature covers what the server reads.</summary>
@@ -248,6 +253,8 @@ internal sealed class SignedConsentTransport : IConsentTransport
                 fields);
             using var request = new HttpRequestMessage(method, settings.ServerUrl + path);
             foreach ((string name, string value) in signed.Headers) request.Headers.TryAddWithoutValidation(name, value);
+            // Not signed: it only picks the language of the consent and notice texts the server sends.
+            request.Headers.TryAddWithoutValidation(UiLanguage.HeaderName, _language);
             request.Headers.UserAgent.ParseAdd("JazzCapture/" + _clientVersion);
             if (signed.Body is not null) request.Content = new StringContent(signed.Body, Encoding.UTF8, "application/json");
 

@@ -1,4 +1,4 @@
-using System.Globalization;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -67,13 +67,13 @@ public readonly record struct EventDeliveryPresentation(EventDeliveryPresentatio
     /// </summary>
     public string Describe() => State switch
     {
-        EventDeliveryPresentationState.NotProvisioned => "not provisioned",
-        EventDeliveryPresentationState.Sending => "sending " + Count.ToString(CultureInfo.InvariantCulture),
-        EventDeliveryPresentationState.Retrying => "retrying " + Count.ToString(CultureInfo.InvariantCulture),
+        EventDeliveryPresentationState.NotProvisioned => UiText.Get("Delivery_NotProvisioned"),
+        EventDeliveryPresentationState.Sending => UiText.Format("Delivery_SendingFormat", Count),
+        EventDeliveryPresentationState.Retrying => UiText.Format("Delivery_RetryingFormat", Count),
         EventDeliveryPresentationState.Abandoned =>
-            Count.ToString(CultureInfo.InvariantCulture) + " undelivered",
-        EventDeliveryPresentationState.Unavailable => "spool unavailable; events not delivered",
-        _ => "up to date",
+            UiText.Format("Delivery_UndeliveredFormat", Count),
+        EventDeliveryPresentationState.Unavailable => UiText.Get("Delivery_EventsUnavailable"),
+        _ => UiText.Get("Delivery_UpToDate"),
     };
 }
 

@@ -24,14 +24,16 @@ public sealed class EntraConsentTransportTests
         string? token = "token-value",
         string? deviceId = "dev-1",
         EntraEnrollmentSettings? settings = null,
-        (string, string?)? windowsUser = null) =>
+        (string, string?)? windowsUser = null,
+        string language = "en") =>
         new(
             () => new EntraEnrollmentRead(settings ?? Settings, null),
             new FixedTokens(token),
             new HttpClient(handler),
             () => deviceId,
             "0.27.0",
-            () => windowsUser ?? (@"AzureAD\JNovak", "S-1-5-21-1-2-3-1001"));
+            () => windowsUser ?? (@"AzureAD\JNovak", "S-1-5-21-1-2-3-1001"),
+            language);
 
     [Fact]
     public async Task FetchesThePolicyWithTheEntraTokenDeviceIdVersionAndOsUser()
@@ -49,7 +51,24 @@ public sealed class EntraConsentTransportTests
         Assert.Equal("dev-1", request.Header("X-Jazz-Device-Id"));
         Assert.Equal("0.27.0", request.Header("X-Jazz-Client-Version"));
         Assert.Equal(@"azuread\jnovak", request.Header("X-Jazz-Os-User"));
+        Assert.Equal("en", request.Header("X-Jazz-Language"));
         Assert.Null(request.Header("X-Jazz-Device-Signature"));
+    }
+
+    [Theory]
+    [InlineData("cs")]
+    [InlineData("sk")]
+    [InlineData("en")]
+    public async Task ThePolicyRequestAndTheDecisionCarryTheUiLanguage(string language)
+    {
+        var handler = new Handler(HttpStatusCode.OK, "{}");
+        EntraConsentTransport transport = Create(handler, language: language);
+
+        await transport.FetchPolicyAsync(EntraIdentity, null, CancellationToken.None);
+        await transport.PostDecisionAsync(EntraIdentity, new DecisionPost(ConsentDecision.Agreed, "0.3", TextHash, "continuous"), CancellationToken.None);
+
+        Assert.Equal(new[] { "/device/policy", "/device/consent" }, handler.Requests.Select(request => new Uri(request.Uri).AbsolutePath).ToArray());
+        Assert.All(handler.Requests, request => Assert.Equal(language, request.Header("X-Jazz-Language")));
     }
 
     [Theory]

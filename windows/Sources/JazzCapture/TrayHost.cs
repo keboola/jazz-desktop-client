@@ -8,6 +8,7 @@ using JazzCaptureCore.Archive;
 using JazzCaptureCore.Consent;
 using JazzCaptureCore.Delivery;
 using JazzCaptureCore.Input;
+using JazzCaptureCore.Localization;
 using JazzCapture.Capture;
 using JazzCapture.Interop;
 
@@ -36,26 +37,25 @@ namespace JazzCapture;
 /// </remarks>
 public sealed class TrayHost : IDisposable
 {
-    private const string IdleStatus = "Idle";
-    private const string IdleTooltip = "Jazz Capture - idle";
-    private const string RecoveryPendingMessage = "Startup recovery is still running; try again in a moment.";
-    private const string RecordingFormat = "REC {0:hh\\:mm\\:ss} - {1} events";
-    private const string ReArmFormat = "! Input hook re-armed {0}x this session";
-    private const string DeclareLabelText = "Label current task... (" + GlobalHotkey.DisplayName + ")";
-    private const string EndLabelFormat = "End label - {0}";
-    private const string OpenLabelFormat = "Label: {0}";
-    private const string MarkSessionEndText = "Mark session end";
-    private const string ExemptAppsText = "Exempt applications";
-    private const string AddRunningAppText = "Add running app";
+    private static string IdleStatus => UiText.Get("Status_Idle");
+    private static string IdleTooltip => UiText.Get("Tray_IdleTooltip");
+    private static string RecoveryPendingMessage => UiText.Get("Tray_RecoveryPending");
+    private const string RecordingFormatKey = "Tray_RecordingFormat";
+    private const string ReArmFormatKey = "Tray_InputHookReArmedFormat";
+    private static string DeclareLabelText => UiText.Format("Tray_DeclareLabelFormat", GlobalHotkey.DisplayName);
+    private const string EndLabelFormatKey = "Tray_EndLabelFormat";
+    private const string OpenLabelFormatKey = "Tray_OpenLabelFormat";
+    private static string MarkSessionEndText => UiText.Get("Tray_MarkSessionEnd");
+    private static string ExemptAppsText => UiText.Get("Tray_ExemptApps");
+    private static string AddRunningAppText => UiText.Get("Tray_AddRunningApp");
 
     /// <summary>The pause reminder until the device policy says otherwise.</summary>
     internal const int DefaultPauseReminderMinutes = 30;
 
-    private const string EnforcedEntrySuffix = " (set by your administrator)";
+    private const string EnforcedEntryFormatKey = "Tray_EnforcedEntryFormat";
 
     private const string PauseReminderTitle = "Jazz Capture";
-    private const string PauseReminderBody =
-        "Jazz Capture is still paused. If that is intentional, you can ignore this. Resume capture when you want recording to continue.";
+    private static string PauseReminderBody => UiText.Get("Tray_PauseReminderBody");
 
     /// <summary>
     /// The open-label line while the microphone is actually recording. It doubles as the microphone
@@ -63,9 +63,9 @@ public sealed class TrayHost : IDisposable
     /// see what this client thinks it is doing is also where they find out that a microphone is on.
     /// A separate indicator elsewhere in the menu could be true while this line said nothing.
     /// </summary>
-    private const string NarratedLabelFormat = "MIC - Label: {0}";
+    private const string NarratedLabelFormatKey = "Tray_NarratedLabelFormat";
 
-    private const string HotkeyNeedsCaptureFormat = "{0}: start a capture before labelling a task";
+    private const string HotkeyNeedsCaptureFormatKey = "Tray_HotkeyNeedsCaptureFormat";
 
     private Settings _settings;
     // #76: fixed for the life of the process -- set once from the parsed command line, at
@@ -123,6 +123,7 @@ public sealed class TrayHost : IDisposable
     private readonly DispatcherTimer _pauseReminder;
     private EffectiveRecordingMode _recordingMode = EffectiveRecordingMode.SessionDefault;
     private readonly RecordingMode? _managedRecordingMode;
+    private readonly UiLanguageDecision _language;
     private bool _continuousSession;
     private bool _pausedThisRun;
 
@@ -132,10 +133,10 @@ public sealed class TrayHost : IDisposable
     private readonly ToolStripMenuItem _recordingModeItem = Label(string.Empty);
     private readonly ToolStripMenuItem _labelStatusItem = Label(string.Empty);
     private readonly ToolStripMenuItem _deliveryItem = Label(string.Empty);
-    private readonly ToolStripMenuItem _provisioningItem = Label("Provisioning: not provisioned");
-    private readonly ToolStripMenuItem _streamingItem = Label("Streaming: up to date");
-    private readonly ToolStripMenuItem _screenshotDeliveryItem = Label("Screenshots: waiting");
-    private readonly ToolStripMenuItem _narrationDeliveryItem = Label("Narration: not provisioned");
+    private readonly ToolStripMenuItem _provisioningItem = Label(UiText.Format("Tray_ProvisioningFormat", UiText.Get("Delivery_NotProvisioned")));
+    private readonly ToolStripMenuItem _streamingItem = Label(UiText.Format("Tray_StreamingFormat", UiText.Get("Delivery_UpToDate")));
+    private readonly ToolStripMenuItem _screenshotDeliveryItem = Label(UiText.Format("Tray_ScreenshotsFormat", UiText.Get("Delivery_Waiting")));
+    private readonly ToolStripMenuItem _narrationDeliveryItem = Label(UiText.Format("Tray_NarrationFormat", UiText.Get("Delivery_NotProvisioned")));
     private readonly ToolStripMenuItem _provisioningPasteItem;
     private readonly ToolStripMenuItem _workAccountSignInItem;
     private readonly ToolStripMenuItem _reArmItem = Label(string.Empty);
@@ -210,7 +211,7 @@ public sealed class TrayHost : IDisposable
     private bool _voiceOnOpenLabel;
     private bool _micStartWarned;
     private PauseReminderWindow? _pauseReminderWindow;
-    private DeviceCredentialStatus _provisioning = new(DeviceCredentialState.NotProvisioned, "No device bundle has been provisioned.");
+    private DeviceCredentialStatus _provisioning = new(DeviceCredentialState.NotProvisioned, UiText.Get("Credential_NotProvisioned"));
     private EventDeliveryPresentation _streamDelivery = new(EventDeliveryPresentationState.NotProvisioned, 0);
     private ScreenshotDeliveryPresentation _screenshotDelivery =
         new(ScreenshotDeliveryPresentationState.NotProvisioned, 0);
@@ -277,7 +278,7 @@ public sealed class TrayHost : IDisposable
     /// Why the saved preferences were unusable at startup, when they were, so the settings window
     /// can say so instead of silently presenting the defaults as if they were the user's choices.
     /// </param>
-    public TrayHost(Settings settings, string? settingsLoadDetail = null, string? recoveryDetail = null, Func<ActivityEvent, SessionContext, Task>? sendEvent = null, Func<ArtifactDeliveryDescriptor, string?>? screenshotDeliveryPreparer = null, Func<ArtifactDeliveryDescriptor, ActivityEvent, SessionContext, bool>? narrationDeliveryHandler = null, bool captureAtLaunchFromLaunchSwitch = false, CaptureAtLaunchPolicy? captureAtLaunchPolicy = null, string? captureAtLaunchPolicyDetail = null, Action<AvailableRelease>? applyUpdate = null, EffectiveRecordingMode? initialRecordingMode = null, RecordingMode? managedRecordingMode = null)
+    public TrayHost(Settings settings, string? settingsLoadDetail = null, string? recoveryDetail = null, Func<ActivityEvent, SessionContext, Task>? sendEvent = null, Func<ArtifactDeliveryDescriptor, string?>? screenshotDeliveryPreparer = null, Func<ArtifactDeliveryDescriptor, ActivityEvent, SessionContext, bool>? narrationDeliveryHandler = null, bool captureAtLaunchFromLaunchSwitch = false, CaptureAtLaunchPolicy? captureAtLaunchPolicy = null, string? captureAtLaunchPolicyDetail = null, Action<AvailableRelease>? applyUpdate = null, EffectiveRecordingMode? initialRecordingMode = null, RecordingMode? managedRecordingMode = null, UiLanguageDecision? language = null)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _settingsLoadDetail = settingsLoadDetail;
@@ -290,6 +291,7 @@ public sealed class TrayHost : IDisposable
         _captureAtLaunchPolicyDetail = captureAtLaunchPolicyDetail;
         _applyUpdate = applyUpdate;
         _managedRecordingMode = managedRecordingMode;
+        _language = language ?? UiLanguageDecision.Default;
         _recordingMode = initialRecordingMode ?? EffectiveRecordingMode.SessionDefault;
         _icon = new NotifyIcon
         {
@@ -302,7 +304,7 @@ public sealed class TrayHost : IDisposable
         _pauseReminder = new DispatcherTimer { Interval = TimeSpan.FromMinutes(DefaultPauseReminderMinutes) };
         _pauseReminder.Tick += (_, _) => PostPauseReminder();
 
-        _captureItem = MenuItem("Pause capture", (_, _) => ToggleCapture());
+        _captureItem = MenuItem(UiText.Get("Tray_PauseCapture"), (_, _) => ToggleCapture());
         _markSessionEndItem = MenuItem(MarkSessionEndText, (_, _) => MarkSessionEnd(), enabled: false);
         _declareLabelItem = MenuItem(DeclareLabelText, (_, _) => DeclareLabel(), enabled: false);
         _endLabelItem = MenuItem(string.Empty, (_, _) => EndLabel(), enabled: false);
@@ -311,17 +313,17 @@ public sealed class TrayHost : IDisposable
         // marker is visible before hover; DropDownOpening replaces it with the live list.
         _exemptItem.DropDownItems.Add(new ToolStripMenuItem());
         _exemptItem.DropDownOpening += (_, _) => RebuildExemptMenu();
-        _settingsItem = MenuItem("Settings...", (_, _) => OpenSettings());
-        _statusWindowItem = MenuItem("Status and onboarding...", (_, _) => ((App)System.Windows.Application.Current).ShowStatus());
-        _provisioningPasteItem = MenuItem("Provision device bundle...", (_, _) => ((App)System.Windows.Application.Current).ShowProvisioning());
-        _workAccountSignInItem = MenuItem("Sign in with work account...", (_, _) => ((App)System.Windows.Application.Current).SignInWithWorkAccount());
-        _answerConsentItem = MenuItem("Answer consent question...", (_, _) => AnswerConsentRequested?.Invoke());
-        _withdrawConsentItem = MenuItem("Withdraw consent", (_, _) =>
+        _settingsItem = MenuItem(UiText.Get("Tray_Settings"), (_, _) => OpenSettings());
+        _statusWindowItem = MenuItem(UiText.Get("Tray_StatusWindow"), (_, _) => ((App)System.Windows.Application.Current).ShowStatus());
+        _provisioningPasteItem = MenuItem(UiText.Get("Tray_ProvisionBundle"), (_, _) => ((App)System.Windows.Application.Current).ShowProvisioning());
+        _workAccountSignInItem = MenuItem(UiText.Get("Tray_SignInWorkAccount"), (_, _) => ((App)System.Windows.Application.Current).SignInWithWorkAccount());
+        _answerConsentItem = MenuItem(UiText.Get("Tray_AnswerConsent"), (_, _) => AnswerConsentRequested?.Invoke());
+        _withdrawConsentItem = MenuItem(UiText.Get("Consent_WithdrawButton"), (_, _) =>
         {
             SuspendRecordingForWithdrawal();
             WithdrawConsentRequested?.Invoke();
         });
-        _giveConsentItem = MenuItem("Give consent again", (_, _) => GiveConsentRequested?.Invoke());
+        _giveConsentItem = MenuItem(UiText.Get("Tray_GiveConsentAgain"), (_, _) => GiveConsentRequested?.Invoke());
         _answerConsentItem.Available = false;
         _withdrawConsentItem.Available = false;
         _giveConsentItem.Available = false;
@@ -841,10 +843,7 @@ public sealed class TrayHost : IDisposable
     {
         if (!_capturing || _engine is null)
         {
-            _lastError = string.Format(
-                CultureInfo.InvariantCulture,
-                HotkeyNeedsCaptureFormat,
-                GlobalHotkey.DisplayName);
+            _lastError = UiText.Format(HotkeyNeedsCaptureFormatKey, GlobalHotkey.DisplayName);
             RefreshStatus();
             return;
         }
@@ -950,7 +949,8 @@ public sealed class TrayHost : IDisposable
                 _settingsLoadDetail,
                 _captureAtLaunchPolicyDetail,
                 screenshotsLockedOff: !_operations.CaptureScreenshots,
-                narrationLockedOff: !_operations.CaptureNarration);
+                narrationLockedOff: !_operations.CaptureNarration,
+                language: _language);
             window.ShowDialog();
             if (window.Saved is { } saved)
             {
@@ -1085,8 +1085,8 @@ public sealed class TrayHost : IDisposable
             {
                 _captureDrainFaulted = drainAttempt == DrainAttempt.Faulted;
                 _lastError = _captureDrainFaulted
-                    ? "Capture pipeline faulted; the journal was preserved."
-                    : "Capture drain timed out; the journal was preserved for retry or recovery.";
+                    ? UiText.Get("Tray_CapturePipelineFaulted")
+                    : UiText.Get("Tray_CaptureDrainTimedOut");
                 return outcome;
             }
 
@@ -1099,7 +1099,7 @@ public sealed class TrayHost : IDisposable
         }
         catch (Exception)
         {
-            _lastError = "Capture completion failed; the journal was preserved for recovery.";
+            _lastError = UiText.Get("Tray_CaptureCompletionFailed");
             // Completion may fail before the coordinator drain delegate runs (for example while
             // stopping admission). Release resources either way, but drain at most once.
             TearDownCapture(drainCoordinator: !_completionDrainAttempted);
@@ -1170,7 +1170,7 @@ public sealed class TrayHost : IDisposable
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            _lastError = "Capture launch preference changed for this session only; settings could not be saved: " + ex.Message;
+            _lastError = UiText.Format("Tray_LaunchPreferenceNotSavedFormat", ex.Message);
         }
     }
 
@@ -1332,7 +1332,7 @@ public sealed class TrayHost : IDisposable
                 detail));
         }
 
-        _lastError = "Input hook re-armed " + _hooks.ReArmCount.ToString(CultureInfo.InvariantCulture) + "x this session";
+        _lastError = UiText.Format(ReArmFormatKey, _hooks.ReArmCount);
         RefreshStatus();
     }
 
@@ -1352,12 +1352,12 @@ public sealed class TrayHost : IDisposable
             return;
 
         _micStartWarned = true;
-        _lastError = "Microphone did not start — no capture device.";
+        _lastError = UiText.Get("Tray_MicrophoneDidNotStart");
         RefreshStatus();
         _icon.ShowBalloonTip(
             15000,
             "Jazz Capture",
-            "Microphone did not start — no capture device.",
+            UiText.Get("Tray_MicrophoneDidNotStart"),
             ToolTipIcon.Warning);
     }
 
@@ -1514,15 +1514,14 @@ public sealed class TrayHost : IDisposable
             _captureDrainFaulted);
         bool recording = presentation.ShowsRecording;
         string status = recording
-            ? string.Format(
-                CultureInfo.InvariantCulture,
-                RecordingFormat,
+            ? UiText.Format(
+                RecordingFormatKey,
                 DateTimeOffset.UtcNow - _startedAt,
                 _engine!.EventCount)
             : presentation.State == CapturePresentationState.Idle
                 ? (!_consentAllowsRecording
                     ? _consent.StatusText
-                    : _pausedThisRun || _settings.CaptureAtLaunchPaused ? "Paused by you" : IdleStatus)
+                    : _pausedThisRun || _settings.CaptureAtLaunchPaused ? UiText.Get("Tray_PausedByYou") : IdleStatus)
                 : presentation.Status;
 
         _recordingModeItem.Available = true;
@@ -1533,11 +1532,11 @@ public sealed class TrayHost : IDisposable
         _icon.Icon = narrating ? NarratingIcon : recording ? RecordingIcon : IdleIcon;
         _icon.Text = presentation.State == CapturePresentationState.Idle && !IsPauseReminderDue() && _consentAllowsRecording
             ? IdleTooltip
-            : Truncate("Jazz Capture - " + (narrating ? "MIC - " + status : status));
+            : Truncate("Jazz Capture - " + (narrating ? UiText.Format("Tray_NarratingFormat", status) : status));
         _statusItem.Text = status;
         _consentStatusItem.Available = true;
         _consentStatusItem.Text = Truncate(
-            _consent.Status == ConsentStatus.CaptureOffByAdmin ? _consent.StatusText : "Consent: " + _consent.StatusText);
+            _consent.Status == ConsentStatus.CaptureOffByAdmin ? _consent.StatusText : UiText.Format("Tray_ConsentFormat", _consent.StatusText));
         _answerConsentItem.Available = _consent.Prompt != ConsentPrompt.None;
         _withdrawConsentItem.Available = _consent.CanWithdraw;
         _giveConsentItem.Available = _consent.CanGiveConsent;
@@ -1550,12 +1549,10 @@ public sealed class TrayHost : IDisposable
             // knows a clip actually started, and a microphone indicator that reports the intention
             // rather than the fact is worse than none — it would stay lit through a refusal.
             _labelStatusItem.Text = Truncate(
-                string.Format(
-                    CultureInfo.InvariantCulture,
-                    _engine!.IsNarrationRecording ? NarratedLabelFormat : OpenLabelFormat,
+                UiText.Format(
+                    _engine!.IsNarrationRecording ? NarratedLabelFormatKey : OpenLabelFormatKey,
                     open.Text));
-            _endLabelItem.Text = Truncate(
-                string.Format(CultureInfo.InvariantCulture, EndLabelFormat, open.Text));
+            _endLabelItem.Text = Truncate(UiText.Format(EndLabelFormatKey, open.Text));
             _endLabelItem.Enabled = true;
         }
 
@@ -1566,11 +1563,11 @@ public sealed class TrayHost : IDisposable
         _deliveryItem.Available = false;
 
         _provisioningItem.Available = true;
-        _provisioningItem.Text = Truncate("Provisioning: " + _provisioning.Reason);
+        _provisioningItem.Text = Truncate(UiText.Format("Tray_ProvisioningFormat", _provisioning.Reason));
         _streamingItem.Available = true;
-        _streamingItem.Text = Truncate("Streaming: " + _streamDelivery.Describe());
+        _streamingItem.Text = Truncate(UiText.Format("Tray_StreamingFormat", _streamDelivery.Describe()));
         _screenshotDeliveryItem.Available = true;
-        _screenshotDeliveryItem.Text = Truncate("Screenshots: " + _screenshotDelivery.Describe());
+        _screenshotDeliveryItem.Text = Truncate(UiText.Format("Tray_ScreenshotsFormat", _screenshotDelivery.Describe()));
 
         // Unlike Streaming: and Screenshots:, this line hides itself when it has nothing to say
         // (issue #84, §2.8): narration is off by default (#53 scope 4's reasoning extends to it),
@@ -1584,14 +1581,14 @@ public sealed class TrayHost : IDisposable
             || _narrationDelivery.State == NarrationDeliveryPresentationState.Unavailable;
         if (_narrationDeliveryItem.Available)
         {
-            _narrationDeliveryItem.Text = Truncate("Narration: " + _narrationDelivery.Describe());
+            _narrationDeliveryItem.Text = Truncate(UiText.Format("Tray_NarrationFormat", _narrationDelivery.Describe()));
         }
 
         long reArms = _hooks?.ReArmCount ?? _lastReArmCount;
         _reArmItem.Available = reArms > 0;
         if (reArms > 0)
         {
-            _reArmItem.Text = string.Format(CultureInfo.InvariantCulture, ReArmFormat, reArms);
+            _reArmItem.Text = "! " + UiText.Format(ReArmFormatKey, reArms);
         }
 
         // A shortcut that does nothing has to say why. Without this line the user presses
@@ -1611,7 +1608,7 @@ public sealed class TrayHost : IDisposable
         bool continuousUi = _continuousSession || _recordingMode.Mode == RecordingMode.Continuous;
         _captureItem.Text = continuousUi
             && presentation.State is CapturePresentationState.Idle or CapturePresentationState.Recording
-                ? recording ? "Pause capture" : "Resume capture"
+                ? recording ? UiText.Get("Tray_PauseCapture") : UiText.Get("Tray_ResumeCapture")
                 : presentation.ActionText;
         _markSessionEndItem.Available = _continuousSession;
         _markSessionEndItem.Enabled = recording && !_labelPromptOpen && !_endStatePromptOpen;
@@ -1620,17 +1617,17 @@ public sealed class TrayHost : IDisposable
         {
             if (_updateInstalling)
             {
-                _updateItem.Text = "Installing update...";
+                _updateItem.Text = UiText.Get("Tray_InstallingUpdate");
                 _updateItem.Enabled = false;
             }
             else if (_updateApplying)
             {
-                _updateItem.Text = "Downloading update...";
+                _updateItem.Text = UiText.Get("Tray_DownloadingUpdate");
                 _updateItem.Enabled = false;
             }
             else
             {
-                _updateItem.Text = $"Update now: v{_availableRelease.Version}";
+                _updateItem.Text = UiText.Format("Tray_UpdateNowFormat", _availableRelease.Version);
                 _updateItem.Enabled = true;
             }
         }
@@ -1648,16 +1645,16 @@ public sealed class TrayHost : IDisposable
             if (ApplicationDenylist.IsEnforced(identity, enforced))
             {
                 // Locked: set by the administrator, so there is no click handler.
-                _exemptItem.DropDownItems.Add(new ToolStripMenuItem(identity + EnforcedEntrySuffix)
+                _exemptItem.DropDownItems.Add(new ToolStripMenuItem(UiText.Format(EnforcedEntryFormatKey, identity))
                 {
                     Enabled = false,
-                    ToolTipText = "Set by your administrator. You cannot remove it.",
+                    ToolTipText = UiText.Get("Tray_EnforcedEntryTooltip"),
                 });
                 continue;
             }
 
             var item = new ToolStripMenuItem(identity);
-            item.ToolTipText = "Remove from exempt list";
+            item.ToolTipText = UiText.Get("Tray_RemoveExemptTooltip");
             item.Click += (_, _) => RemoveExempt(identity);
             _exemptItem.DropDownItems.Add(item);
         }
@@ -1723,7 +1720,7 @@ public sealed class TrayHost : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _lastError = "Settings could not be saved: " + ex.Message;
+            _lastError = UiText.Format("Tray_SettingsNotSavedFormat", ex.Message);
             RefreshStatus();
         }
     }
@@ -1733,11 +1730,11 @@ public sealed class TrayHost : IDisposable
         try
         {
             HostSettingsStore.Save(_settings.SettingsFilePath, _settings.Persisted);
-            _lastError = _capturing ? "Exempt-app change takes effect on the next capture" : null;
+            _lastError = _capturing ? UiText.Get("Tray_ExemptChangeNextCapture") : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _lastError = "Settings could not be saved: " + ex.Message;
+            _lastError = UiText.Format("Tray_SettingsNotSavedFormat", ex.Message);
         }
 
         RefreshStatus();
@@ -1793,7 +1790,7 @@ public sealed class TrayHost : IDisposable
         _icon.ShowBalloonTip(
             15000,
             "Jazz Capture",
-            $"Updating to v{release.Version}. Capture will pause for about a minute.",
+            UiText.Format("Tray_UpdatingBalloonFormat", release.Version),
             ToolTipIcon.None);
     }
 

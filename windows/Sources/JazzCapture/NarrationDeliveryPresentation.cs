@@ -1,4 +1,4 @@
-using System.Globalization;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture;
 
@@ -46,13 +46,13 @@ public readonly record struct NarrationDeliveryPresentation(NarrationDeliveryPre
     /// #53 scope 5 and slice 1's own tray states already establish.</summary>
     public string Describe() => State switch
     {
-        NarrationDeliveryPresentationState.NotProvisioned => "not provisioned",
-        NarrationDeliveryPresentationState.Uploading => "uploading " + Count.ToString(CultureInfo.InvariantCulture),
-        NarrationDeliveryPresentationState.Retrying => "retrying " + Count.ToString(CultureInfo.InvariantCulture),
+        NarrationDeliveryPresentationState.NotProvisioned => UiText.Get("Delivery_NotProvisioned"),
+        NarrationDeliveryPresentationState.Uploading => UiText.Format("Delivery_UploadingFormat", Count),
+        NarrationDeliveryPresentationState.Retrying => UiText.Format("Delivery_RetryingFormat", Count),
         NarrationDeliveryPresentationState.Abandoned =>
-            Count.ToString(CultureInfo.InvariantCulture) + " undelivered",
-        NarrationDeliveryPresentationState.Unavailable => "spool unavailable; narration not delivered",
-        _ => "up to date",
+            UiText.Format("Delivery_UndeliveredFormat", Count),
+        NarrationDeliveryPresentationState.Unavailable => UiText.Get("Delivery_NarrationUnavailable"),
+        _ => UiText.Get("Delivery_UpToDate"),
     };
 }
 

@@ -114,6 +114,7 @@ public sealed class LaunchSwitchPersistenceTests
                 nameof(HostSettings.CaptureAtLaunchPaused),
                 nameof(HostSettings.SuppressVoicePrompt),
                 nameof(HostSettings.VoiceConsentEpoch),
+                nameof(HostSettings.Language),
             },
             members);
     }

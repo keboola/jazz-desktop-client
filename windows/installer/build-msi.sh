@@ -66,15 +66,14 @@ command_center_url_component_guid="$(read_property JazzCommandCenterUrlComponent
 
 echo "==> Publishing the self-contained win-x64 tray host"
 # A publish into a dirty directory keeps files a previous build produced and this one does not,
-# and the MSI would ship them. SatelliteResourceLanguages drops the WPF framework's translated
-# resource assemblies; the client's own UI is English only.
+# and the MSI would ship them. Which translated resource assemblies ship (en, cs, sk) is set by
+# SatelliteResourceLanguages in JazzCapture.csproj, not here, so every build path agrees.
 rm -rf "$publish_dir"
 dotnet publish "$tray_project" \
     --configuration Release \
     --runtime win-x64 \
     --self-contained true \
     -p:EnableWindowsTargeting=true \
-    -p:SatelliteResourceLanguages=en \
     --output "$publish_dir" \
     --nologo
 

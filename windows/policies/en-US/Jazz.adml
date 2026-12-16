@@ -17,6 +17,11 @@
       <string id="RecordingMode_Explain">The recording mode the client uses until it has received a device policy from the Jazz server. After that, the server value wins. Registry value: RecordingMode.</string>
       <string id="RecordingMode_Continuous">Continuous</string>
       <string id="RecordingMode_Session">Session</string>
+      <string id="Language">Client language</string>
+      <string id="Language_Explain">The language of the Jazz client on Windows: Czech, Slovak or English. The client uses it for its own texts and asks the Jazz server for the consent and notice texts in this language. When set, the user cannot change the language in Jazz Settings. When not set, the client follows the user's choice in Settings, or else the Windows display language (Czech, Slovak, otherwise English). The client reads it at start. Registry value: Language (string cs, sk or en).</string>
+      <string id="Language_Czech">Czech</string>
+      <string id="Language_Slovak">Slovak</string>
+      <string id="Language_English">English</string>
       <string id="CaptureAtLaunch">Start capture when Jazz opens (offline fallback)</string>
       <string id="CaptureAtLaunch_Explain">Enabled starts capture when Jazz opens. Registry value: CaptureAtLaunch (DWORD 1 or 0).</string>
     </stringTable>
@@ -43,6 +48,9 @@
       </presentation>
       <presentation id="RecordingMode">
         <dropdownList refId="RecordingMode" defaultItem="1">Recording mode</dropdownList>
+      </presentation>
+      <presentation id="Language">
+        <dropdownList refId="Language" defaultItem="2">Language</dropdownList>
       </presentation>
     </presentationTable>
   </resources>

@@ -1,3 +1,5 @@
+using JazzCaptureCore.Localization;
+
 namespace JazzCapture;
 
 internal enum CapturePresentationState
@@ -25,8 +27,8 @@ internal readonly record struct CaptureStatusPresentation(
             return new CaptureStatusPresentation(
                 CapturePresentationState.SafeStopFaulted,
                 false,
-                "Capture stopped — journal preserved",
-                "Capture journal preserved — quit Jazz",
+                UiText.Get("Status_SafeStopFaulted"),
+                UiText.Get("Status_SafeStopFaultedAction"),
                 false);
         }
 
@@ -35,8 +37,8 @@ internal readonly record struct CaptureStatusPresentation(
             return new CaptureStatusPresentation(
                 CapturePresentationState.SafeStopPending,
                 false,
-                "Capture stopped — safe commit pending",
-                "Retry safe stop",
+                UiText.Get("Status_SafeStopPending"),
+                UiText.Get("Status_RetrySafeStop"),
                 true);
         }
 
@@ -44,14 +46,14 @@ internal readonly record struct CaptureStatusPresentation(
             ? new CaptureStatusPresentation(
                 CapturePresentationState.Recording,
                 true,
-                "Recording",
-                "Pause capture",
+                UiText.Get("Status_Recording"),
+                UiText.Get("Tray_PauseCapture"),
                 true)
             : new CaptureStatusPresentation(
                 CapturePresentationState.Idle,
                 false,
-                "Idle",
-                "Resume capture",
+                UiText.Get("Status_Idle"),
+                UiText.Get("Tray_ResumeCapture"),
                 true);
     }
 }

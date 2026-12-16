@@ -24,6 +24,11 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- Win32 struct marshalling for the low-level hooks and UI Automation interop. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The UI is English, Czech and Slovak (JazzCaptureCore/Localization/Strings*.resx). Keeps the
+         cs and sk satellite assemblies and drops the other translated resource assemblies of the
+         WPF and WinForms frameworks, which nobody reads. The installer ships the publish output
+         whole, so this list is also what the MSI carries. -->
+    <SatelliteResourceLanguages>en;cs;sk</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

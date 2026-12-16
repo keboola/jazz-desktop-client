@@ -175,6 +175,9 @@ public sealed record Settings
 
     public int VoiceConsentEpoch { get; init; } = HostSettingsStore.DefaultVoiceConsentEpoch;
 
+    /// <summary>The UI language the user chose: <c>auto</c> or a language code. A policy value outranks it.</summary>
+    public string Language { get; init; } = HostSettingsStore.DefaultLanguage;
+
     /// <summary>
     /// Largest audio payload one narration clip may reach, in bytes of the archived 16 kHz mono PCM.
     /// </summary>
@@ -217,7 +220,7 @@ public sealed record Settings
     /// <summary>The subset of this configuration that is written to disk and survives a restart.</summary>
     public HostSettings Persisted =>
         new(ExcludedApplications, HighlightClicks, NarrationEnabled, ScreenshotsEnabled,
-            CaptureAtLaunchEnabled, CaptureAtLaunchPaused, SuppressVoicePrompt, VoiceConsentEpoch);
+            CaptureAtLaunchEnabled, CaptureAtLaunchPaused, SuppressVoicePrompt, VoiceConsentEpoch, Language);
 
     /// <summary>Returns a copy with the persisted preferences replaced.</summary>
     /// <param name="persisted">The preferences as loaded from, or about to be written to, disk.</param>
@@ -235,6 +238,7 @@ public sealed record Settings
             CaptureAtLaunchPaused = persisted.CaptureAtLaunchPaused,
             SuppressVoicePrompt = persisted.SuppressVoicePrompt,
             VoiceConsentEpoch = persisted.VoiceConsentEpoch,
+            Language = persisted.Language,
         };
     }
 

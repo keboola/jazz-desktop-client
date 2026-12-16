@@ -1,0 +1,639 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_ProjectUnreadable" xml:space="preserve">
+    <value>Project: could not be read</value>
+  </data>
+  <data name="App_ProvisioningCheckFailed" xml:space="preserve">
+    <value>Provisioning could not be checked.</value>
+  </data>
+  <data name="App_RecoveryNeedsAttention" xml:space="preserve">
+    <value>Some interrupted capture journals need local attention.</value>
+  </data>
+  <data name="App_WorkAccountNotConfigured" xml:space="preserve">
+    <value>Work account sign-in is not configured on this computer.</value>
+  </data>
+  <data name="App_WorkAccountSignInFailedFormat" xml:space="preserve">
+    <value>Work account sign-in failed ({0}).</value>
+  </data>
+  <data name="Bundle_BucketScopeMismatch" xml:space="preserve">
+    <value>The token's bucket write scope does not match sinkBucketId.</value>
+  </data>
+  <data name="Bundle_Expired" xml:space="preserve">
+    <value>The device bundle credential has expired.</value>
+  </data>
+  <data name="Bundle_ExpiryMismatch" xml:space="preserve">
+    <value>The verified credential lifetime does not match this device bundle.</value>
+  </data>
+  <data name="Bundle_InvalidCredential" xml:space="preserve">
+    <value>The device credential was refused by the storage service.</value>
+  </data>
+  <data name="Bundle_InvalidRouting" xml:space="preserve">
+    <value>The device bundle has invalid routing metadata.</value>
+  </data>
+  <data name="Bundle_Malformed" xml:space="preserve">
+    <value>The device bundle is malformed.</value>
+  </data>
+  <data name="Bundle_MasterToken" xml:space="preserve">
+    <value>A project master token cannot be enrolled on a device.</value>
+  </data>
+  <data name="Bundle_MissingCredential" xml:space="preserve">
+    <value>The device bundle is missing a scoped credential.</value>
+  </data>
+  <data name="Bundle_MissingMvpProfile" xml:space="preserve">
+    <value>This unsigned device bundle is not an MVP enrollment handoff.</value>
+  </data>
+  <data name="Bundle_PrivilegedToken" xml:space="preserve">
+    <value>This token is too privileged for device enrollment.</value>
+  </data>
+  <data name="Bundle_ProjectMismatch" xml:space="preserve">
+    <value>The token belongs to a different project than this bundle.</value>
+  </data>
+  <data name="Bundle_TokenIdMismatch" xml:space="preserve">
+    <value>The verified credential does not match this device bundle.</value>
+  </data>
+  <data name="Bundle_VerificationUnavailable" xml:space="preserve">
+    <value>The device credential could not be verified right now.</value>
+  </data>
+  <data name="Bundle_WrongKind" xml:space="preserve">
+    <value>The supplied document is not a Jazz device bundle.</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Consent_Agree" xml:space="preserve">
+    <value>I agree</value>
+  </data>
+  <data name="Consent_AgreeRefused" xml:space="preserve">
+    <value>The Jazz server did not accept your agreement. Nothing is recorded.</value>
+  </data>
+  <data name="Consent_AgreeTextError" xml:space="preserve">
+    <value>The consent text could not be verified. Nothing is recorded.</value>
+  </data>
+  <data name="Consent_AgreeUnavailableFormat" xml:space="preserve">
+    <value>Jazz could not reach its server. Nothing is recorded. Choose "{0}" in the Jazz menu to try again.</value>
+  </data>
+  <data name="Consent_Agreed" xml:space="preserve">
+    <value>Recording allowed - you agreed</value>
+  </data>
+  <data name="Consent_AwaitingAnswer" xml:space="preserve">
+    <value>Not recording - waiting for your answer</value>
+  </data>
+  <data name="Consent_CaptureOffByAdmin" xml:space="preserve">
+    <value>Recording turned off by your administrator</value>
+  </data>
+  <data name="Consent_CompanyWide" xml:space="preserve">
+    <value>Recording allowed - company-wide consent</value>
+  </data>
+  <data name="Consent_Decline" xml:space="preserve">
+    <value>I don't agree</value>
+  </data>
+  <data name="Consent_Declined" xml:space="preserve">
+    <value>Not recording - you did not agree</value>
+  </data>
+  <data name="Consent_NotSetUp" xml:space="preserve">
+    <value>Not set up</value>
+  </data>
+  <data name="Consent_NoticeTitle" xml:space="preserve">
+    <value>Jazz notice</value>
+  </data>
+  <data name="Consent_SetupNotFinished" xml:space="preserve">
+    <value>Setup not finished</value>
+  </data>
+  <data name="Consent_TextError" xml:space="preserve">
+    <value>Not recording - the consent text could not be verified</value>
+  </data>
+  <data name="Consent_UpdateRequired" xml:space="preserve">
+    <value>Update required</value>
+  </data>
+  <data name="Consent_WindowTitle" xml:space="preserve">
+    <value>Jazz consent</value>
+  </data>
+  <data name="Consent_WithdrawButton" xml:space="preserve">
+    <value>Withdraw consent</value>
+  </data>
+  <data name="Consent_Withdrawn" xml:space="preserve">
+    <value>Not recording - consent withdrawn</value>
+  </data>
+  <data name="Credential_Active" xml:space="preserve">
+    <value>Device credential is active.</value>
+  </data>
+  <data name="Credential_BundleNotNeutralized" xml:space="preserve">
+    <value>The provisioning bundle could not be neutralized.</value>
+  </data>
+  <data name="Credential_BundleNotProtected" xml:space="preserve">
+    <value>The provisioning bundle is not protected for this user.</value>
+  </data>
+  <data name="Credential_BundlePathNotFile" xml:space="preserve">
+    <value>The provisioning bundle path is not a regular file.</value>
+  </data>
+  <data name="Credential_Expired" xml:space="preserve">
+    <value>The device credential has expired.</value>
+  </data>
+  <data name="Credential_Expiring" xml:space="preserve">
+    <value>The device credential expires soon.</value>
+  </data>
+  <data name="Credential_NotProvisioned" xml:space="preserve">
+    <value>No device bundle has been provisioned.</value>
+  </data>
+  <data name="Credential_StoreUnreadable" xml:space="preserve">
+    <value>The protected credential store could not be read.</value>
+  </data>
+  <data name="Credential_StoreUnwritable" xml:space="preserve">
+    <value>The protected credential store could not be written.</value>
+  </data>
+  <data name="Delivery_EventsUnavailable" xml:space="preserve">
+    <value>spool unavailable; events not delivered</value>
+  </data>
+  <data name="Delivery_NarrationUnavailable" xml:space="preserve">
+    <value>spool unavailable; narration not delivered</value>
+  </data>
+  <data name="Delivery_NotProvisioned" xml:space="preserve">
+    <value>not provisioned</value>
+  </data>
+  <data name="Delivery_RetryingFormat" xml:space="preserve">
+    <value>retrying {0}</value>
+  </data>
+  <data name="Delivery_SendingFormat" xml:space="preserve">
+    <value>sending {0}</value>
+  </data>
+  <data name="Delivery_UndeliveredFormat" xml:space="preserve">
+    <value>{0} undelivered</value>
+  </data>
+  <data name="Delivery_UpToDate" xml:space="preserve">
+    <value>up to date</value>
+  </data>
+  <data name="Delivery_UploadingFormat" xml:space="preserve">
+    <value>uploading {0}</value>
+  </data>
+  <data name="Delivery_Waiting" xml:space="preserve">
+    <value>waiting</value>
+  </data>
+  <data name="Delivery_WaitingFormat" xml:space="preserve">
+    <value>waiting {0}</value>
+  </data>
+  <data name="Entra_BundleIssued" xml:space="preserve">
+    <value>The Jazz server issued a device bundle.</value>
+  </data>
+  <data name="Entra_BundleNotIssued" xml:space="preserve">
+    <value>The Jazz server could not issue a device bundle.</value>
+  </data>
+  <data name="Entra_BundleTimeout" xml:space="preserve">
+    <value>The Jazz server did not finish the device bundle in time.</value>
+  </data>
+  <data name="Entra_DeviceRevoked" xml:space="preserve">
+    <value>An administrator revoked this device.</value>
+  </data>
+  <data name="Entra_RefusedFormat" xml:space="preserve">
+    <value>The Jazz server refused the device bundle request ({0}).</value>
+  </data>
+  <data name="Entra_ServerUnavailable" xml:space="preserve">
+    <value>The Jazz server is not available right now.</value>
+  </data>
+  <data name="Entra_ServerUnreachable" xml:space="preserve">
+    <value>The Jazz server could not be reached.</value>
+  </data>
+  <data name="Entra_SignInRequiredFormat" xml:space="preserve">
+    <value>Windows needs your confirmation: use "{0}" in this menu.</value>
+  </data>
+  <data name="Entra_TenantNotAllowed" xml:space="preserve">
+    <value>Your organization is not enabled for Jazz.</value>
+  </data>
+  <data name="Entra_TokenUnavailable" xml:space="preserve">
+    <value>Windows could not get a work account token right now.</value>
+  </data>
+  <data name="Entra_TokenUnavailableFormat" xml:space="preserve">
+    <value>Windows could not get a work account token right now ({0}).</value>
+  </data>
+  <data name="Entra_UnexpectedAnswer" xml:space="preserve">
+    <value>The Jazz server sent an unexpected answer.</value>
+  </data>
+  <data name="Hotkey_AlreadyTakenFormat" xml:space="preserve">
+    <value>{0} is already taken by another application</value>
+  </data>
+  <data name="Hotkey_ListenerFailedFormat" xml:space="preserve">
+    <value>{0} could not create the shortcut listener (error {1})</value>
+  </data>
+  <data name="Hotkey_NotAvailableFormat" xml:space="preserve">
+    <value>{0} is not available (error {1})</value>
+  </data>
+  <data name="Label_EndHint" xml:space="preserve">
+    <value>Describe the result: how do you know this task is done? You can leave this empty and skip.</value>
+  </data>
+  <data name="Label_EndQuestionFormat" xml:space="preserve">
+    <value>What does the finished state of "{0}" look like?</value>
+  </data>
+  <data name="Label_EndTitle" xml:space="preserve">
+    <value>End label</value>
+  </data>
+  <data name="Label_EndVoiceHint" xml:space="preserve">
+    <value>Describe the result: how do you know this task is done? Type it, or say it aloud while this window is open. You can also skip.</value>
+  </data>
+  <data name="Label_PromptHint" xml:space="preserve">
+    <value>Everything recorded from now until you end the label is bound to this task.</value>
+  </data>
+  <data name="Label_PromptQuestion" xml:space="preserve">
+    <value>What are you working on?</value>
+  </data>
+  <data name="Label_PromptTitle" xml:space="preserve">
+    <value>Label current task</value>
+  </data>
+  <data name="Label_Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Label_Start" xml:space="preserve">
+    <value>Start label</value>
+  </data>
+  <data name="Onboarding_Controls" xml:space="preserve">
+    <value>Screenshots, narration, exclusions, and permissions are controlled in Settings.</value>
+  </data>
+  <data name="Onboarding_Delivery" xml:space="preserve">
+    <value>Once a device bundle has been provisioned for this machine, what Jazz Capture records — the event record, plus the screenshots and narration audio you have turned on — is sent to Keboola in the background, including after a capture has ended. Provisioning is the only condition; there is no separate step you confirm first. Applications you exclude are never recorded, credential fields are dropped, and sensitive typed text is masked — always before anything is written down, so none of it is ever sent. With no bundle, nothing recorded is sent anywhere, and either way capture still writes its journal and local archives to this machine.</value>
+  </data>
+  <data name="Onboarding_Enabled" xml:space="preserve">
+    <value>enabled</value>
+  </data>
+  <data name="Onboarding_FleetPolicy" xml:space="preserve">
+    <value>Settings from your administrator: recording on or off, automatic updates and excluded apps come from the Jazz server.</value>
+  </data>
+  <data name="Onboarding_ModalitiesFormat" xml:space="preserve">
+    <value>Screenshots: {0}; narration: {1}</value>
+  </data>
+  <data name="Onboarding_None" xml:space="preserve">
+    <value>(none)</value>
+  </data>
+  <data name="Onboarding_NotConfiguredDetail" xml:space="preserve">
+    <value>This client is not configured to start capturing when it opens. Start a capture from the notification-area menu when you want one. To have it start on its own, turn on "Start local capture automatically when Jazz opens" in Settings.</value>
+  </data>
+  <data name="Onboarding_NotConfiguredHeadline" xml:space="preserve">
+    <value>Jazz Capture does not start by itself</value>
+  </data>
+  <data name="Onboarding_Off" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Onboarding_PausedDetail" xml:space="preserve">
+    <value>Capture is paused for this session. Choose Resume capture from the notification-area menu to continue now. Jazz will start capturing again the next time it opens, including at login.</value>
+  </data>
+  <data name="Onboarding_PausedHeadline" xml:space="preserve">
+    <value>Automatic capture is paused</value>
+  </data>
+  <data name="Onboarding_PolicyUnreadableDetail" xml:space="preserve">
+    <value>A setting deployed to this machine could not be read, so Jazz Capture is not starting capture automatically. You can still start a capture yourself from the notification-area menu. If this is unexpected, ask whoever manages this machine to check it.</value>
+  </data>
+  <data name="Onboarding_PolicyUnreadableHeadline" xml:space="preserve">
+    <value>Jazz Capture is not starting capture on its own</value>
+  </data>
+  <data name="Onboarding_ProjectFormat" xml:space="preserve">
+    <value>Project {0}  ·  device {1}  ·  token {2}  ·  sink {3}  ·  {4}</value>
+  </data>
+  <data name="Onboarding_ProjectNotProvisioned" xml:space="preserve">
+    <value>Project: not provisioned</value>
+  </data>
+  <data name="Onboarding_StartsAtLaunchDetail" xml:space="preserve">
+    <value>This client is configured to start capturing as soon as it opens, including at login, so a capture may be running right now. The notification-area menu shows whether it is. Pause lasts until you choose Resume, or until Jazz starts again (logon or relaunch).</value>
+  </data>
+  <data name="Onboarding_StartsAtLaunchHeadline" xml:space="preserve">
+    <value>Jazz Capture starts when Jazz opens</value>
+  </data>
+  <data name="Onboarding_Title" xml:space="preserve">
+    <value>Jazz Capture status</value>
+  </data>
+  <data name="Onboarding_UnknownStack" xml:space="preserve">
+    <value>unknown-stack</value>
+  </data>
+  <data name="Onboarding_UpdateStatus" xml:space="preserve">
+    <value>Update status: checked only in the background; failures never affect capture.</value>
+  </data>
+  <data name="Onboarding_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Pause_Body" xml:space="preserve">
+    <value>If that is intentional, you can ignore this. Resume capture when you want recording to continue.</value>
+  </data>
+  <data name="Pause_Headline" xml:space="preserve">
+    <value>Jazz Capture is still paused</value>
+  </data>
+  <data name="Provisioning_Instructions" xml:space="preserve">
+    <value>Paste a provisioned device bundle. It is verified before being saved.</value>
+  </data>
+  <data name="Provisioning_Title" xml:space="preserve">
+    <value>Provision device bundle</value>
+  </data>
+  <data name="Provisioning_VerifyAndSave" xml:space="preserve">
+    <value>Verify and save</value>
+  </data>
+  <data name="Provisioning_VerifyFailed" xml:space="preserve">
+    <value>The device bundle could not be verified.</value>
+  </data>
+  <data name="Provisioning_Verifying" xml:space="preserve">
+    <value>Verifying device bundle…</value>
+  </data>
+  <data name="RecordingMode_Continuous" xml:space="preserve">
+    <value>Recording: continuous</value>
+  </data>
+  <data name="RecordingMode_Session" xml:space="preserve">
+    <value>Recording: session</value>
+  </data>
+  <data name="RecordingMode_SessionDefault" xml:space="preserve">
+    <value>Recording: session (default)</value>
+  </data>
+  <data name="Review_ArchiveFormat" xml:space="preserve">
+    <value>Archive {0}</value>
+  </data>
+  <data name="Review_Committed" xml:space="preserve">
+    <value>Committed - awaiting review</value>
+  </data>
+  <data name="Review_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Review_ConfirmFailed" xml:space="preserve">
+    <value>Confirm failed</value>
+  </data>
+  <data name="Review_Confirmed" xml:space="preserve">
+    <value>Confirmed and queued for delivery - no transport is configured</value>
+  </data>
+  <data name="Review_Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="Review_CorrectionFailed" xml:space="preserve">
+    <value>Correction failed</value>
+  </data>
+  <data name="Review_CorrectionSaved" xml:space="preserve">
+    <value>Correction saved - confirm to export, or reject</value>
+  </data>
+  <data name="Review_DescribeCorrection" xml:space="preserve">
+    <value>Describe the correction first.</value>
+  </data>
+  <data name="Review_Export" xml:space="preserve">
+    <value>Export Jazz Archive</value>
+  </data>
+  <data name="Review_ExportFailed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="Review_FinalizedFormat" xml:space="preserve">
+    <value>Finalized: {0}</value>
+  </data>
+  <data name="Review_QueuedFormat" xml:space="preserve">
+    <value>Queued: {0}</value>
+  </data>
+  <data name="Review_ReasonLabel" xml:space="preserve">
+    <value>Correction or rejection reason</value>
+  </data>
+  <data name="Review_Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="Review_RejectFailed" xml:space="preserve">
+    <value>Reject failed</value>
+  </data>
+  <data name="Review_Rejected" xml:space="preserve">
+    <value>Rejected during local review - no delivery was queued</value>
+  </data>
+  <data name="Review_SaveCorrection" xml:space="preserve">
+    <value>Save correction</value>
+  </data>
+  <data name="Review_Title" xml:space="preserve">
+    <value>Jazz Archive review</value>
+  </data>
+  <data name="Settings_AdministratorOffNotice" xml:space="preserve">
+    <value>Turned off by your administrator. You cannot change it here.</value>
+  </data>
+  <data name="Settings_EnforcedNotice" xml:space="preserve">
+    <value>This is set by your organisation's policy and cannot be changed here.</value>
+  </data>
+  <data name="Settings_HighlightClicks" xml:space="preserve">
+    <value>Highlight where I click on screen</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageAutomatic" xml:space="preserve">
+    <value>Automatic (Windows display language)</value>
+  </data>
+  <data name="Settings_LanguagePolicy" xml:space="preserve">
+    <value>The language is set by your administrator. You cannot change it here.</value>
+  </data>
+  <data name="Settings_LanguageRestart" xml:space="preserve">
+    <value>The new language applies the next time Jazz starts.</value>
+  </data>
+  <data name="Settings_PolicyUnreadableNotice" xml:space="preserve">
+    <value>A setting deployed to this machine could not be read, so this cannot be changed here.</value>
+  </data>
+  <data name="Settings_RecordingNotice" xml:space="preserve">
+    <value>Capture is running. Highlight-clicks changes apply on the next stream.</value>
+  </data>
+  <data name="Settings_SaveFailedTitle" xml:space="preserve">
+    <value>Could not save settings</value>
+  </data>
+  <data name="Settings_Screenshots" xml:space="preserve">
+    <value>Take screenshots of the window I click in</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Jazz Capture settings</value>
+  </data>
+  <data name="Settings_UnreadableNoticeFormat" xml:space="preserve">
+    <value>The saved settings could not be read, so the built-in defaults are shown instead ({0}). The existing file has been left alone; saving here replaces it.</value>
+  </data>
+  <data name="Settings_VoiceRecording" xml:space="preserve">
+    <value>Allow voice recording during the labeled task</value>
+  </data>
+  <data name="Status_Idle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Status_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Status_RetrySafeStop" xml:space="preserve">
+    <value>Retry safe stop</value>
+  </data>
+  <data name="Status_SafeStopFaulted" xml:space="preserve">
+    <value>Capture stopped — journal preserved</value>
+  </data>
+  <data name="Status_SafeStopFaultedAction" xml:space="preserve">
+    <value>Capture journal preserved — quit Jazz</value>
+  </data>
+  <data name="Status_SafeStopPending" xml:space="preserve">
+    <value>Capture stopped — safe commit pending</value>
+  </data>
+  <data name="Tray_AddRunningApp" xml:space="preserve">
+    <value>Add running app</value>
+  </data>
+  <data name="Tray_AnswerConsent" xml:space="preserve">
+    <value>Answer consent question...</value>
+  </data>
+  <data name="Tray_CaptureCompletionFailed" xml:space="preserve">
+    <value>Capture completion failed; the journal was preserved for recovery.</value>
+  </data>
+  <data name="Tray_CaptureDrainTimedOut" xml:space="preserve">
+    <value>Capture drain timed out; the journal was preserved for retry or recovery.</value>
+  </data>
+  <data name="Tray_CapturePipelineFaulted" xml:space="preserve">
+    <value>Capture pipeline faulted; the journal was preserved.</value>
+  </data>
+  <data name="Tray_ConsentFormat" xml:space="preserve">
+    <value>Consent: {0}</value>
+  </data>
+  <data name="Tray_DeclareLabelFormat" xml:space="preserve">
+    <value>Label current task... ({0})</value>
+  </data>
+  <data name="Tray_DownloadingUpdate" xml:space="preserve">
+    <value>Downloading update...</value>
+  </data>
+  <data name="Tray_EndLabelFormat" xml:space="preserve">
+    <value>End label - {0}</value>
+  </data>
+  <data name="Tray_EnforcedEntryFormat" xml:space="preserve">
+    <value>{0} (set by your administrator)</value>
+  </data>
+  <data name="Tray_EnforcedEntryTooltip" xml:space="preserve">
+    <value>Set by your administrator. You cannot remove it.</value>
+  </data>
+  <data name="Tray_ExemptApps" xml:space="preserve">
+    <value>Exempt applications</value>
+  </data>
+  <data name="Tray_ExemptChangeNextCapture" xml:space="preserve">
+    <value>Exempt-app change takes effect on the next capture</value>
+  </data>
+  <data name="Tray_GiveConsentAgain" xml:space="preserve">
+    <value>Give consent again</value>
+  </data>
+  <data name="Tray_HotkeyNeedsCaptureFormat" xml:space="preserve">
+    <value>{0}: start a capture before labelling a task</value>
+  </data>
+  <data name="Tray_IdleTooltip" xml:space="preserve">
+    <value>Jazz Capture - idle</value>
+  </data>
+  <data name="Tray_InputHookReArmedFormat" xml:space="preserve">
+    <value>Input hook re-armed {0}x this session</value>
+  </data>
+  <data name="Tray_InstallingUpdate" xml:space="preserve">
+    <value>Installing update...</value>
+  </data>
+  <data name="Tray_LaunchPreferenceNotSavedFormat" xml:space="preserve">
+    <value>Capture launch preference changed for this session only; settings could not be saved: {0}</value>
+  </data>
+  <data name="Tray_MarkSessionEnd" xml:space="preserve">
+    <value>Mark session end</value>
+  </data>
+  <data name="Tray_MicrophoneDidNotStart" xml:space="preserve">
+    <value>Microphone did not start — no capture device.</value>
+  </data>
+  <data name="Tray_NarratedLabelFormat" xml:space="preserve">
+    <value>MIC - Label: {0}</value>
+  </data>
+  <data name="Tray_NarratingFormat" xml:space="preserve">
+    <value>MIC - {0}</value>
+  </data>
+  <data name="Tray_NarrationFormat" xml:space="preserve">
+    <value>Narration: {0}</value>
+  </data>
+  <data name="Tray_OpenLabelFormat" xml:space="preserve">
+    <value>Label: {0}</value>
+  </data>
+  <data name="Tray_PauseCapture" xml:space="preserve">
+    <value>Pause capture</value>
+  </data>
+  <data name="Tray_PauseReminderBody" xml:space="preserve">
+    <value>Jazz Capture is still paused. If that is intentional, you can ignore this. Resume capture when you want recording to continue.</value>
+  </data>
+  <data name="Tray_PausedByYou" xml:space="preserve">
+    <value>Paused by you</value>
+  </data>
+  <data name="Tray_ProvisionBundle" xml:space="preserve">
+    <value>Provision device bundle...</value>
+  </data>
+  <data name="Tray_ProvisioningFormat" xml:space="preserve">
+    <value>Provisioning: {0}</value>
+  </data>
+  <data name="Tray_RecordingFormat" xml:space="preserve">
+    <value>REC {0:hh\:mm\:ss} - {1} events</value>
+  </data>
+  <data name="Tray_RecoveryPending" xml:space="preserve">
+    <value>Startup recovery is still running; try again in a moment.</value>
+  </data>
+  <data name="Tray_RemoveExemptTooltip" xml:space="preserve">
+    <value>Remove from exempt list</value>
+  </data>
+  <data name="Tray_ResumeCapture" xml:space="preserve">
+    <value>Resume capture</value>
+  </data>
+  <data name="Tray_ScreenshotsFormat" xml:space="preserve">
+    <value>Screenshots: {0}</value>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Settings...</value>
+  </data>
+  <data name="Tray_SettingsNotSavedFormat" xml:space="preserve">
+    <value>Settings could not be saved: {0}</value>
+  </data>
+  <data name="Tray_SignInWorkAccount" xml:space="preserve">
+    <value>Sign in with work account...</value>
+  </data>
+  <data name="Tray_StatusWindow" xml:space="preserve">
+    <value>Status and onboarding...</value>
+  </data>
+  <data name="Tray_StreamingFormat" xml:space="preserve">
+    <value>Streaming: {0}</value>
+  </data>
+  <data name="Tray_UpdateNowFormat" xml:space="preserve">
+    <value>Update now: v{0}</value>
+  </data>
+  <data name="Tray_UpdatingBalloonFormat" xml:space="preserve">
+    <value>Updating to v{0}. Capture will pause for about a minute.</value>
+  </data>
+  <data name="Update_ChecksumMismatch" xml:space="preserve">
+    <value>Update file did not match its checksum.</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>Update download failed.</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Update failed.</value>
+  </data>
+  <data name="Update_InstallerStartFailed" xml:space="preserve">
+    <value>Could not start the installer.</value>
+  </data>
+  <data name="Update_PackageTooLarge" xml:space="preserve">
+    <value>Update package is larger than allowed.</value>
+  </data>
+  <data name="Update_SaveFailed" xml:space="preserve">
+    <value>Update file could not be saved.</value>
+  </data>
+  <data name="Update_SizeMismatch" xml:space="preserve">
+    <value>Update package size did not match the release.</value>
+  </data>
+  <data name="Voice_Body" xml:space="preserve">
+    <value>Jazz will record your microphone until you end this label. Windows will not list Jazz next to Store apps (Copilot, Sound Recorder). Desktop programs share one switch: Privacy → Microphone → Let desktop apps access your microphone. That switch is already On, so Jazz can record without appearing in that Store-app list. You can change this later in Jazz Settings.</value>
+  </data>
+  <data name="Voice_DontAskAgain" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="Voice_NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Voice_Question" xml:space="preserve">
+    <value>Would you like to describe what you are doing?</value>
+  </data>
+  <data name="Voice_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+</root>

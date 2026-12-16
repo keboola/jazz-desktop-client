@@ -1,7 +1,8 @@
 <Window x:Class="JazzCapture.LabelPromptWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Label current task"
+        xmlns:l="clr-namespace:JazzCapture"
+        Title="{l:Loc Label_PromptTitle}"
         Width="480"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
@@ -21,13 +22,13 @@
                    FontSize="14"
                    FontWeight="SemiBold"
                    TextWrapping="Wrap"
-                   Text="What are you working on?" />
+                   Text="{l:Loc Label_PromptQuestion}" />
 
         <TextBlock Grid.Row="1"
                    Margin="0,6,0,0"
                    TextWrapping="Wrap"
                    Foreground="#555"
-                   Text="Everything recorded from now until you end the label is bound to this task." />
+                   Text="{l:Loc Label_PromptHint}" />
 
         <TextBox Grid.Row="2"
                  x:Name="LabelBox"
@@ -39,13 +40,13 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,12,0,0">
-            <Button Content="Cancel"
+            <Button Content="{l:Loc Common_Cancel}"
                     Width="110"
                     Margin="0,0,8,0"
                     IsCancel="True"
                     Click="OnCancel" />
             <Button x:Name="StartButton"
-                    Content="Start label"
+                    Content="{l:Loc Label_Start}"
                     Width="110"
                     IsDefault="True"
                     IsEnabled="False"

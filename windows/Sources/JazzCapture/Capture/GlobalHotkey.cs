@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Threading;
 using JazzCapture.Interop;
+using JazzCaptureCore.Localization;
 
 namespace JazzCapture.Capture;
 
@@ -167,7 +168,7 @@ public sealed class GlobalHotkey : IDisposable
 
         if (NativeMethods.RegisterClassW(ref windowClass) == 0)
         {
-            Failure = Describe("could not create the shortcut listener", Marshal.GetLastWin32Error());
+            Failure = Describe("Hotkey_ListenerFailedFormat", Marshal.GetLastWin32Error());
             return;
         }
 
@@ -187,7 +188,7 @@ public sealed class GlobalHotkey : IDisposable
 
         if (_window == IntPtr.Zero)
         {
-            Failure = Describe("could not create the shortcut listener", Marshal.GetLastWin32Error());
+            Failure = Describe("Hotkey_ListenerFailedFormat", Marshal.GetLastWin32Error());
             NativeMethods.UnregisterClassW(_className, instance);
             return;
         }
@@ -198,7 +199,7 @@ public sealed class GlobalHotkey : IDisposable
                 NativeMethods.MOD_ALT | NativeMethods.MOD_CONTROL | NativeMethods.MOD_NOREPEAT,
                 NativeMethods.VK_L))
         {
-            Failure = Describe("is not available", Marshal.GetLastWin32Error());
+            Failure = Describe("Hotkey_NotAvailableFormat", Marshal.GetLastWin32Error());
             return;
         }
 
@@ -210,11 +211,10 @@ public sealed class GlobalHotkey : IDisposable
     /// A message the user can act on. The already-registered case is named explicitly because it is
     /// the common one and the only one with an obvious remedy.
     /// </summary>
-    private static string Describe(string what, int error) =>
+    private static string Describe(string formatKey, int error) =>
         error == NativeMethods.ERROR_HOTKEY_ALREADY_REGISTERED
-            ? DisplayName + " is already taken by another application"
-            : DisplayName + " " + what + " (error "
-                + error.ToString(CultureInfo.InvariantCulture) + ")";
+            ? UiText.Format("Hotkey_AlreadyTakenFormat", DisplayName)
+            : UiText.Format(formatKey, DisplayName, error.ToString(CultureInfo.InvariantCulture));
 
     private void Pump()
     {

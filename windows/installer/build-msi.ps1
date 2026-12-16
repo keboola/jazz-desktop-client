@@ -46,13 +46,12 @@ if (-not $SkipPublish) {
         Remove-Item -Recurse -Force $publishDir
     }
 
-    # SatelliteResourceLanguages trims the WPF framework's translated resource assemblies. The
-    # client's own UI is English only, so the thirteen culture directories are payload nobody reads.
+    # Which translated resource assemblies ship (en, cs, sk) is set by SatelliteResourceLanguages
+    # in JazzCapture.csproj, not here, so every build path agrees.
     dotnet publish $trayProject `
         --configuration $Configuration `
         --runtime win-x64 `
         --self-contained true `
-        -p:SatelliteResourceLanguages=en `
         --output $publishDir `
         --nologo
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
