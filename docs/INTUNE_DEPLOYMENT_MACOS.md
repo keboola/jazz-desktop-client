@@ -24,7 +24,7 @@ attaches it as the `jazz-capture-macos-pkg-unsigned` artifact. Locally: `cd maco
 | `EntraApiId` | string | GUID of the Jazz API app registration |
 | `RecordingMode` | string | `continuous` or `session`; used while the server policy gives no mode |
 | `CaptureAtLaunch` | boolean | `true` starts capture when Jazz starts; `false` has no opinion |
-| `DeliveryPolicy` | string | Optional. `live` or `archive`. Without it, a Mac enrolled through Entra ID delivers live |
+| `DeliveryPolicy` | string | Optional. `live` (Settings shows "Send continuously") or `archive` ("Send after I confirm each recording"). Without it, a Mac enrolled through Entra ID delivers live |
 
 The three Entra values are read as one set. When the profile sets any of them, the profile decides,
 and an incomplete set is shown as an error in the Jazz menu. Without a profile, the values of the

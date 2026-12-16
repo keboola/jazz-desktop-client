@@ -915,7 +915,7 @@ struct MainView: View {
                     || AgentSettings.shared.deliveryPolicy.usesLiveCompatibilityProjection
                 {
                     detailRow(
-                        "Live compatibility",
+                        "Continuous sending",
                         session.pendingCount > 0
                             ? "\(session.sentCount) sent · \(session.pendingCount) pending"
                             : "all \(session.sentCount) batches sent")
