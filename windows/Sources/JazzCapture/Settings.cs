@@ -32,7 +32,10 @@ public sealed record Settings
             "Jazz",
             "captures");
 
-    /// <summary>The captured user, projected as <c>enduser.id</c>.</summary>
+    /// <summary>
+    /// The Windows login name. Projected as <c>enduser.id</c>, except on a device with Entra ID
+    /// enrollment; see <see cref="RecordingUser"/>.
+    /// </summary>
     public string User { get; init; } = Environment.UserName;
 
     /// <summary>The recording machine, projected as <c>host.name</c>.</summary>

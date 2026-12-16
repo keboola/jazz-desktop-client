@@ -50,6 +50,8 @@ public partial class App
     private readonly HttpClient _entraHttpClient = EntraBundleClient.CreateProductionClient();
     private EntraBundleClient? _entraBundleClient;
     private readonly WamEntraTokenSource _entraTokens = new();
+    private readonly EntraUserStore _entraUserStore = new(JazzProfileDirectory);
+    private readonly AnonymousIdStore _anonymousIdStore = new(JazzProfileDirectory);
     private readonly SignedEnrollmentPolicyStore _signedEnrollmentPolicy = new();
     private ConsentCoordinator? _consent;
     // Shared by the provisioning loop (pool thread) and the tray sign-in (UI thread).
@@ -448,6 +450,14 @@ public partial class App
         // offline.retentionHours from the device policy replaces the 48-hour event spool bound.
         _host!.OperationsApplied = operations => Volatile.Read(ref _eventSpool)?.SetRetention(
             TimeSpan.FromHours(operations.OfflineRetentionHours));
+        // Recordings of a device with Entra ID enrollment belong to the Entra ID account name. The
+        // last name is stored, so a capture that starts at launch, before the first token of this
+        // run, has it too.
+        _entraTokens.SignedInAccountChanged += _entraUserStore.Write;
+        _host!.ReadEntraAccount = () => (
+            _entraEnrollmentPolicy.Read().Settings is not null,
+            _entraTokens.SignedInAccountName ?? _entraUserStore.Read());
+        _host!.ReadOrCreateAnonymousId = _anonymousIdStore.ReadOrCreate;
         // Consent comes before the one-time startup decision below: with no valid policy and no
         // stored answer the host records nothing, so the decision finds capture not allowed.
         _consent = new ConsentCoordinator(
@@ -1677,6 +1687,10 @@ public partial class App
         string projectInfo;
         try { projectInfo = OnboardingWindowContent.DescribeProject(_credentialStore.Read()); }
         catch (DeviceCredentialStoreException) { projectInfo = UiText.Get("App_ProjectUnreadable"); }
+        // In anonymous mode the person sees their own ID, so they can ask for a copy or deletion.
+        projectInfo = OnboardingWindowContent.WithAnonymousId(
+            projectInfo,
+            _host?.CurrentOperations.RecordingIdentity == RecordingIdentityMode.Anonymous ? _anonymousIdStore.ReadOrCreate() : null);
         if (_statusWindow is null || !_statusWindow.IsLoaded)
         {
             _statusWindow = new OnboardingWindow(

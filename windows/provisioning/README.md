@@ -4,7 +4,7 @@ Copy `device-bundle.example.json` to `device-bundle.json` in this folder, fill t
 placeholders from Keboola, and **do not commit** `device-bundle.json`.
 
 The JSON is the **same on every PC**. Who is capturing is **not** in this file:
-Jazz stamps `enduser.id` (Windows login) and `host.name` (machine) on every OTLP event.
+Jazz stamps `enduser.id` and `host.name` (machine) on every OTLP event. `enduser.id` is the Windows login name, or the Entra ID account name (UPN) on a device with Entra ID enrollment; in anonymous mode both are a random ID created on the device. See "Recording user" in [`windows/README.md`](../README.md#recording-user).
 
 ## Shape
 

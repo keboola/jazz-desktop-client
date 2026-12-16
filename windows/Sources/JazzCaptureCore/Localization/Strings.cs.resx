@@ -303,6 +303,9 @@
   <data name="Onboarding_PolicyUnreadableHeadline" xml:space="preserve">
     <value>Jazz Capture nespouští záznam sám</value>
   </data>
+  <data name="Onboarding_AnonymousIdFormat" xml:space="preserve">
+    <value>Anonymní ID vašich záznamů: {0}</value>
+  </data>
   <data name="Onboarding_ProjectFormat" xml:space="preserve">
     <value>Projekt {0}  ·  zařízení {1}  ·  token {2}  ·  cílový bucket {3}  ·  {4}</value>
   </data>

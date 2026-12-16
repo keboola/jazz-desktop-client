@@ -135,6 +135,16 @@ public sealed class WamEntraTokenSource : IEntraTokenSource
     private readonly object _gate = new();
     private IPublicClientApplication? _app;
     private string? _appClientId;
+    private string? _accountName;
+
+    /// <summary>Account name (the UPN) of the last token Windows issued; null before the first token.</summary>
+    public string? SignedInAccountName
+    {
+        get { lock (_gate) return _accountName; }
+    }
+
+    /// <summary>Raised with the new account name when a token comes for another account than the last one.</summary>
+    public event Action<string>? SignedInAccountChanged;
 
     public async Task<string?> AcquireSilentAsync(EntraEnrollmentSettings settings, CancellationToken cancellationToken)
     {
@@ -145,6 +155,7 @@ public sealed class WamEntraTokenSource : IEntraTokenSource
                 .AcquireTokenSilent([settings.Scope], PublicClientApplication.OperatingSystemAccount)
                 .ExecuteAsync(cancellationToken)
                 .ConfigureAwait(false);
+            Remember(result);
             return result.AccessToken;
         }
         catch (MsalUiRequiredException)
@@ -163,12 +174,26 @@ public sealed class WamEntraTokenSource : IEntraTokenSource
                 .WithParentActivityOrWindow(parentWindow)
                 .ExecuteAsync(cancellationToken)
                 .ConfigureAwait(false);
+            Remember(result);
             return result.AccessToken;
         }
         catch (MsalClientException ex) when (ex.ErrorCode == MsalError.AuthenticationCanceledError)
         {
             return null;
         }
+    }
+
+    private void Remember(AuthenticationResult result)
+    {
+        string? name = result.Account?.Username;
+        if (string.IsNullOrWhiteSpace(name)) return;
+        lock (_gate)
+        {
+            if (name == _accountName) return;
+            _accountName = name;
+        }
+
+        SignedInAccountChanged?.Invoke(name);
     }
 
     private IPublicClientApplication Application(string clientId)

@@ -69,6 +69,12 @@ public sealed record DeviceOperations
     /// <summary>The company voice-consent epoch. A higher value asks again for voice consent. Null means no reset.</summary>
     public int? VoiceConsentEpoch { get; init; }
 
+    /// <summary>
+    /// The company setting "identity in recordings". <see cref="RecordingIdentityMode.Email"/> when
+    /// the server did not send it: recordings carry the real names, as before.
+    /// </summary>
+    public RecordingIdentityMode RecordingIdentity { get; init; } = RecordingIdentityMode.Email;
+
     public bool Equals(DeviceOperations? other) =>
         other is not null
         && CaptureEnabled == other.CaptureEnabled
@@ -82,6 +88,7 @@ public sealed record DeviceOperations
         && ForceMaskSecrets == other.ForceMaskSecrets
         && PauseReminderMinutes == other.PauseReminderMinutes
         && VoiceConsentEpoch == other.VoiceConsentEpoch
+        && RecordingIdentity == other.RecordingIdentity
         && EnforcedExcludedApps.SequenceEqual(other.EnforcedExcludedApps, StringComparer.Ordinal);
 
     public override int GetHashCode() =>
@@ -182,6 +189,7 @@ public sealed record DeviceOperations
             EnforcedExcludedApps = enforced,
             ForceMaskSecrets = maskSecrets,
             PauseReminderMinutes = pauseMinutes,
+            RecordingIdentity = RecordingIdentityPolicy.Parse(root),
         };
     }
 
