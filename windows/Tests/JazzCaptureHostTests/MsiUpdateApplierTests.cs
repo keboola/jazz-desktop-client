@@ -23,7 +23,7 @@ public sealed class MsiUpdateApplierTests : IDisposable
 
         Assert.True(result.Started);
         Assert.Null(result.Error);
-        Assert.Equal(Path.Combine(_root, "JazzCapture-0.26.6-win-x64-unsigned.msi"), started);
+        Assert.Equal(Path.Combine(_root, "JazzCapture-0.26.6-win-x64.msi"), started);
         Assert.Equal(payload, File.ReadAllBytes(started!));
         Assert.False(File.Exists(started + ".part"));
     }
@@ -88,7 +88,7 @@ public sealed class MsiUpdateApplierTests : IDisposable
         return new AvailableRelease(
             new Version(0, 26, 6),
             new Uri("https://github.com/keboola/jazz-desktop-client/releases/tag/v0.26.6"),
-            new Uri("https://github.com/keboola/jazz-desktop-client/releases/download/v0.26.6/JazzCapture-0.26.6-win-x64-unsigned.msi"),
+            new Uri("https://github.com/keboola/jazz-desktop-client/releases/download/v0.26.6/JazzCapture-0.26.6-win-x64.msi"),
             hash,
             size ?? payload.Length);
     }

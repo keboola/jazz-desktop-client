@@ -23,7 +23,10 @@ $productCodeProp = (dotnet msbuild (Join-Path $PSScriptRoot 'Jazz.Version.props'
 $upgradeCodeProp = (dotnet msbuild (Join-Path $PSScriptRoot 'Jazz.Version.props') -getProperty:JazzUpgradeCode -nologo).Trim()
 if ($manifest.version -cne $version -or $manifest.productVersion -cne $version -or
     $manifest.productCode -ine $productCodeProp -or $manifest.upgradeCode -ine $upgradeCodeProp) { throw 'Candidate identities do not match canonical props.' }
-if ($manifest.unsigned -ne $true) { throw 'Candidate must be declared unsigned.' }
+# Only a valid Authenticode signature gives "unsigned": false and a file name without "-unsigned".
+$signed = [string](Get-AuthenticodeSignature -LiteralPath $MsiPath).Status -eq 'Valid'
+if ($manifest.unsigned -isnot [bool] -or $manifest.unsigned -eq $signed) { throw 'Candidate manifest signing state differs from the MSI signature.' }
+if ((Split-Path -Leaf $MsiPath).EndsWith('-unsigned.msi') -eq $signed) { throw 'Candidate file name differs from the MSI signature.' }
 $installer = New-Object -ComObject WindowsInstaller.Installer
 $database = $null; $summary = $null
 try {

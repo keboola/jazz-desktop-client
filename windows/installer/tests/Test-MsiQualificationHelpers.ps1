@@ -61,6 +61,14 @@ try {
         Assert-QualificationChildPath -Root $testRoot -Path ($testRoot + '-sibling\file')
     }
 
+    Assert-ReleaseSignerStatus -SignerStatus 'Valid'
+    Assert-True 'release gate accepts a valid signature' $true
+    foreach ($status in @('NotSigned', 'HashMismatch', 'UnknownError', 'valid', '')) {
+        Assert-Throws "release gate refuses signer status '$status'" {
+            Assert-ReleaseSignerStatus -SignerStatus $status
+        }
+    }
+
     $argumentMsiPath = Join-Path $testRoot 'package with spaces\Jazz.msi'
     $logPath = Join-Path $testRoot 'logs with spaces\install.log'
     $arguments = @(Get-QualificationMsiExecArguments -Operation Install -MsiPath $argumentMsiPath -LogPath $logPath)

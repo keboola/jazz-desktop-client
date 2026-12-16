@@ -433,7 +433,7 @@ try {
         limitations = @(
             'Process creation, exact path and survival do not prove tray icon visibility or tray-menu behavior.',
             'No foreground UI, notification, microphone, scaling, secure-desktop or multi-display behavior is claimed.',
-            'The MSI is unsigned; interactive SmartScreen and organizational policy behavior require manual evidence.',
+            'Only the Authenticode signer status is recorded; interactive SmartScreen and organizational policy behavior require manual evidence.',
             'Upgrade, downgrade, changed-same-version and deliberately failing rollback scenarios are owned by issue #40.',
             'First-run, single-instance, discoverability and update UX scenarios are owned by issue #42.'
         )

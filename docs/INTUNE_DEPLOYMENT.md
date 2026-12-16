@@ -24,14 +24,14 @@ launch switch > user setting`) — it is not repeated here.
 Build the `.intunewin` wrapper with Microsoft's `IntuneWinAppUtil.exe`:
 
 ```text
-IntuneWinAppUtil.exe -c <folder containing the MSI> -s JazzCapture-<version>-win-x64-unsigned.msi -o <output folder>
+IntuneWinAppUtil.exe -c <folder containing the MSI> -s JazzCapture-<version>-win-x64.msi -o <output folder>
 ```
 
 **This repository does not build the `.intunewin` file.** `IntuneWinAppUtil.exe` is closed-source
 and is not obtainable on a GitHub-hosted runner, and this repository's own rule — stated at
 `.github/workflows/ci.yml`'s promotion job — is that an unverified build script is worse than none.
 Run the packaging tool yourself, against the exact signed/verified MSI triplet a release produces
-(`JazzCapture-<version>-win-x64-unsigned.msi`, `.sha256`, `.manifest.json`); never rebuild the MSI
+(`JazzCapture-<version>-win-x64.msi`, `.sha256`, `.manifest.json`); never rebuild the MSI
 to "match" a packaging step.
 
 ### Verify the MSI before you package it
@@ -39,8 +39,8 @@ to "match" a packaging step.
 Each release publishes a `.sha256` file next to the MSI. Compare the hash of your download with it:
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\JazzCapture-<version>-win-x64-unsigned.msi).Hash
-Get-Content .\JazzCapture-<version>-win-x64-unsigned.msi.sha256
+(Get-FileHash -Algorithm SHA256 .\JazzCapture-<version>-win-x64.msi).Hash
+Get-Content .\JazzCapture-<version>-win-x64.msi.sha256
 ```
 
 The two hash values must be equal (ignore upper and lower case). If they differ, do not deploy the MSI.
@@ -69,7 +69,7 @@ documented here.
 ## 4. Install command
 
 ```text
-msiexec.exe /i "JazzCapture-<version>-win-x64-unsigned.msi" /qn /norestart JAZZ_CAPTURE_AT_LAUNCH=1
+msiexec.exe /i "JazzCapture-<version>-win-x64.msi" /qn /norestart JAZZ_CAPTURE_AT_LAUNCH=1
 ```
 
 Omit `JAZZ_CAPTURE_AT_LAUNCH` entirely for the default, no-opinion install — the user's own
@@ -330,7 +330,13 @@ introduces a new path for a secret to travel through the installer (#62 constrai
 
 ## 15. Signing
 
-The MSI is unsigned. Windows SmartScreen will warn on first run
-(`windows/installer/Verify-Msi.ps1`'s closing message says the same). There is no code-signing
-certificate for this client today; that is a known limitation, not an oversight in this
-deployment guide.
+The release MSI `JazzCapture-<version>-win-x64.msi` and the Jazz executable and libraries in it are
+Authenticode-signed with Keboola's code-signing certificate. Check the signature before you package
+it:
+
+```powershell
+Get-AuthenticodeSignature .\JazzCapture-<version>-win-x64.msi
+```
+
+The status must be `Valid`. A file named `...-win-x64-unsigned.msi` is a development build and is
+not for deployment.

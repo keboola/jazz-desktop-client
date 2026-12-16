@@ -32,7 +32,7 @@ internal sealed class MsiUpdateApplier
         if (release.Size <= 0 || release.Size > ReleaseAvailability.MaximumPackageBytes)
             return MsiUpdateApplyResult.Failed(UiText.Get("Update_PackageTooLarge"));
 
-        string destination = Path.Combine(updatesDirectory, "JazzCapture-" + release.Version + "-win-x64-unsigned.msi");
+        string destination = Path.Combine(updatesDirectory, "JazzCapture-" + release.Version + "-win-x64.msi");
         string temporary = destination + ".part";
         MsiUpdateApplyResult? downloadError = null;
         try

@@ -916,13 +916,33 @@ rule, and uninstall data safety. It also asserts the installer preference (#60 s
 `HKCU\Software\Keboola\Jazz\Policy\CaptureAtLaunch`, and one `REG_SZ` `Registry` row that writes
 it back. The only custom action is `LaunchJazzCapture`, which starts the installed executable
 after setup and does not write that preference. `verify-msi.sh` asserts the same preference
-claims against the `wixl`-built package, which still has an empty `CustomAction` table. The
-package is currently unsigned,
-so Windows may show a SmartScreen warning for an interactive install.
+claims against the `wixl`-built package, which still has an empty `CustomAction` table. A local
+build is unsigned, so Windows may show a SmartScreen warning for an interactive install.
 
-The release-candidate triplet is additionally emitted as
-`JazzCapture-<version>-win-x64-unsigned.msi`, `.sha256`, and `.manifest.json`. Promotion must
-consume and revalidate that triplet; it must never rebuild the MSI.
+The release-candidate triplet is additionally emitted as `JazzCapture-<version>-win-x64.msi`
+when the MSI is signed, or `JazzCapture-<version>-win-x64-unsigned.msi` when it is not, each with
+`.sha256` and `.manifest.json`. Promotion must consume and revalidate that triplet; it must never
+rebuild the MSI.
+
+### Code signing
+
+CI on `main` (a push or a manual run) signs the release candidate with Keboola's Authenticode
+certificate. The certificate stays in the Azure Key Vault `kbc-cli-code-signing` under the alias
+`codesigning`; `installer/sign.ps1` signs through it with jsign 6.0 and a timestamp. The Windows job
+then runs in the GitHub Environment `release`, which must hold the service-principal secrets
+`WINDOWS_SIGNING_TENANT_ID`, `WINDOWS_SIGNING_CLIENT_ID` and `WINDOWS_SIGNING_CLIENT_SECRET`.
+`build-msi.ps1 -Sign` signs in this order: publish, sign `Jazz*.exe` and `Jazz*.dll` (not the .NET
+runtime or third-party DLLs), build the MSI, sign the MSI, then write the `.sha256` and the manifest,
+so both bind the signed bytes. Only an MSI whose Authenticode status is `Valid` gets the name
+`JazzCapture-<version>-win-x64.msi` and the manifest value `"unsigned": false`; any other MSI keeps
+the `-unsigned` suffix and `"unsigned": true`.
+
+Pull requests build an unsigned MSI. When the secrets are missing on `main`, the job gives a warning
+and builds an unsigned MSI. The CI artifact `jazz-capture-msi` holds whichever triplet was built. The
+promotion workflow accepts only the signed name with `"unsigned": false`, release qualification
+refuses an MSI whose Authenticode status is not `Valid`, and the client looks for updates only under
+the signed name.
+
 Only the Windows WiX candidate triplet is promotable. The `wixl` cross-build is structural parity
 evidence and is never a substitute release artifact.
 
@@ -1069,5 +1089,5 @@ repeat that search and wait for a fresh Devin review as required by the reposito
 
 At minimum, run the Windows test/build pair, all six contract validators, the helper tests, and the
 MSI build and structural verification commands above. The clean GitHub Actions Windows job runs the
-mutating lifecycle gate before publishing the unsigned `jazz-capture-msi-unsigned` artifact. Follow
+mutating lifecycle gate before publishing the `jazz-capture-msi` artifact. Follow
 the real-Windows guide for interactive qualification and exact draft/published release bytes.

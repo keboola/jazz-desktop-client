@@ -113,7 +113,8 @@ jobs:
           }
 
           $version = $env:RELEASE_TAG.Substring(1)
-          $assetName = "JazzCapture-$version-win-x64-unsigned.msi"
+          # A release asset always has the signed name; an unsigned build is never released.
+          $assetName = "JazzCapture-$version-win-x64.msi"
           $assetMatches = @($release.assets | Where-Object { [string]$_.name -ceq $assetName })
           if ($assetMatches.Count -ne 1) { throw 'The release must contain exactly one expected MSI asset.' }
           $asset = $assetMatches[0]
@@ -194,9 +195,13 @@ jobs:
           $commit = [string]$object.sha.ToLowerInvariant()
           if ([string]$release.target_commitish.ToLowerInvariant() -ne $commit) { throw 'Baseline release target differs from its immutable tag commit.' }
           $version = $env:BASELINE_TAG.Substring(1)
-          $name = "JazzCapture-$version-win-x64-unsigned.msi"
-          $assets = @($release.assets | Where-Object { [string]$_.name -ceq $name })
+          # Releases before v0.28.0 are unsigned and carry the -unsigned name; later ones are signed.
+          $assets = @($release.assets | Where-Object {
+            [string]$_.name -ceq "JazzCapture-$version-win-x64.msi" -or
+            [string]$_.name -ceq "JazzCapture-$version-win-x64-unsigned.msi"
+          })
           if ($assets.Count -ne 1 -or [int64]$assets[0].size -le 0) { throw 'Baseline has no unique expected MSI asset.' }
+          $name = [string]$assets[0].name
           $directory = Join-Path $env:GITHUB_WORKSPACE 'resolved-baseline-asset'
           [void][IO.Directory]::CreateDirectory($directory)
           $path = Join-Path $directory $name
@@ -243,7 +248,7 @@ jobs:
           EXPECTED_BYTE_LENGTH: ${{ needs.resolve.outputs.byte_length }}
           EXPECTED_SHA256: ${{ needs.resolve.outputs.sha256 }}
         run: |
-          if ($env:EXPECTED_ASSET_NAME -notmatch '^JazzCapture-[0-9]+\.[0-9]+\.[0-9]+-win-x64-unsigned\.msi$') {
+          if ($env:EXPECTED_ASSET_NAME -notmatch '^JazzCapture-[0-9]+\.[0-9]+\.[0-9]+-win-x64\.msi$') {
             throw 'Resolver returned an invalid MSI asset name.'
           }
           if ($env:EXPECTED_BYTE_LENGTH -notmatch '^[1-9][0-9]*$') { throw 'Resolver returned an invalid MSI length.' }
@@ -260,6 +265,15 @@ jobs:
           $actual = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $env:EXPECTED_SHA256) { throw 'Internal workflow artifact MSI SHA-256 changed between jobs.' }
           "msi=$msi" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      # Release gate: only an Authenticode-signed candidate is qualified. The baseline is an older
+      # published release and may be unsigned, so it is not checked.
+      - name: Refuse a release MSI without a valid signature
+        shell: pwsh
+        run: |
+          Import-Module ./windows/installer/tests/MsiQualification.psm1 -Force
+          $status = [string](Get-AuthenticodeSignature -LiteralPath '${{ steps.release.outputs.msi }}').Status
+          Write-Host "Authenticode status: $status"
+          Assert-ReleaseSignerStatus -SignerStatus $status
       - name: Test qualification helpers
         shell: pwsh
         run: ./windows/installer/tests/Test-MsiQualificationHelpers.ps1 -MsiPath '${{ steps.release.outputs.msi }}' -AllowRegistryMutation
@@ -326,8 +340,8 @@ jobs:
           BASELINE_LENGTH: ${{ needs.resolve-baseline.outputs.byte_length }}
           BASELINE_SHA256: ${{ needs.resolve-baseline.outputs.sha256 }}
         run: |
-          function Resolve-ExactMsi([string]$directory, [string]$name, [int64]$length, [string]$sha256) {
-            if ($name -notmatch '^JazzCapture-[0-9]+\.[0-9]+\.[0-9]+-win-x64-unsigned\.msi$' -or
+          function Resolve-ExactMsi([string]$directory, [string]$name, [string]$namePattern, [int64]$length, [string]$sha256) {
+            if ($name -notmatch $namePattern -or
                 $length -le 0 -or $sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Resolver returned invalid MSI identity.' }
             $files = @(Get-ChildItem -LiteralPath $directory -File)
             if ($files.Count -ne 1 -or $files[0].Name -cne $name -or $files[0].Length -ne $length) {
@@ -338,8 +352,9 @@ jobs:
             }
             return $files[0].FullName
           }
-          $release = Resolve-ExactMsi (Join-Path $env:RUNNER_TEMP 'resolved-release-msi') $env:RELEASE_NAME ([int64]$env:RELEASE_LENGTH) $env:RELEASE_SHA256
-          $baseline = Resolve-ExactMsi (Join-Path $env:RUNNER_TEMP 'resolved-baseline-msi') $env:BASELINE_NAME ([int64]$env:BASELINE_LENGTH) $env:BASELINE_SHA256
+          # The candidate must have the signed name. The baseline may be an older, unsigned release.
+          $release = Resolve-ExactMsi (Join-Path $env:RUNNER_TEMP 'resolved-release-msi') $env:RELEASE_NAME '^JazzCapture-[0-9]+\.[0-9]+\.[0-9]+-win-x64\.msi$' ([int64]$env:RELEASE_LENGTH) $env:RELEASE_SHA256
+          $baseline = Resolve-ExactMsi (Join-Path $env:RUNNER_TEMP 'resolved-baseline-msi') $env:BASELINE_NAME '^JazzCapture-[0-9]+\.[0-9]+\.[0-9]+-win-x64(-unsigned)?\.msi$' ([int64]$env:BASELINE_LENGTH) $env:BASELINE_SHA256
           "release=$release" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "baseline=$baseline" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Prove both release packages contain no test-only hook

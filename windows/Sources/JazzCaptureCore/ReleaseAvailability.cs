@@ -53,7 +53,7 @@ public static class ReleaseAvailability
         sha256 = null;
         size = 0;
         if (!release.TryGetProperty("assets", out JsonElement assets) || assets.ValueKind != JsonValueKind.Array) return false;
-        string fileName = "JazzCapture-" + version + "-win-x64-unsigned.msi";
+        string fileName = "JazzCapture-" + version + "-win-x64.msi";
         string expectedPath = "/" + RepositoryOwner + "/" + RepositoryName + "/releases/download/" + tag + "/" + fileName;
         foreach (JsonElement asset in assets.EnumerateArray())
         {
