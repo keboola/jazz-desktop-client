@@ -340,3 +340,18 @@ Get-AuthenticodeSignature .\JazzCapture-<version>-win-x64.msi
 
 The status must be `Valid`. A file named `...-win-x64-unsigned.msi` is a development build and is
 not for deployment.
+
+PCs with Jazz 0.27.1 or older do not update to a signed release by themselves: these clients look
+only for the old `-unsigned` file name. Deploy the first signed release to them again. The file
+detection rule finds the older `JazzCapture.exe` and Intune then skips the install. So for this one
+deployment, either use a detection rule on the file version of `JazzCapture.exe` (greater than or
+equal to the new version), or uninstall the old version first. The uninstall command that works for
+every version uses the UpgradeCode, which does not change between versions:
+
+```powershell
+$i = New-Object -ComObject WindowsInstaller.Installer
+foreach ($c in @($i.RelatedProducts('{D025527A-BD90-4533-A1F4-C93766952F91}'))) { Start-Process msiexec.exe "/x $c /qn /norestart" -Wait }
+```
+
+Run it in the user context: the install is per user. After the first signed release, the client
+updates itself again.

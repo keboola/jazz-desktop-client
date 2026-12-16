@@ -943,6 +943,13 @@ promotion workflow accepts only the signed name with `"unsigned": false`, releas
 refuses an MSI whose Authenticode status is not `Valid`, and the client looks for updates only under
 the signed name.
 
+Clients up to 0.27.1 look for updates only under the `-unsigned` name, so they do not update to a
+signed release by themselves. This break is intentional. Install the first signed release on these
+PCs again: redeploy the new MSI with Intune, or run it on the PC. A redeploy with the file detection
+rule (`%LOCALAPPDATA%\Jazz\App\JazzCapture.exe`) does not reinstall a PC that has an older version;
+for these PCs, use a detection rule with the new version or uninstall first (see
+`docs/INTUNE_DEPLOYMENT.md`, section 15).
+
 Only the Windows WiX candidate triplet is promotable. The `wixl` cross-build is structural parity
 evidence and is never a substitute release artifact.
 
