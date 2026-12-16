@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.28.1 — Recordings carry the Entra ID account (2026-12-16)
+
+- **Recordings from an Entra-enrolled Windows device carry the Entra ID account name (#160).** The client sends the UPN of the signed-in Entra ID account as `enduser.id` and `service.instance.id` instead of the Windows login name, so the "My data" page of the Jazz server finds the recordings of the person. A device without Entra ID enrollment still sends the Windows login name. The first capture before the first Entra ID sign-in keeps the Windows login name; the next capture uses the account name.
+- **Preparation for an anonymous recording mode (#160).** When the device policy sends `"recordingIdentity": {"mode": "anonymous"}`, the client labels recordings with a random ID per Windows profile, sends no `device.id` and hides the profile folder in application paths. No Jazz server sends this setting yet; until it does, the client works in the default mode.
+
 ## v0.28.0 — Czech and Slovak UI (2026-12-16)
 
 - **The Windows client shows its UI in Czech, Slovak or English (#157).** The client selects the language from the policy value `Language` (`cs`, `sk`, `en`), then the user choice in Settings, then the Windows display language. A change applies after a restart. The client sends the selected language in the header `X-Jazz-Language`, so a server that supports it sends the consent texts in that language. The ADMX template has the new policy "Client language".
