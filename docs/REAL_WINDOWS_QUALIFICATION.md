@@ -10,7 +10,7 @@ proves bytes, process identity and protocol behavior; it does not prove visible 
 consent comprehension, SmartScreen, microphone, scaling, or multi-display behavior.
 
 This procedure separates evidence a hosted runner can prove from behavior that needs a person at
-an interactive Windows desktop. It applies to the unsigned x64 MSI. ARM64 is not qualified.
+an interactive Windows desktop. It applies to the signed x64 release MSI. ARM64 is not qualified.
 
 ### Issue #76 additions: capture at launch without the tray UI
 
@@ -71,7 +71,7 @@ real-machine row. The second genuinely needs a real tenant and cannot be automat
 
 6. **Silent unelevated install with the property, on a clean standard-user profile.** As the
    standard user (no elevated shell), run
-   `msiexec.exe /i "JazzCapture-<version>-win-x64-unsigned.msi" /qn /norestart JAZZ_CAPTURE_AT_LAUNCH=1`
+   `msiexec.exe /i "JazzCapture-<version>-win-x64.msi" /qn /norestart JAZZ_CAPTURE_AT_LAUNCH=1`
    (one command, on one line). It returns `0` with no UI. Launch `JazzCapture.exe`:
    recording begins immediately, with no window and no tray interaction -- acceptance box 1's
    installer half. Inspect the registry: `HKCU\Software\Keboola\Jazz\Policy\CaptureAtLaunch` is
@@ -199,8 +199,8 @@ First install and create the primary run state:
 ```powershell
 pwsh windows/qualification/Invoke-RealWindowsQualification.ps1 `
     -Phase Prepare `
-    -MsiPath C:\qualification\JazzCapture-0.26.2-win-x64-unsigned.msi `
-    -ExpectedVersion 0.26.2 `
+    -MsiPath C:\qualification\JazzCapture-0.28.0-win-x64.msi `
+    -ExpectedVersion 0.28.0 `
     -ExpectedSha256 <64-hex-digest> `
     -EvidenceDirectory C:\qualification\primary-evidence `
     -ProfileRole primary `
@@ -214,8 +214,8 @@ SHA-256, ProductCode, version, role and run ID. End the shell, log out and back 
 ```powershell
 pwsh windows/qualification/Invoke-RealWindowsQualification.ps1 `
     -Phase Resume `
-    -MsiPath C:\qualification\JazzCapture-0.26.2-win-x64-unsigned.msi `
-    -ExpectedVersion 0.26.2 `
+    -MsiPath C:\qualification\JazzCapture-0.28.0-win-x64.msi `
+    -ExpectedVersion 0.28.0 `
     -ExpectedSha256 <64-hex-digest> `
     -EvidenceDirectory C:\qualification\primary-evidence
 ```
@@ -226,7 +226,7 @@ state is rejected. Each answer is persisted immediately, so an interrupted Resum
 rerun. The runner accepts only `passed`, `failed`, `blocked`, or `not-run` and records no free-form
 test content. Exercise:
 
-1. Actual unsigned SmartScreen or organizational-policy behavior.
+1. Actual SmartScreen or organizational-policy behavior.
 2. Visible tray icon/menu, quit, and Start Menu relaunch.
 3. Capture start/stop, labels, screenshots, local review, quit and relaunch using synthetic content.
 4. Login startup.
@@ -245,8 +245,8 @@ printed by primary `Prepare`:
 ```powershell
 pwsh windows/qualification/Invoke-RealWindowsQualification.ps1 `
     -Phase Prepare `
-    -MsiPath C:\qualification\JazzCapture-0.26.2-win-x64-unsigned.msi `
-    -ExpectedVersion 0.26.2 `
+    -MsiPath C:\qualification\JazzCapture-0.28.0-win-x64.msi `
+    -ExpectedVersion 0.28.0 `
     -ExpectedSha256 <64-hex-digest> `
     -EvidenceDirectory C:\qualification\secondary-evidence `
     -ProfileRole secondary `
@@ -268,8 +268,8 @@ file or the `Prepare` output, then complete each profile separately:
 ```powershell
 pwsh windows/qualification/Invoke-RealWindowsQualification.ps1 `
     -Phase Complete `
-    -MsiPath C:\qualification\JazzCapture-0.26.2-win-x64-unsigned.msi `
-    -ExpectedVersion 0.26.2 `
+    -MsiPath C:\qualification\JazzCapture-0.28.0-win-x64.msi `
+    -ExpectedVersion 0.28.0 `
     -ExpectedSha256 <64-hex-digest> `
     -EvidenceDirectory C:\qualification\primary-evidence `
     -ConfirmUninstallRunId <primary-run-id> `
@@ -302,7 +302,7 @@ upload the final-main CI assets. Never move or replace that tag.
 
 The clean hosted runner checks the release state, exact `targetCommitish`, and the independently
 fetched tag-to-commit binding for both draft and published releases. It downloads
-`JazzCapture-MAJOR.MINOR.PATCH-win-x64-unsigned.msi` without rebuilding, verifies the digest, and
+`JazzCapture-MAJOR.MINOR.PATCH-win-x64.msi` without rebuilding, verifies the digest, and
 runs the full lifecycle. Publish only after the draft run passes. Dispatch it again for the public
 asset and require the same SHA-256. Never overwrite a release asset; a failed package needs a newer
 version after a fix.

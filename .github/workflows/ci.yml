@@ -35,6 +35,10 @@ jobs:
     name: Windows client
     runs-on: windows-latest
     timeout-minutes: 60
+    # The release candidate is built only by a push (or a manual run) on main, so only there does
+    # the job enter the `release` environment, which holds the code-signing secrets. Pull requests
+    # get no environment and no secrets, and build an unsigned MSI.
+    environment: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'release' || '' }}
     defaults:
       run:
         working-directory: windows
@@ -49,9 +53,26 @@ jobs:
       - run: dotnet build --configuration Release Sources/JazzCapture/JazzCapture.csproj
       # And the installer for the same reason. A job that only compiles the app cannot tell broken
       # WiX authoring from working WiX authoring, and nobody notices until a release.
+      # On main the payload and the MSI are Authenticode-signed with the Keboola certificate in Azure
+      # Key Vault (installer/sign.ps1). Missing secrets give a warning and an unsigned MSI, not a
+      # failed build; the release workflows then refuse that candidate.
       - name: Build the per-user MSI
         shell: pwsh
-        run: ./installer/build-msi.ps1
+        env:
+          SIGN_RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          WINDOWS_SIGNING_TENANT_ID: ${{ secrets.WINDOWS_SIGNING_TENANT_ID }}
+          WINDOWS_SIGNING_CLIENT_ID: ${{ secrets.WINDOWS_SIGNING_CLIENT_ID }}
+          WINDOWS_SIGNING_CLIENT_SECRET: ${{ secrets.WINDOWS_SIGNING_CLIENT_SECRET }}
+        run: |
+          $sign = $false
+          if ($env:SIGN_RELEASE -eq 'true') {
+            if ($env:WINDOWS_SIGNING_TENANT_ID -and $env:WINDOWS_SIGNING_CLIENT_ID -and $env:WINDOWS_SIGNING_CLIENT_SECRET) {
+              $sign = $true
+            } else {
+              Write-Host '::warning::The WINDOWS_SIGNING_* secrets are not set in the release environment. The MSI is not signed and cannot be released.'
+            }
+          }
+          ./installer/build-msi.ps1 -Sign:$sign
       # An MSI that builds is not an MSI that installs correctly, so the finished database is
       # opened and its tables asserted: per-user with no elevation, payload under
       # %LOCALAPPDATA%\Jazz\App, one HKCU Run value, and no uninstall rule that would take the
@@ -66,7 +87,10 @@ jobs:
         shell: pwsh
         run: |
           $version = (dotnet msbuild installer/Jazz.Version.props -getProperty:JazzProductVersion -nologo).Trim()
-          ./installer/Verify-CandidateManifest.ps1 -MsiPath "./installer/artifacts/JazzCapture-$version-win-x64-unsigned.msi"
+          # A signed build writes JazzCapture-<version>-win-x64.msi, an unsigned one adds -unsigned.
+          $candidates = @(Get-ChildItem ./installer/artifacts -File -Filter "JazzCapture-$version-win-x64*.msi")
+          if ($candidates.Count -ne 1) { throw "Expected exactly one candidate MSI, found $($candidates.Count)." }
+          ./installer/Verify-CandidateManifest.ps1 -MsiPath $candidates[0].FullName
       - name: Test MSI qualification helpers
         shell: pwsh
         run: ./installer/tests/Test-MsiQualificationHelpers.ps1 -MsiPath ./installer/artifacts/Jazz.msi -AllowRegistryMutation
@@ -110,12 +134,14 @@ jobs:
       - name: Upload the MSI
         uses: actions/upload-artifact@v4
         with:
-          name: jazz-capture-msi-unsigned
+          name: jazz-capture-msi
           # Promotion consumes this exact candidate triplet; release automation must never rebuild.
+          # The triplet is either signed (-win-x64.msi) or unsigned (-win-x64-unsigned.msi); promotion
+          # accepts only the signed one.
           path: |
-            windows/installer/artifacts/JazzCapture-*-win-x64-unsigned.msi
-            windows/installer/artifacts/JazzCapture-*-win-x64-unsigned.msi.sha256
-            windows/installer/artifacts/JazzCapture-*-win-x64-unsigned.msi.manifest.json
+            windows/installer/artifacts/JazzCapture-*-win-x64*.msi
+            windows/installer/artifacts/JazzCapture-*-win-x64*.msi.sha256
+            windows/installer/artifacts/JazzCapture-*-win-x64*.msi.manifest.json
           if-no-files-found: error
 
   windows-installer-crossbuild:

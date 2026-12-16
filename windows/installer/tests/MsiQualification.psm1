@@ -738,6 +738,17 @@ function Test-QualificationFileHash {
         ((Get-QualificationSha256 -Path $Path) -eq $ExpectedSha256.ToLowerInvariant())
 }
 
+function Assert-ReleaseSignerStatus {
+    # Release gate: a release candidate MSI must carry a valid Authenticode signature. Test-only and
+    # local builds are unsigned on purpose and never reach this check.
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][AllowEmptyString()][string] $SignerStatus)
+
+    if ($SignerStatus -cne 'Valid') {
+        throw "The release MSI must have a valid Authenticode signature, but its status is '$SignerStatus'. Only a candidate built by CI on main with the release environment signing secrets can be released."
+    }
+}
+
 function ConvertTo-QualificationResumePayload {
     param([Parameter(Mandatory)] $State)
 
@@ -1005,6 +1016,7 @@ function Write-QualificationEvidence {
 }
 
 Export-ModuleMember -Function @(
+    'Assert-ReleaseSignerStatus',
     'Assert-QualificationChildPath',
     'Assert-QualificationEvidencePrivacy',
     'Get-JazzInstallerConfiguration',

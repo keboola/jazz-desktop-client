@@ -22,7 +22,7 @@
     the JSON after a successful (or refused) consume.
 
 .PARAMETER MsiPath
-    Path to JazzCapture-*-win-x64-unsigned.msi. Skip if the MSI is already installed.
+    Path to JazzCapture-*-win-x64.msi. Skip if the MSI is already installed.
 
 .PARAMETER BundlePath
     Path to the filled company device-bundle.json (same file on every PC).
@@ -34,7 +34,7 @@
     Start Jazz after configuring (default: on).
 
 .EXAMPLE
-    pwsh -File Deploy-JazzCapture.ps1 -MsiPath .\JazzCapture-0.26.5-win-x64-unsigned.msi -BundlePath .\device-bundle.json
+    pwsh -File Deploy-JazzCapture.ps1 -MsiPath .\JazzCapture-0.28.0-win-x64.msi -BundlePath .\device-bundle.json
 #>
 [CmdletBinding()]
 param(

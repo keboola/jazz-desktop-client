@@ -583,4 +583,4 @@ if ($failures.Count -gt 0) {
 }
 
 Write-Host "The package is per-user, installs into %LOCALAPPDATA%\$($expected.JazzDataFolderName)\$($expected.JazzInstallFolderName), starts at login through HKCU, remembers the installer preference as REG_SZ, launches Jazz once after install, and leaves captured data alone on uninstall."
-Write-Host "It is unsigned: SmartScreen will warn on first run."
+Write-Host "Authenticode status: $((Get-AuthenticodeSignature -LiteralPath $MsiPath).Status). An unsigned package makes SmartScreen warn on first run."

@@ -203,7 +203,7 @@ GitHub tags.
 
 Windows MSIs are published as GitHub releases of this repository. This repository is the feed that
 installed Windows clients check: a client reads the releases of `keboola/jazz-desktop-client` and
-installs a newer `JazzCapture-X.Y.Z-win-x64-unsigned.msi` automatically, unless the device policy
+installs a newer `JazzCapture-X.Y.Z-win-x64.msi` automatically, unless the device policy
 turns automatic updates off. Drafts and prereleases are skipped. No macOS build is published as a
 release asset. Build it from source as [macos/README.md](macos/README.md) describes.
 
