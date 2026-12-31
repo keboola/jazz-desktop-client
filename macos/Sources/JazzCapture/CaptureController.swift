@@ -2705,7 +2705,7 @@ final class CaptureController: ObservableObject {
     /// only here — starts the microphone (subject to permission + the "record voice during
     /// labeled activities" toggle). No-op while idle. Downstream treats the label as an
     /// authoritative activity boundary.
-    func startLabel(name: String, userSelectedProcess: Bool = false, recordNarration: Bool = true) {
+    func startLabel(name: String, userSelectedProcess: Bool = false, recordNarration: Bool = false) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isCapturing, !trimmed.isEmpty else { return }
         // Preserve the old label scope for a completed click still waiting to see whether the OS
