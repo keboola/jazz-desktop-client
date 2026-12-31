@@ -1,0 +1,34 @@
+name: Parity ledger
+
+# ADR 0005, step 2: a pull request that adds a capability (a `feat` title) also updates
+# contract/features/features.json, so the other client's status and gap are recorded in the same
+# change. A separate workflow so that editing the title or a label re-runs only this check.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ledger:
+    name: Feature pull request updates the parity ledger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a ledger change on feat pull requests
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changed"
+          ./contract/features/check_pr_ledger.sh "$TITLE" "$LABELS" "$RUNNER_TEMP/changed"

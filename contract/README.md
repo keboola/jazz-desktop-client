@@ -33,6 +33,8 @@ and processor layers.
 - features/features.json — the feature parity ledger: every user- or fleet-visible capability
   and its status on each desktop client (ADR 0005). `validate_features.py` checks it against
   features/schema/, requires evidence paths and ADR links to exist, and prints the parity debt.
+  `check_pr_ledger.sh` (workflow `parity-ledger.yml`) fails a `feat` pull request that does not
+  change the ledger, unless it carries the `parity:none` label.
 - live/schema/ and live/fixtures/ — a transport-neutral reconnect/ack conformance transcript.
   `validate_live_transport.py` proves duplicate delivery, sparse acknowledgements, late media, and
   reconnects converge on the exact same canonical records, artifacts, and `CaptureCommit`.
