@@ -595,6 +595,66 @@ final class LiveCompatibilityProjectionTests: XCTestCase {
         XCTAssertTrue(spool.sessionsAwaitingSpan().isEmpty)
     }
 
+    func testExpiredCanonicalBatchesKeepTheCommitClosureAndTheSpan() throws {
+        let fixture = try loadFixture()
+        let binding = try binding(for: fixture)
+        let (route, envelope) = try signedEnrollment(streamEndpoint: nil)
+        let requirements = try JazzLiveCompatibilityDeliveryRequirements(
+            routeBinding: route,
+            signedEnvelope: envelope)
+        let record = try XCTUnwrap(fixture.records.first { !$0.artifactRefs.isEmpty })
+        let event = try record.activityRecord().payload
+        let artifactsById = Dictionary(
+            uniqueKeysWithValues: fixture.artifacts.map { ($0.artifactId, $0) })
+        let artifacts = try record.artifactRefs.map {
+            try XCTUnwrap(artifactsById[$0.artifactId])
+        }
+        let projectedCommit = try singleRecordCommit(
+            record: record,
+            artifacts: artifacts,
+            endedAt: fixture.commit.endedAt)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "jazz-live-expiry-\(UUID().uuidString)",
+            isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let spool = EventSpool(root: root)
+        try spool.createSession(EventSpool.SessionMeta(
+            sessionId: event.sessionId,
+            traceId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            spanId: "bbbbbbbbbbbbbbbb",
+            startedAt: fixture.session.startedAt,
+            user: "fixture@example.com",
+            liveCanonicalBinding: binding,
+            liveRouteBinding: route,
+            liveDeliveryRequirements: requirements))
+        let batch = try XCTUnwrap(try spool.appendCanonicalProjection(
+            sessionId: event.sessionId,
+            binding: binding,
+            record: record,
+            artifacts: artifacts,
+            event: event))
+        _ = try spool.prepareLiveDeliveryPayload(Data(#"{"resourceLogs":[]}"#.utf8), for: batch)
+        let undelivered = spool.deliveryBatches()
+        XCTAssertEqual(undelivered.count, 2, "observation and artifact batches")
+        for pending in undelivered {
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date().addingTimeInterval(-49 * 60 * 60)],
+                ofItemAtPath: pending.url.path)
+        }
+
+        XCTAssertEqual(spool.expireUndelivered(olderThan: 48 * 60 * 60), 2)
+        XCTAssertTrue(spool.deliveryBatches().isEmpty)
+        let payload = URL(fileURLWithPath: batch.url.deletingPathExtension().path + ".live.otlp.json")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: payload.path), "transport bytes discarded")
+
+        try spool.endSession(
+            sessionId: event.sessionId,
+            endedAt: projectedCommit.endedAt,
+            captureCommit: projectedCommit)
+        XCTAssertEqual(spool.sessionsAwaitingSpan().map(\.sessionId), [event.sessionId])
+    }
+
     func testOffModeSpoolRemainsLegacyAndCanonicalBindingCannotBeMixed() throws {
         let fixture = try loadFixture()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(

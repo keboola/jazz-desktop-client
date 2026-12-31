@@ -859,6 +859,7 @@ public final class EventSpool {
     /// accepted those older bytes, so the migration never reclassifies them as unsent legacy data.
     public func deliveryBatches() -> [PendingBatch] {
         var batches = pendingBatches().filter { batch in
+            guard !isLiveExpired(batch) else { return false }
             guard
                 sessionMeta(sessionId: batch.sessionId)?
                     .liveCanonicalBinding != nil
@@ -874,7 +875,8 @@ public final class EventSpool {
             }
             for url in listBatchFiles(in: journalSessionDir(sessionId)) {
                 let batch = PendingBatch(sessionId: sessionId, url: url)
-                guard !liveDeliveryState(batch).isComplete else { continue }
+                guard !isLiveExpired(batch), !liveDeliveryState(batch).isComplete
+                else { continue }
                 batches.append(batch)
             }
         }
@@ -1084,6 +1086,60 @@ public final class EventSpool {
         }
         // A journaled pre-dual-delivery item becomes complete in place after Jazz accepts it.
         if isJournalBatchURL(batch.url) { return }
+        try moveToJournal(batch, observationItemId: observationItemId, artifactItemId: artifactItemId)
+    }
+
+    /// Abandons live delivery of every batch first spooled longer ago than `retention`: the
+    /// device policy's `offline.retentionHours`, as on Windows. The batch moves to the journal
+    /// with a `.live.expired` marker and its prepared transport bytes are deleted, so the sender
+    /// never retries it. Its canonical sidecar stays, so the capture-commit closure and the span
+    /// remain valid. The Jazz Archive is never touched: recordings stay until delivered.
+    /// Returns the number of batches expired by this call. Never throws.
+    @discardableResult
+    public func expireUndelivered(olderThan retention: TimeInterval, now: Date = Date()) -> Int {
+        // Finish a move a crash interrupted: a marked batch left in the spool blocks the span.
+        for batch in pendingBatches() where isLiveExpired(batch) {
+            try? moveToJournal(
+                batch,
+                observationItemId: readLiveProjection(batch)?.observation.itemId,
+                artifactItemId: readLiveArtifactProjection(batch)?.artifact.itemId)
+        }
+        var expired = 0
+        for batch in deliveryBatches() {
+            guard
+                let staged = try? batch.url.resourceValues(
+                    forKeys: [.contentModificationDateKey]
+                ).contentModificationDate,
+                now.timeIntervalSince(staged) > retention
+            else { continue }
+            do {
+                _ = try writeOnce(Data(), to: liveExpiredMarkerURL(for: batch.url))
+                try? fileManager.removeItem(at: liveTransportPayloadURL(for: batch.url))
+                if !isJournalBatchURL(batch.url) {
+                    try moveToJournal(
+                        batch,
+                        observationItemId: readLiveProjection(batch)?.observation.itemId,
+                        artifactItemId: readLiveArtifactProjection(batch)?.artifact.itemId)
+                }
+                expired += 1
+            } catch {
+                // The marker alone already stops delivery; the next sweep retries the move.
+                continue
+            }
+        }
+        return expired
+    }
+
+    /// Whether live delivery of this batch was abandoned by ``expireUndelivered(olderThan:now:)``.
+    public func isLiveExpired(_ batch: PendingBatch) -> Bool {
+        fileManager.fileExists(atPath: liveExpiredMarkerURL(for: batch.url).path)
+    }
+
+    private func moveToJournal(
+        _ batch: PendingBatch,
+        observationItemId: String?,
+        artifactItemId: String?
+    ) throws {
         let journalDir = journalSessionDir(batch.sessionId)
         try fileManager.createDirectory(at: journalDir, withIntermediateDirectories: true)
         var destination = journalDir.appendingPathComponent(batch.url.lastPathComponent)
@@ -1247,7 +1303,13 @@ public final class EventSpool {
             liveTransportPayloadURL(for: batchURL),
             liveTransportMarkerURL(for: batchURL, target: .legacy),
             liveTransportMarkerURL(for: batchURL, target: .jazz),
+            liveExpiredMarkerURL(for: batchURL),
         ]
+    }
+
+    private func liveExpiredMarkerURL(for batchURL: URL) -> URL {
+        let stem = batchURL.deletingPathExtension()
+        return URL(fileURLWithPath: stem.path + ".live.expired")
     }
 
     private func correspondingCompanionURL(

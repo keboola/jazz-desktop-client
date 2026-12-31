@@ -56,6 +56,8 @@ actor StreamSender {
     private var wake: CheckedContinuation<Void, Never>?
     private var nudged = false
     private var backoff = Backoff.initial
+    /// Undelivered live batches older than this are abandoned (`offline.retentionHours`).
+    private var retention = TimeInterval(DeviceOperations.defaultOfflineRetentionHours) * 60 * 60
 
     init(
         spool: EventSpool,
@@ -67,6 +69,11 @@ actor StreamSender {
         self.endpoint = endpoint
         self.credentialProvider = credentialProvider
         self.serviceName = serviceName
+    }
+
+    /// Applies the device policy's `offline.retentionHours` from the next drain pass.
+    func setOfflineRetention(hours: Int) {
+        retention = TimeInterval(hours) * 60 * 60
     }
 
     /// Register the UI callback (invoked on every status change, starting immediately).
@@ -146,6 +153,7 @@ actor StreamSender {
     /// — per-session FIFO must not skip past a failed batch); true when everything that was
     /// pending got shipped.
     private func drainOnce() async -> Bool {
+        spool.expireUndelivered(olderThan: retention)
         let batches = spool.deliveryBatches()
         let spans = spool.sessionsAwaitingSpan()
         publish {

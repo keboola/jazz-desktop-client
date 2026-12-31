@@ -247,7 +247,12 @@ final class CaptureController: ObservableObject {
     var deviceOperations = DeviceOperations.default {
         // Enforced exclusions apply at once, also to a running capture (in continuous mode capture
         // may run for days without a restart).
-        didSet { policy.enforced = RedactionPolicy(enforced: deviceOperations.enforcedExcludedApps).enforced }
+        didSet {
+            policy.enforced = RedactionPolicy(enforced: deviceOperations.enforcedExcludedApps).enforced
+            let sender = self.sender
+            let hours = deviceOperations.offlineRetentionHours
+            Task { await sender.setOfflineRetention(hours: hours) }
+        }
     }
     /// Exact policy version frozen into the currently open Jazz Archive session. Artifact
     /// privacy must use this value rather than a second hard-coded interpretation.
