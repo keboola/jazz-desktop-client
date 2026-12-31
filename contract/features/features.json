@@ -23,7 +23,7 @@
       "id": "archive-import",
       "title": "Import a .jazz-archive from disk",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCaptureCore/JazzArchiveImporter.swift", "macos/Sources/JazzCapture/MainView.swift"] },
-      "windows": { "status": "partial", "evidence": ["windows/Sources/JazzCaptureCore/Archive/JazzArchiveImporter.cs"], "gap": "Importer exists in JazzCaptureCore but no UI in the tray app calls it." }
+      "windows": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/164", "evidence": ["windows/Sources/JazzCaptureCore/Archive/JazzArchiveImporter.cs"], "gap": "Importer exists in JazzCaptureCore but no UI in the tray app calls it." }
     },
     {
       "id": "pointer-and-keyboard-capture",
@@ -53,7 +53,7 @@
       "id": "voice-consent",
       "title": "Ask for voice consent and ask again when the company epoch rises",
       "introducedBy": ["#147"],
-      "macos": { "status": "partial", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "voiceConsentEpoch is parsed from the device policy but the app never reads it and has no voice-consent prompt." },
+      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/165", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "voiceConsentEpoch is parsed from the device policy but the app never reads it and has no voice-consent prompt." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/VoiceConsentWindow.xaml.cs", "windows/Sources/JazzCaptureCore/VoiceConsent.cs"] }
     },
     {
@@ -67,7 +67,7 @@
       "title": "Offer the enrolled company's process list when declaring a label",
       "introducedBy": ["#95"],
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/DeviceRecordingPlanClient.swift", "macos/Sources/JazzCapture/RegistryFetcher.swift"] },
-      "windows": { "status": "planned", "gap": "The label prompt takes free text only; it does not fetch the device recording plan or area registry." }
+      "windows": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/108", "gap": "The label prompt takes free text only; it does not fetch the device recording plan or area registry." }
     },
     {
       "id": "label-end-state",
@@ -125,14 +125,14 @@
       "id": "recording-identity",
       "title": "Label recordings with the Entra ID account name, or anonymously",
       "introducedBy": ["#160"],
-      "macos": { "status": "planned", "gap": "No recordingIdentity policy, Entra user store or anonymous recording id." },
+      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/166", "gap": "No recordingIdentity policy, Entra user store or anonymous recording id." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCaptureCore/RecordingUser.cs", "windows/Sources/JazzCaptureCore/Consent/RecordingIdentityPolicy.cs"] }
     },
     {
       "id": "ui-localization",
       "title": "UI in Czech, Slovak or English",
       "introducedBy": ["#157"],
-      "macos": { "status": "planned", "gap": "All UI strings are hard-coded English; no string catalog or language policy." },
+      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/167", "gap": "All UI strings are hard-coded English; no string catalog or language policy." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCaptureCore/Localization/UiText.cs", "windows/Sources/JazzCapture/LanguagePolicyStore.cs"] }
     },
     {
@@ -166,27 +166,27 @@
       "id": "policy-offline-retention",
       "title": "Device policy sets how long undelivered data is kept offline",
       "introducedBy": ["#150"],
-      "macos": { "status": "partial", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "offline.retentionHours is parsed but no spool applies it." },
+      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/168", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "offline.retentionHours is parsed but no spool applies it." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/EventSpool.cs"] }
     },
     {
       "id": "pause-reminder",
       "title": "Remind the user when capture has been paused for a while",
-      "macos": { "status": "partial", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "pauseReminderMinutes is parsed but the app has no pause reminder." },
+      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/169", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "pauseReminderMinutes is parsed but the app has no pause reminder." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/PauseReminderWindow.xaml.cs"] }
     },
     {
       "id": "command-center-url",
       "title": "Per-company command center URL from managed config or device policy",
       "introducedBy": ["#132"],
-      "macos": { "status": "partial", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "commandCenterUrl is parsed but no UI opens it and no managed-preferences key sets it." },
+      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/170", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "commandCenterUrl is parsed but no UI opens it and no managed-preferences key sets it." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/CommandCenterUrlPolicyStore.cs", "windows/Sources/JazzCaptureCore/CommandCenterUrl.cs"] }
     },
     {
       "id": "auto-update",
       "title": "Download and install client updates from this repository's releases",
       "introducedBy": ["#149", "#150"],
-      "macos": { "status": "partial", "evidence": ["macos/Sources/JazzCapture/UpdateChecker.swift"], "gap": "Only checks releases/latest and opens a browser; releases carry no macOS asset and nothing installs it." },
+      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/171", "evidence": ["macos/Sources/JazzCapture/UpdateChecker.swift"], "gap": "Only checks releases/latest and opens a browser; releases carry no macOS asset and nothing installs it." },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/GitHubUpdateClient.cs", "windows/Sources/JazzCapture/MsiUpdateApplier.cs"] }
     },
     {
@@ -199,7 +199,7 @@
       "id": "signed-release",
       "title": "Signed installer published on every release",
       "introducedBy": ["#158"],
-      "macos": { "status": "planned", "gap": "CI builds an unsigned .pkg as a workflow artifact only; no Developer ID signing, notarization or release asset." },
+      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/136", "gap": "CI builds an unsigned .pkg as a workflow artifact only; no Developer ID signing, notarization or release asset." },
       "windows": { "status": "shipped", "evidence": ["windows/installer/sign.ps1"] }
     },
     {
@@ -212,19 +212,19 @@
       "id": "guided-execution",
       "title": "Governed guided execution and replay",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/GuidedExecutionController.swift"] },
-      "windows": { "status": "planned", "gap": "No guided execution on Windows." }
+      "windows": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/172", "gap": "No guided execution on Windows." }
     },
     {
       "id": "capture-coach",
       "title": "Live capture coach panel",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/CaptureCoachPanel.swift"] },
-      "windows": { "status": "planned", "gap": "No capture coach on Windows." }
+      "windows": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/173", "gap": "No capture coach on Windows." }
     },
     {
       "id": "bdm-workshop",
       "title": "BDM interview workshop",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/BdmWorkshopController.swift"] },
-      "windows": { "status": "planned", "gap": "No BDM workshop on Windows." }
+      "windows": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/174", "gap": "No BDM workshop on Windows." }
     }
   ]
 }
