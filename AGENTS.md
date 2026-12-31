@@ -38,6 +38,10 @@ contributors, especially for installer, lifecycle-test, evidence, workflow, and 
   queued or uploaded.
 - Archive journals and all delivery spools are durability mechanisms. A network failure, expired
   credential, cancellation, rejection, or quarantine must retain canonical local data.
+- A user- or fleet-visible change lands on both clients or is recorded in
+  `contract/features/features.json` in the same pull request (`planned` with its gap on the other
+  client, or `accepted-divergence` with an ADR). See
+  [ADR 0005](docs/adr/0005-platform-parity.md).
 
 ## Pull requests
 
@@ -58,6 +62,7 @@ uv run --script contract/live/validate_capture_coach_live.py
 uv run --script contract/live/generate_capture_coach_fixtures.py --check
 uv run --script contract/archive/container/generate_fixtures.py --check
 uv run --script contract/windows-client-policy/validate_client_policy.py
+uv run --script contract/features/validate_features.py
 cd macos && swift build && swift test
 ```
 
