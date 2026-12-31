@@ -80,6 +80,9 @@ final class CaptureController: ObservableObject {
 
     private var pendingSpokenCoachAnswer: PendingSpokenCoachAnswer?
 
+    /// Whether the microphone records the open label right now.
+    var isNarrationRecording: Bool { narration.isRecording }
+
     var canAnswerCoachSpoken: Bool {
         guard let prompt = coachPrompt,
             prompt.snapshot.responseModes.contains(.spoken),
@@ -648,8 +651,8 @@ final class CaptureController: ObservableObject {
         // Modality policy is frozen for the capture. TCC availability may still transition while
         // recording and is recorded independently as canonical capability evidence.
         screenCaptureEnabledByPolicy = screenshotsRequested
-        narrationCaptureEnabledByPolicy =
-            workshopMode || (settings.captureNarration && operations.captureNarration)
+        // As on Windows the device policy decides per capture; the person decides per label.
+        narrationCaptureEnabledByPolicy = workshopMode || operations.captureNarration
         captureScreenshots =
             screenCaptureEnabledByPolicy
             && Permissions.status(.screenRecording) == .granted
@@ -2702,7 +2705,7 @@ final class CaptureController: ObservableObject {
     /// only here — starts the microphone (subject to permission + the "record voice during
     /// labeled activities" toggle). No-op while idle. Downstream treats the label as an
     /// authoritative activity boundary.
-    func startLabel(name: String, userSelectedProcess: Bool = false) {
+    func startLabel(name: String, userSelectedProcess: Bool = false, recordNarration: Bool = true) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isCapturing, !trimmed.isEmpty else { return }
         // Preserve the old label scope for a completed click still waiting to see whether the OS
@@ -2776,7 +2779,9 @@ final class CaptureController: ObservableObject {
         // voice" toggle is on OR this is a BDM workshop — a workshop is a narrated interview, so
         // spoken answers must always be captured (mirrors how workshopMode forces screenshots).
         pollCaptureCapabilities()
-        if narrationCaptureEnabledByPolicy,
+        // A workshop is a narrated interview; otherwise the voice-consent answer decides.
+        let wantsNarration = narrationCaptureEnabledByPolicy && (recordNarration || workshopMode)
+        if wantsNarration,
             Permissions.status(.microphone) == .granted
         {
             let artifactId = Identifiers.newArtifactId()
@@ -2839,7 +2844,7 @@ final class CaptureController: ObservableObject {
                 narrationFileClaim = nil
                 lastError = "Narration: \(error)"
             }
-        } else if narrationCaptureEnabledByPolicy {
+        } else if wantsNarration {
             recordNarrationCaptureGap(
                 reason: .permissionDenied,
                 detail: "microphone permission unavailable for label \(labelId)")
