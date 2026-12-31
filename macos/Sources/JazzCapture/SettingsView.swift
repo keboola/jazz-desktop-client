@@ -208,8 +208,8 @@ struct SettingsView: View {
                 Text(
                     "Import the enrollment bundle your Jazz admin generated for this device — it "
                         + "carries a device-scoped, expiring token and Jazz Archive routing, so "
-                        + "no master token ever lives on this laptop. Capture works offline and "
-                        + "only a confirmed archive is delivered — no local services."
+                        + "no master token ever lives on this laptop. Capture works offline. "
+                        + "Capture → Delivery sets when recordings are sent — no local services."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -307,9 +307,9 @@ struct SettingsView: View {
             }
             Section("Capture") {
                 Picker("Delivery", selection: $store.deliveryPolicy) {
-                    Text("Confirmed Jazz Archive (default)")
+                    Text("Send after I confirm each recording")
                         .tag(JazzCaptureDeliveryPolicy.confirmedArchive)
-                    Text("Live OTLP + Files compatibility")
+                    Text("Send continuously")
                         .tag(JazzCaptureDeliveryPolicy.liveCompatibility)
                 }
                 .disabled(AgentSettings.shared.deliveryPolicyIsManaged)
@@ -320,8 +320,8 @@ struct SettingsView: View {
                 }
                 Text(
                     store.deliveryPolicy == .confirmedArchive
-                        ? "Nothing is streamed while you record. Stop saves locally; explicit review confirmation queues one immutable Jazz Archive."
-                        : "Migration mode: every canonical observation (including capability and Coach audit records), artifact metadata, and the final commit are also projected live with the same IDs. This does not enable raw-audio Coach analysis; that has its own consent toggle."
+                        ? "Nothing is sent while you record. Stop saves the recording on this Mac. It is sent as one Jazz Archive only after you confirm it in review."
+                        : "Captured events, screenshots, voice clips and the final commit are sent while you record, with the same IDs as the recording saved on this Mac. Raw-audio Capture Coach analysis is not included; it has its own toggle."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)

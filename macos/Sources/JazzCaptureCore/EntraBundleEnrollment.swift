@@ -223,3 +223,16 @@ public enum EntraBundleSchedule {
         }
     }
 }
+
+/// The user email that an Entra ID sign-in sets.
+public enum EntraUserEmail {
+    /// The signed-in account name (the UPN, normally the work email) when no user email is set
+    /// yet; nil keeps the current value. A value the user typed is never replaced.
+    public static func prefill(current: String, accountName: String?) -> String? {
+        guard current.trimmingCharacters(in: .whitespaces).isEmpty,
+            let name = accountName?.trimmingCharacters(in: .whitespacesAndNewlines),
+            name.contains("@")
+        else { return nil }
+        return name
+    }
+}

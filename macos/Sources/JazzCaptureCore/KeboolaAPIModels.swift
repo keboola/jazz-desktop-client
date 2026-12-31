@@ -62,13 +62,20 @@ public enum KeboolaAPI {
         /// Parsed server expiry, tolerant of fractional seconds and equivalent RFC-3339 offsets.
         public var expiresAtDate: Date? { Timestamps.parse(expires) }
 
-        /// Best-effort user email for `enduser.id` prefill: the creator token's description
-        /// (UI-created tokens) or the token's own description (admin tokens) — whichever
-        /// looks like an email. nil → the Settings userEmail override stays required.
+        /// Best-effort user email for `enduser.id` prefill: only a master token's own
+        /// description, which is the email of the person who owns that token. A scoped token
+        /// gives nil: its creator is the token that issued it (for a device token, the Jazz
+        /// server's master token), not the person who uses this Mac.
         public var userEmail: String? {
-            if let d = creatorToken?.description, d.contains("@") { return d }
-            if let d = description, d.contains("@") { return d }
-            return nil
+            guard isMaster, let d = description, d.contains("@") else { return nil }
+            return d
+        }
+
+        /// The value that older clients stored as the user email from a scoped token: the
+        /// creator token's description. Used once to clear that wrong value.
+        public var legacyCreatorEmail: String? {
+            guard !isMaster, let d = creatorToken?.description, d.contains("@") else { return nil }
+            return d
         }
     }
 

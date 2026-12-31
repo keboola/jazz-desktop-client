@@ -959,6 +959,14 @@ final class KeboolaConnection: ObservableObject {
         settings.kbcStackURL = stack
         settings.kbcProjectId = String(verify.owner.id)
         settings.kbcProjectName = verify.owner.name
+        // Older clients stored the creator token's email for scoped tokens: on a device token
+        // that is the owner of the Jazz server's master token. Clear that value once.
+        if !settings.legacyCreatorEmailChecked, let creator = verify.legacyCreatorEmail {
+            settings.legacyCreatorEmailChecked = true
+            if settings.userEmail.trimmingCharacters(in: .whitespaces) == creator {
+                settings.userEmail = ""
+            }
+        }
         if settings.userEmail.trimmingCharacters(in: .whitespaces).isEmpty,
             let email = verify.userEmail
         {

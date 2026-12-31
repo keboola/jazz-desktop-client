@@ -14,6 +14,14 @@ final class MSALEntraTokenSource: EntraTokenSource, @unchecked Sendable {
     private var application: MSALPublicClientApplication?
     private var applicationClientId: String?
     private var cached: (scope: String, token: String, expiresOn: Date)?
+    private var accountName: String?
+
+    /// Name (UPN) of the work account of the last token MSAL issued; nil before the first token.
+    var signedInAccountName: String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return accountName
+    }
 
     func acquireSilent(_ settings: EntraEnrollmentSettings) async throws -> String? {
         if let token = cachedToken(scope: settings.scope) { return token }
@@ -106,6 +114,7 @@ final class MSALEntraTokenSource: EntraTokenSource, @unchecked Sendable {
     private func remember(_ result: MSALResult, scope: String) -> String {
         lock.lock()
         defer { lock.unlock() }
+        accountName = result.account.username
         if let expiresOn = result.expiresOn {
             cached = (scope, result.accessToken, expiresOn)
         }
@@ -251,6 +260,12 @@ final class EntraProvisioner {
         }
         AgentSettings.shared.entraBundleExpiresAt = expiry
         if await importBundle?(text) ?? false {
+            if let email = EntraUserEmail.prefill(
+                current: AgentSettings.shared.userEmail,
+                accountName: tokens.signedInAccountName)
+            {
+                AgentSettings.shared.userEmail = email
+            }
             failures = 0
             nextAttempt = .distantPast
             update(nil, signIn: false)

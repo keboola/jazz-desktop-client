@@ -138,6 +138,21 @@ final class EntraBundleEnrollmentTests: XCTestCase {
         XCTAssertEqual(EntraBundleSchedule.retryAfter(.unavailable, failures: 2), 60)
         XCTAssertEqual(EntraBundleSchedule.retryAfter(.unavailable, failures: 9), 300)
     }
+
+    func testUserEmailFromSignedInAccount() {
+        XCTAssertEqual(
+            EntraUserEmail.prefill(current: "", accountName: "jana.novak@contoso.com"),
+            "jana.novak@contoso.com")
+        XCTAssertEqual(
+            EntraUserEmail.prefill(current: "  ", accountName: " jana.novak@contoso.com\n"),
+            "jana.novak@contoso.com")
+        // A value the user typed stays.
+        XCTAssertNil(
+            EntraUserEmail.prefill(current: "jana@example.com", accountName: "jana.novak@contoso.com"))
+        // No account yet, or an account name that is not an email.
+        XCTAssertNil(EntraUserEmail.prefill(current: "", accountName: nil))
+        XCTAssertNil(EntraUserEmail.prefill(current: "", accountName: "jnovak"))
+    }
 }
 
 private final class Clock: @unchecked Sendable {

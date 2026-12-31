@@ -364,9 +364,12 @@ real apps while it stays in view).
 
 ## Identity
 
-Sessions are attributed to the email auto-detected from the scoped token (editable in Settings as
-an override). The actor claim is stored in the archive and, in compatibility mode, projected as
-`enduser.id` on OTLP records.
+Sessions are attributed to the email in Settings ("Your email"), else to the macOS user name. When
+the field is empty, a Mac enrolled through Entra ID fills it from the signed-in work account, and a
+pasted master token fills it from the token's own description. A scoped device token never fills it:
+its creator is the Jazz server's master token, not the person on this Mac. A value typed in Settings
+is never replaced. The actor claim is stored in the archive and, when delivery is "Send
+continuously", projected as `enduser.id` on OTLP records.
 
 ## Privacy
 

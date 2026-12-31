@@ -19,6 +19,7 @@ final class AgentSettings {
 
     private enum Key {
         static let userEmail = "userEmail"
+        static let legacyCreatorEmailChecked = "legacyCreatorEmailChecked.v1"
         static let instanceName = "instanceName"
         static let denylist = "denylistBundleIDs"
         static let denylistInitialized = "denylistInitialized"
@@ -66,10 +67,18 @@ final class AgentSettings {
     ]
 
     /// Identity attributed to captured sessions (`enduser.id` on every OTLP record).
-    /// Auto-filled from the token verify when empty; stays editable as a manual override.
+    /// Auto-filled when empty from the Entra ID account or a master token's own description;
+    /// stays editable as a manual override.
     var userEmail: String {
         get { defaults.string(forKey: Key.userEmail) ?? "" }
         set { defaults.set(newValue, forKey: Key.userEmail) }
+    }
+
+    /// True after the one-time check that clears a user email which older clients copied from a
+    /// scoped token's creator.
+    var legacyCreatorEmailChecked: Bool {
+        get { defaults.bool(forKey: Key.legacyCreatorEmailChecked) }
+        set { defaults.set(newValue, forKey: Key.legacyCreatorEmailChecked) }
     }
 
     /// Name of THIS machine — `host.name` on every OTLP record (which computer is recording),
