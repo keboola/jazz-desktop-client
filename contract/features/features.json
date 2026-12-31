@@ -172,7 +172,7 @@
     {
       "id": "pause-reminder",
       "title": "Remind the user when capture has been paused for a while",
-      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/169", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "pauseReminderMinutes is parsed but the app has no pause reminder." },
+      "macos": { "status": "shipped", "issue": "https://github.com/keboola/jazz-desktop-client/issues/169", "evidence": ["macos/Sources/JazzCaptureCore/PauseReminder.swift", "macos/Sources/JazzCapture/AppDelegate.swift"] },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/PauseReminderWindow.xaml.cs"] }
     },
     {

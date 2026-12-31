@@ -44,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Capture at launch starts session mode once per run, as on Windows. After that a session-mode
     /// capture starts only from the menu.
     private var captureAtLaunchUsed = false
+    /// Repeats the pause reminder while ``PauseReminder/isDue`` holds; nil when none is due.
+    private var pauseReminderTimer: Timer?
+    private var pauseReminderWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // An LSUIElement (menu-bar) app has no main menu by default, so ⌘C/⌘V/⌘A never reach the
@@ -605,7 +608,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             capturePausedByUser = false
             controller.start()
         }
+        refreshPauseReminder()
         rebuildMenu()
+    }
+
+    private func isPauseReminderDue() -> Bool {
+        PauseReminder.isDue(
+            captureEnabled: controller.deviceOperations.captureEnabled,
+            mayRecord: ConsentCoordinator.shared.mayRecord,
+            capturing: controller.isCapturing,
+            pausedByUser: capturePausedByUser,
+            continuous: effectiveRecordingMode().mode == .continuous,
+            captureAtLaunch: ManagedSettings.captureAtLaunch.effective(
+                userChoice: AgentSettings.shared.continuousCapture))
+    }
+
+    /// Starts, restarts or stops the repeating pause reminder after a capture or policy change.
+    private func refreshPauseReminder() {
+        let interval = PauseReminder.interval(
+            policyMinutes: controller.deviceOperations.pauseReminderMinutes)
+        guard let interval, isPauseReminderDue() else {
+            pauseReminderTimer?.invalidate()
+            pauseReminderTimer = nil
+            pauseReminderWindow?.close()
+            return
+        }
+        if let timer = pauseReminderTimer, timer.isValid, timer.timeInterval == interval { return }
+        pauseReminderTimer?.invalidate()
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.postPauseReminder() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        pauseReminderTimer = timer
+    }
+
+    private func postPauseReminder() {
+        guard isPauseReminderDue() else { return refreshPauseReminder() }
+        if let window = pauseReminderWindow, window.isVisible { return window.orderFrontRegardless() }
+        let window = NSWindow(
+            contentViewController: NSHostingController(rootView: PauseReminderView { [weak self] in
+                self?.pauseReminderWindow?.close()
+            }))
+        window.title = "Jazz Capture"
+        window.styleMask = [.titled]
+        window.isReleasedWhenClosed = false
+        window.level = .floating
+        window.center()
+        window.orderFrontRegardless()
+        pauseReminderWindow = window
     }
 
     /// Device policy first, then the profile's `RecordingMode`, then session.
@@ -634,6 +684,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         appliedRecordingMode = mode
         autoStartCaptureIfEnabled()
+        refreshPauseReminder()
         rebuildMenu()
     }
 
