@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jazz.keboola.com/schemas/desktop/features.schema.json",
+  "title": "Jazz desktop client feature parity ledger",
+  "description": "One entry per user- or fleet-visible capability, with its status on every desktop client. See docs/adr/0005-platform-parity.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "features"],
+  "properties": {
+    "schema": { "const": 1 },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/feature" }
+    }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "macos", "windows"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "introducedBy": {
+          "description": "Pull requests that introduced the capability, e.g. #157.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^#[1-9][0-9]*$" }
+        },
+        "macos": { "$ref": "#/$defs/platform" },
+        "windows": { "$ref": "#/$defs/platform" }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["shipped", "partial", "planned", "not-applicable", "accepted-divergence"]
+        },
+        "evidence": {
+          "description": "Repository paths that implement the capability. Required for shipped and partial.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(macos|windows|contract)/" }
+        },
+        "gap": {
+          "description": "What is missing. Required for partial and planned.",
+          "type": "string",
+          "minLength": 1
+        },
+        "issue": { "type": "string", "pattern": "^https://github\\.com/keboola/jazz-desktop-client/issues/[1-9][0-9]*$" },
+        "adr": {
+          "description": "Repository path of the ADR that accepts the divergence.",
+          "type": "string",
+          "pattern": "^docs/adr/[0-9]{4}-[a-z0-9-]+\\.md(#[a-z0-9-]+)?$"
+        },
+        "reason": {
+          "description": "Why the capability does not exist on this platform. Required for not-applicable.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["shipped", "partial"] } } },
+          "then": { "required": ["evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["partial", "planned"] } } },
+          "then": { "required": ["gap"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "accepted-divergence" } } },
+          "then": { "required": ["adr"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "not-applicable" } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    }
+  }
+}

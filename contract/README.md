@@ -30,6 +30,9 @@ and processor layers.
 - windows-client-policy/schema/ and windows-client-policy/fixtures/ — the command-center
   `client-policy.json` document for Windows fleet knobs (`pauseReminderMinutes`, `voiceConsentEpoch`,
   `recording_mode`). `validate_client_policy.py` checks the fixtures against the schema.
+- features/features.json — the feature parity ledger: every user- or fleet-visible capability
+  and its status on each desktop client (ADR 0005). `validate_features.py` checks it against
+  features/schema/, requires evidence paths and ADR links to exist, and prints the parity debt.
 - live/schema/ and live/fixtures/ — a transport-neutral reconnect/ack conformance transcript.
   `validate_live_transport.py` proves duplicate delivery, sparse acknowledgements, late media, and
   reconnects converge on the exact same canonical records, artifacts, and `CaptureCommit`.
@@ -384,6 +387,7 @@ uv run --script contract/live/validate_capture_coach_live.py
 uv run --script contract/live/generate_capture_coach_fixtures.py --check
 uv run --script contract/archive/container/generate_fixtures.py --check
 uv run --script contract/windows-client-policy/validate_client_policy.py
+uv run --script contract/features/validate_features.py
 ```
 
 Every script in this directory declares its dependencies in a PEP 723 header and pins them in the
