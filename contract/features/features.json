@@ -176,13 +176,6 @@
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/PauseReminderWindow.xaml.cs"] }
     },
     {
-      "id": "command-center-url",
-      "title": "Per-company command center URL from managed config or device policy",
-      "introducedBy": ["#132"],
-      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/170", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "commandCenterUrl is parsed but no UI opens it and no managed-preferences key sets it." },
-      "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/CommandCenterUrlPolicyStore.cs", "windows/Sources/JazzCaptureCore/CommandCenterUrl.cs"] }
-    },
-    {
       "id": "auto-update",
       "title": "Download and install client updates from this repository's releases",
       "introducedBy": ["#149", "#150"],
