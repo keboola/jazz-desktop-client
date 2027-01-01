@@ -73,6 +73,54 @@ final class EventSpoolTests: XCTestCase {
         XCTAssertNil(s.endedAt)
     }
 
+    private func age(_ batch: EventSpool.PendingBatch, hours: Double) throws {
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date().addingTimeInterval(-hours * 60 * 60)],
+            ofItemAtPath: batch.url.path)
+    }
+
+    func testUndeliveredBatchesOlderThanRetentionAreAbandonedAndTheSpanStillShips() throws {
+        try spool.createSession(meta("s-1"))
+        let old = try XCTUnwrap(try spool.appendBatch(sessionId: "s-1", events: [event("s-1", seq: 0)]))
+        let young = try XCTUnwrap(try spool.appendBatch(sessionId: "s-1", events: [event("s-1", seq: 1)]))
+        try age(old, hours: 49)
+        try age(young, hours: 47)
+
+        XCTAssertEqual(spool.expireUndelivered(olderThan: 48 * 60 * 60), 1)
+        XCTAssertEqual(spool.deliveryBatches().map(\.url.lastPathComponent), [young.url.lastPathComponent])
+        let journal = root.appendingPathComponent("journal/s-1")
+        XCTAssertTrue(FileManager.default.fileExists(
+            atPath: journal.appendingPathComponent("batch-00000000.live.expired").path))
+        XCTAssertEqual(spool.expireUndelivered(olderThan: 48 * 60 * 60), 0, "idempotent")
+
+        try spool.markSent(young)
+        try spool.endSession(sessionId: "s-1", endedAt: "2026-06-13T11:00:00.000Z")
+        XCTAssertEqual(spool.sessionsAwaitingSpan().map(\.sessionId), ["s-1"])
+        XCTAssertEqual(spool.sessionEvents(sessionId: "s-1").count, 2, "expired events stay local")
+    }
+
+    func testANewerRetentionKeepsBatchesWithinIt() throws {
+        try spool.createSession(meta("s-1"))
+        let batch = try XCTUnwrap(try spool.appendBatch(sessionId: "s-1", events: [event("s-1", seq: 0)]))
+        try age(batch, hours: 49)
+        XCTAssertEqual(spool.expireUndelivered(olderThan: 72 * 60 * 60), 0)
+        XCTAssertEqual(spool.deliveryBatches().count, 1)
+    }
+
+    func testAnInterruptedExpiryFinishesTheMoveOnTheNextSweep() throws {
+        try spool.createSession(meta("s-1"))
+        let batch = try XCTUnwrap(try spool.appendBatch(sessionId: "s-1", events: [event("s-1", seq: 0)]))
+        // A crash after the marker and before the move leaves the marker beside the spool batch.
+        let marker = batch.url.deletingPathExtension().path + ".live.expired"
+        XCTAssertTrue(FileManager.default.createFile(atPath: marker, contents: Data()))
+        XCTAssertTrue(spool.deliveryBatches().isEmpty)
+
+        spool.expireUndelivered(olderThan: 48 * 60 * 60)
+        XCTAssertTrue(spool.pendingBatches().isEmpty)
+        try spool.endSession(sessionId: "s-1", endedAt: "2026-06-13T11:00:00.000Z")
+        XCTAssertEqual(spool.sessionsAwaitingSpan().map(\.sessionId), ["s-1"])
+    }
+
     func testBatchFilenamesKeepNumericFIFOOrder() throws {
         try spool.createSession(meta("s-1"))
         // Without zero-padding "batch-10" would sort before "batch-2" and break FIFO.

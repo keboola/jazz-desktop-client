@@ -166,7 +166,7 @@
       "id": "policy-offline-retention",
       "title": "Device policy sets how long undelivered data is kept offline",
       "introducedBy": ["#150"],
-      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/168", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "offline.retentionHours is parsed but no spool applies it." },
+      "macos": { "status": "shipped", "issue": "https://github.com/keboola/jazz-desktop-client/issues/168", "evidence": ["macos/Sources/JazzCaptureCore/EventSpool.swift", "macos/Sources/JazzCapture/StreamSender.swift"] },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/EventSpool.cs"] }
     },
     {
