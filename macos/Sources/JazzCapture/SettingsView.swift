@@ -9,7 +9,10 @@ final class SettingsStore: ObservableObject {
         didSet { AgentSettings.shared.captureScreenshots = captureScreenshots }
     }
     @Published var captureNarration: Bool {
-        didSet { AgentSettings.shared.captureNarration = captureNarration }
+        didSet {
+            AgentSettings.shared.voiceConsent = VoiceConsent.afterSettingsToggle(
+                AgentSettings.shared.voiceConsent, enabled: captureNarration)
+        }
     }
     @Published var captureCoachLive: Bool {
         didSet { AgentSettings.shared.captureCoachLive = captureCoachLive }
@@ -330,7 +333,8 @@ struct SettingsView: View {
                     .help(
                         "The microphone is OFF except while a label is open. Start a label "
                             + "(⌥⌘L → “Now doing…”) to record voice for that activity; end the "
-                            + "label and the mic stops. Plain capture is never recorded."
+                            + "label and the mic stops. Plain capture is never recorded. When on, "
+                            + "each label asks first unless you choose Don't ask again."
                     )
                 Toggle(
                     "Context-aware Capture Coach (optional)",

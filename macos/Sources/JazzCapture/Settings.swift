@@ -25,6 +25,8 @@ final class AgentSettings {
         static let denylistInitialized = "denylistInitialized"
         static let screenshots = "captureScreenshots"
         static let narration = "captureNarration"
+        static let suppressVoicePrompt = "suppressVoicePrompt"
+        static let voiceConsentEpoch = "voiceConsentEpoch"
         static let captureCoachLive = "captureCoachLive.v1"
         static let highlightClicks = "highlightClicks"
         static let kbcStackURL = "kbcStackURL"
@@ -118,9 +120,25 @@ final class AgentSettings {
         set { defaults.set(newValue, forKey: Key.screenshots) }
     }
 
+    /// Off until the person says yes, as on Windows (`DefaultNarrationEnabled = false`).
     var captureNarration: Bool {
-        get { defaults.object(forKey: Key.narration) as? Bool ?? true }
+        get { defaults.object(forKey: Key.narration) as? Bool ?? false }
         set { defaults.set(newValue, forKey: Key.narration) }
+    }
+
+    /// The lasting voice choice that ``VoiceConsent`` reads and updates.
+    var voiceConsent: VoiceConsentState {
+        get {
+            VoiceConsentState(
+                narrationEnabled: captureNarration,
+                suppressPrompt: defaults.bool(forKey: Key.suppressVoicePrompt),
+                epoch: defaults.integer(forKey: Key.voiceConsentEpoch))
+        }
+        set {
+            captureNarration = newValue.narrationEnabled
+            defaults.set(newValue.suppressPrompt, forKey: Key.suppressVoicePrompt)
+            defaults.set(newValue.epoch, forKey: Key.voiceConsentEpoch)
+        }
     }
 
     var captureCoachLive: Bool {

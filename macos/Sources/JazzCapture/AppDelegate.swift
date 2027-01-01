@@ -62,9 +62,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // registry at Start) drives the panel's process picker; empty = Explore (free text).
         labelPanel.processInventory = { [weak self] in self?.controller.processInventory ?? [] }
         labelPanel.onSubmit = { [weak self] label, pickedProcess in
-            self?.controller.startLabel(
+            guard let self else { return }
+            self.controller.startLabel(
                 name: label,
-                userSelectedProcess: pickedProcess)
+                userSelectedProcess: pickedProcess,
+                recordNarration: self.resolveVoiceForLabel())
         }
         labelPanel.onEnd = { [weak self] in self?.endLabelAskingEndState() }
         labelPanel.registerHotKey()
@@ -612,6 +614,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         rebuildMenu()
     }
 
+    /// Whether this label records the microphone: the device policy, then the lasting answer,
+    /// then the question. Same order as the Windows `TrayHost.ResolveVoiceForLabel`.
+    private func resolveVoiceForLabel() -> Bool {
+        guard controller.deviceOperations.captureNarration else { return false }
+        let state = AgentSettings.shared.voiceConsent
+        if VoiceConsent.recordWithoutPrompt(state) { return true }
+        guard VoiceConsent.shouldPrompt(state) else { return false }
+        let alert = NSAlert()
+        alert.messageText = "Would you like to describe what you are doing?"
+        alert.informativeText =
+            "Jazz will record your microphone until you end this label. "
+            + "You can change this later in Jazz Settings."
+        alert.addButton(withTitle: "Yes")
+        alert.addButton(withTitle: "Not now")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Don't ask again"
+        NSApp.activate(ignoringOtherApps: true)
+        let record = alert.runModal() == .alertFirstButtonReturn
+        AgentSettings.shared.voiceConsent = VoiceConsent.afterPrompt(
+            state, record: record, dontAskAgain: alert.suppressionButton?.state == .on)
+        return record
+    }
+
     private func isPauseReminderDue() -> Bool {
         PauseReminder.isDue(
             captureEnabled: controller.deviceOperations.captureEnabled,
@@ -672,6 +697,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func applyConsentVerdict(_ verdict: ConsentVerdict) {
         let operations = verdict.operations ?? .default
         controller.deviceOperations = operations
+        // Narration off ends an open label at once, so its clip stops now (no end-state question).
+        if VoiceConsent.policyEndsNarratedLabel(
+            captureNarration: operations.captureNarration,
+            capturing: controller.isCapturing,
+            narrationRecording: controller.isNarrationRecording),
+            !bdmWorkshop.isRunning
+        {
+            controller.endLabel()
+        }
+        if let epoch = operations.voiceConsentEpoch {
+            AgentSettings.shared.voiceConsent = VoiceConsent.afterPolicyEpoch(
+                AgentSettings.shared.voiceConsent, epoch: epoch)
+        }
         updateChecker.automaticChecksAllowed = operations.autoUpdate
         if !verdict.mayRecord, controller.isCapturing {
             if bdmWorkshop.isRunning { bdmWorkshop.finish() } else { controller.stop() }

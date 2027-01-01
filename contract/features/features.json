@@ -53,7 +53,7 @@
       "id": "voice-consent",
       "title": "Ask for voice consent and ask again when the company epoch rises",
       "introducedBy": ["#147"],
-      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/165", "evidence": ["macos/Sources/JazzCaptureCore/Consent/DeviceOperations.swift"], "gap": "voiceConsentEpoch is parsed from the device policy but the app never reads it and has no voice-consent prompt." },
+      "macos": { "status": "shipped", "issue": "https://github.com/keboola/jazz-desktop-client/issues/165", "evidence": ["macos/Sources/JazzCaptureCore/VoiceConsent.swift", "macos/Sources/JazzCapture/AppDelegate.swift"] },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/VoiceConsentWindow.xaml.cs", "windows/Sources/JazzCaptureCore/VoiceConsent.cs"] }
     },
     {
