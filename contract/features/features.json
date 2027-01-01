@@ -125,7 +125,7 @@
       "id": "recording-identity",
       "title": "Label recordings with the Entra ID account name, or anonymously",
       "introducedBy": ["#160"],
-      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/166", "gap": "No recordingIdentity policy, Entra user store or anonymous recording id." },
+      "macos": { "status": "shipped", "issue": "https://github.com/keboola/jazz-desktop-client/issues/166", "evidence": ["macos/Sources/JazzCaptureCore/RecordingUser.swift", "macos/Sources/JazzCapture/CaptureController.swift"] },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCaptureCore/RecordingUser.cs", "windows/Sources/JazzCaptureCore/Consent/RecordingIdentityPolicy.cs"] }
     },
     {

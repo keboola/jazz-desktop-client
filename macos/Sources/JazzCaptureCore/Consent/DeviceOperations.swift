@@ -37,6 +37,8 @@ public struct DeviceOperations: Equatable, Sendable {
     /// The Jazz web app address for every "open Jazz" link: absolute `https`, ending with `/`.
     /// Nil when the server does not know it.
     public var commandCenterURL: String?
+    /// The company setting "identity in recordings" (`recordingIdentity.mode`).
+    public var recordingIdentity = RecordingIdentityMode.email
     /// False means the client neither downloads nor installs updates.
     public var autoUpdate = true
     /// Normalized denylist entries the user cannot remove.
@@ -102,6 +104,9 @@ public struct DeviceOperations: Equatable, Sendable {
             url.hasSuffix("/")
         {
             operations.commandCenterURL = url
+        }
+        if PolicyJSON.string(PolicyJSON.object(root, "recordingIdentity") ?? [:], "mode") == "anonymous" {
+            operations.recordingIdentity = .anonymous
         }
         return operations
     }

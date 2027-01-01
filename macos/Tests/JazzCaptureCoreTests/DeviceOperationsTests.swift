@@ -53,6 +53,21 @@ final class DeviceOperationsTests: XCTestCase {
         XCTAssertNotEqual(operations, .default)
     }
 
+    func testRecordingIdentityIsAnonymousOnlyForTheExactMode() throws {
+        XCTAssertEqual(try operations(nil).recordingIdentity, .email)
+        XCTAssertEqual(
+            try operations(",\"recordingIdentity\":{\"mode\":\"anonymous\"}").recordingIdentity,
+            .anonymous)
+        for extra in [
+            ",\"recordingIdentity\":{\"mode\":\"email\"}",
+            ",\"recordingIdentity\":{\"mode\":\"Anonymous\"}",
+            ",\"recordingIdentity\":\"anonymous\"",
+            ",\"recordingIdentity\":{}",
+        ] {
+            XCTAssertEqual(try operations(extra).recordingIdentity, .email, extra)
+        }
+    }
+
     func testAnUnreadableCaptureOptionRetentionOrAddressKeepsItsDefault() throws {
         let extras = [
             ",\"capture\":{\"screenshots\":\"no\",\"narration\":0,\"clipboard\":null}",
