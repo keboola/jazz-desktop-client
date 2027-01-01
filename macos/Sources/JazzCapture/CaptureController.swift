@@ -257,6 +257,9 @@ final class CaptureController: ObservableObject {
             Task { await sender.setOfflineRetention(hours: hours) }
         }
     }
+    /// The "identity in recordings" mode the running capture started with. A capture keeps its
+    /// names; a policy that changes the mode ends it (``AppDelegate``).
+    private(set) var sessionIdentityMode = RecordingIdentityMode.email
     /// Exact policy version frozen into the currently open Jazz Archive session. Artifact
     /// privacy must use this value rather than a second hard-coded interpretation.
     private var capturePolicyVersion = ""
@@ -728,6 +731,12 @@ final class CaptureController: ObservableObject {
             uploadScope: settings.archiveUploadScope,
             selectedAreaId: settings.lastAreaId,
             selectedAreaName: settings.lastAreaName)
+        sessionIdentityMode = operations.recordingIdentity
+        let labels = RecordingUser.resolve(
+            user: Self.effectiveUser(settings),
+            host: Self.effectiveInstanceName(settings),
+            mode: sessionIdentityMode,
+            anonymousId: settings.readOrCreateAnonymousRecordingId)
         let meta = EventSpool.SessionMeta(
             sessionId: sessionId,
             traceId: OtlpIds.traceId(),
@@ -736,16 +745,17 @@ final class CaptureController: ObservableObject {
             // Both session types carry an explicit kind: a BDM workshop vs. a normal
             // process-mapping capture (the latter used to be left nil).
             kind: workshopMode ? "bdm-workshop" : "process-mapping",
-            user: Self.effectiveUser(settings),
-            instanceName: Self.effectiveInstanceName(settings),
+            user: labels.user,
+            instanceName: labels.host,
             // An enrollment's Area is authoritative. Without enrollment the local menu choice is
             // still preserved, but it cannot later be rebound silently to another server scope.
             areaId: captureBinding.area?.areaId,
             areaName: captureBinding.area?.nameSnapshot,
             // The signed enrollment's Company + device, so the processor anchors the L4 to its
             // company and resolves the recording person from the device's enrolled owner.
+            // Anonymous recordings carry no device id: it identifies the person's machine.
             companyId: settings.archiveUploadScope?.companyId,
-            deviceId: settings.archiveUploadScope?.deviceId
+            deviceId: labels.anonymous ? nil : settings.archiveUploadScope?.deviceId
         )
         do {
             let descriptor = try await makeArchiveDescriptor(
@@ -1552,7 +1562,9 @@ final class CaptureController: ObservableObject {
         let sourceIdentity = try await identityStore.source(
             kind: "macos.native", createdAt: meta.startedAt)
         let user = meta.user.trimmingCharacters(in: .whitespacesAndNewlines)
-        let identityNamespace = user.contains("@") ? "user.email" : "macos.username"
+        let anonymous = sessionIdentityMode == .anonymous
+        let identityNamespace =
+            anonymous ? "jazz.anonymous" : user.contains("@") ? "user.email" : "macos.username"
         let actorIdentity = try await identityStore.actor(
             namespace: identityNamespace,
             value: user.isEmpty ? NSUserName() : user,
@@ -1576,7 +1588,7 @@ final class CaptureController: ObservableObject {
         let actor = JazzArchiveActor(
             actorId: actorIdentity.actorId,
             kind: .human,
-            identityStatus: .identified,
+            identityStatus: anonymous ? .anonymous : .identified,
             displayName: actorIdentity.displayName,
             externalIdentities: [
                 JazzArchiveExternalIdentity(

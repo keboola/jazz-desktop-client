@@ -405,6 +405,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         menu.addItem(.separator())
 
+        if controller.deviceOperations.recordingIdentity == .anonymous {
+            // Shown so the person can ask for a copy or deletion of their recordings.
+            let id = NSMenuItem(
+                title: "Anonymous ID: \(AgentSettings.shared.anonymousRecordingId ?? "created at the next capture")",
+                action: nil, keyEquivalent: "")
+            id.isEnabled = false
+            menu.addItem(id)
+        }
         if ConsentCoordinator.shared.isActive {
             let verdict = ConsentCoordinator.shared.verdict
             let line = NSMenuItem(
@@ -711,7 +719,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 AgentSettings.shared.voiceConsent, epoch: epoch)
         }
         updateChecker.automaticChecksAllowed = operations.autoUpdate
-        if !verdict.mayRecord, controller.isCapturing {
+        // A capture keeps the names it started with. When the company changes "identity in
+        // recordings", the capture ends and a continuous client starts a new one with the new names.
+        let identityChanged =
+            verdict.mayRecord && controller.sessionIdentityMode != operations.recordingIdentity
+        if !verdict.mayRecord || identityChanged, controller.isCapturing {
             if bdmWorkshop.isRunning { bdmWorkshop.finish() } else { controller.stop() }
         }
         let mode = effectiveRecordingMode().mode

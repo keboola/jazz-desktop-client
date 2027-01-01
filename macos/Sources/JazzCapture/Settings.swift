@@ -27,6 +27,7 @@ final class AgentSettings {
         static let narration = "captureNarration"
         static let suppressVoicePrompt = "suppressVoicePrompt"
         static let voiceConsentEpoch = "voiceConsentEpoch"
+        static let anonymousRecordingId = "anonymousRecordingId"
         static let captureCoachLive = "captureCoachLive.v1"
         static let highlightClicks = "highlightClicks"
         static let kbcStackURL = "kbcStackURL"
@@ -74,6 +75,21 @@ final class AgentSettings {
     var userEmail: String {
         get { defaults.string(forKey: Key.userEmail) ?? "" }
         set { defaults.set(newValue, forKey: Key.userEmail) }
+    }
+
+    /// The anonymous ID of this macOS account, or nil before the first anonymous capture.
+    var anonymousRecordingId: String? {
+        let stored = defaults.string(forKey: Key.anonymousRecordingId)
+        return AnonymousRecordingId.isValid(stored) ? stored : nil
+    }
+
+    /// The stored anonymous ID, or a new one stored now. Kept for every later capture, so the
+    /// recordings of one person on one account stay linked, as on Windows.
+    func readOrCreateAnonymousRecordingId() -> String {
+        if let id = anonymousRecordingId { return id }
+        let id = AnonymousRecordingId.create()
+        defaults.set(id, forKey: Key.anonymousRecordingId)
+        return id
     }
 
     /// True after the one-time check that clears a user email which older clients copied from a
