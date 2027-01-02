@@ -19,7 +19,9 @@ final class UiTextResourceTests: XCTestCase {
   }
 
   private lazy var catalog: Catalog = {
-    guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") else {
+    guard let url = Bundle.module.url(
+      forResource: "UiStrings", withExtension: "xcstrings", subdirectory: "Fixtures")
+    else {
       XCTFail("UiStrings.xcstrings missing from JazzCaptureCoreTests bundle")
       return Catalog(strings: [:])
     }
