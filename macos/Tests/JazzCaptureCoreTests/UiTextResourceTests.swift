@@ -14,16 +14,25 @@ final class UiTextResourceTests: XCTestCase {
       let localizations: [String: Localization]
     }
     let strings: [String: Entry]
+
+    init(strings: [String: Entry]) { self.strings = strings }
   }
 
   private lazy var catalog: Catalog = {
-    let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings")!
-    let data = try! Data(contentsOf: url)
-    return try! JSONDecoder().decode(Catalog.self, from: data)
+    guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") else {
+      XCTFail("UiStrings.xcstrings missing from test bundle")
+      return Catalog(strings: [:])
+    }
+    let data = (try? Data(contentsOf: url)) ?? Data()
+    return (try? JSONDecoder().decode(Catalog.self, from: data)) ?? Catalog(strings: [:])
   }()
 
   private func text(_ key: String, language: String) -> String {
-    catalog.strings[key]!.localizations[language]!.stringUnit.value
+    guard let entry = catalog.strings[key]?.localizations[language]?.stringUnit.value else {
+      XCTFail("Missing \(key) for \(language)")
+      return ""
+    }
+    return entry
   }
 
   func testEveryTranslationHasTheSameKeys() {

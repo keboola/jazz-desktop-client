@@ -5,6 +5,11 @@ import XCTest
 final class DeviceOperationsTests: XCTestCase {
     private typealias F = ConsentFixtures
 
+    override func setUp() {
+        super.setUp()
+        UiText.locale = Locale(identifier: "en")
+    }
+
     private func parse(_ json: String, file: StaticString = #filePath, line: UInt = #line)
         throws -> DevicePolicy
     {

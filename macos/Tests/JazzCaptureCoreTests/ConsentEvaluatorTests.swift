@@ -5,6 +5,11 @@ import XCTest
 final class ConsentEvaluatorTests: XCTestCase {
     private typealias F = ConsentFixtures
 
+    override func setUp() {
+        super.setUp()
+        UiText.locale = Locale(identifier: "en")
+    }
+
     private func evaluate(
         _ policy: DevicePolicy?, _ person: PersonConsentState = .empty, tooOld: Bool = false
     ) -> ConsentVerdict {

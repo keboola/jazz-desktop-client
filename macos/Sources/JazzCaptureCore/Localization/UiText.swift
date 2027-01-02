@@ -8,28 +8,60 @@ import Foundation
 public enum UiText {
   private static let fallback = Locale(identifier: "en")
 
+  /// Loaded once from the bundled string catalog (same keys as the Windows `Strings.resx` trio).
+  private enum Catalog {
+    static let values: [String: [String: String]] = load()
+
+    private static func load() -> [String: [String: String]] {
+      guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings"),
+        let data = try? Data(contentsOf: url),
+        let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let strings = root["strings"] as? [String: [String: Any]]
+      else { return [:] }
+
+      var table: [String: [String: String]] = [:]
+      for (key, entry) in strings {
+        guard let localizations = entry["localizations"] as? [String: [String: Any]] else { continue }
+        var perLanguage: [String: String] = [:]
+        for (language, payload) in localizations {
+          guard let unit = payload["stringUnit"] as? [String: Any],
+            let value = unit["value"] as? String
+          else { continue }
+          perLanguage[language] = value
+        }
+        if !perLanguage.isEmpty { table[key] = perLanguage }
+      }
+      return table
+    }
+
+    static func text(_ key: String, language: String) -> String? {
+      guard let entry = values[key] else { return nil }
+      return entry[language] ?? entry["en"]
+    }
+  }
+
   /// The UI language of this process, or `nil` for English.
   public static var locale: Locale?
 
-  private static var effectiveLocale: Locale { locale ?? fallback }
+  private static var languageCode: String {
+    locale?.language.languageCode?.identifier ?? fallback.language.languageCode?.identifier ?? "en"
+  }
 
   /// The text for `key`. A missing key returns the key itself.
   public static func get(_ key: String) -> String {
-    get(key, locale: effectiveLocale)
+    Catalog.text(key, language: languageCode) ?? key
   }
 
   /// The text for `key` in an explicit language (used by tests).
   public static func get(_ key: String, locale: Locale) -> String {
-    let value = String(
-      localized: String.LocalizationValue(key),
-      bundle: .module,
-      locale: locale)
-    return value == key ? key : value
+    let code = locale.language.languageCode?.identifier ?? "en"
+    return Catalog.text(key, language: code) ?? key
   }
 
   /// The text for `key` with `String(format:)` placeholders filled in (catalog values use `%@`, `%d`, …).
   public static func format(_ key: String, _ args: CVarArg...) -> String {
-    String(format: get(key), locale: effectiveLocale, arguments: args)
+    let pattern = get(key)
+    return String(format: pattern, locale: locale ?? fallback, arguments: args)
   }
 
   /// Recording tray / menu-bar line: formats ``Tray_RecordingFormat`` with a pre-rendered elapsed
