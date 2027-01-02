@@ -18,8 +18,10 @@ final class UiTextResourceTests: XCTestCase {
     init(strings: [String: Entry]) { self.strings = strings }
   }
 
+  private static let coreBundle = Bundle(for: UiLanguage.self)
+
   private lazy var catalog: Catalog = {
-    guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") else {
+    guard let url = Self.coreBundle.url(forResource: "UiStrings", withExtension: "xcstrings") else {
       XCTFail("UiStrings.xcstrings missing from test bundle")
       return Catalog(strings: [:])
     }
