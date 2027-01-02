@@ -4,7 +4,6 @@ using System.Text;
 using System.Threading;
 using JazzCaptureCore;
 using JazzCaptureCore.Accessibility;
-using JazzCaptureCore.Screen;
 using JazzCapture.Interop;
 
 namespace JazzCapture.Capture;
@@ -89,7 +88,7 @@ public sealed record UiaResolution(UiaStatus Status, UiaTarget? Target = null);
 /// <see cref="WithDocumentUrl"/>.
 /// </para>
 /// </remarks>
-public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
+public sealed class UiaResolver : IDisposable
 {
     private static readonly int[] CachedProperties =
     {
@@ -164,9 +163,7 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
     private IUIAutomationCacheRequest? _cacheRequest;
     private IUIAutomationCacheRequest? _documentCacheRequest;
     private IUIAutomationCacheRequest? _selectionCacheRequest;
-    private IUIAutomationCacheRequest? _passwordCacheRequest;
     private object? _documentCondition;
-    private object? _passwordCondition;
     private volatile bool _running;
 
     /// <summary>Reports the last failure so the pipeline can flip the accessibility capability.</summary>
@@ -288,20 +285,6 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
         return withSelection ? WithSelectedText(target, Remaining(startedAt), FromFocus) : target;
     }
 
-    /// <summary>
-    /// Finds password fields in <paramref name="windowId"/> on the STA worker.
-    /// </summary>
-    /// <remarks>
-    /// A timeout, a missing automation client, or a password field whose rectangle cannot be read
-    /// all return <see cref="PasswordFieldLookup.Failed"/>. The screenshot path then drops the
-    /// frame rather than encoding pixels that may still show the secret.
-    /// </remarks>
-    public PasswordFieldLookup Find(long windowId)
-    {
-        PasswordFieldLookup? lookup = Dispatch(() => FindPasswordFieldsCore(windowId), _timeout);
-        return lookup ?? new PasswordFieldLookup.Failed();
-    }
-
     /// <summary>What is left of one per-request budget, possibly negative.</summary>
     private TimeSpan Remaining(long startedAt) => _timeout - Stopwatch.GetElapsedTime(startedAt);
 
@@ -334,14 +317,14 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
     /// call runs to completion on the worker — which is exactly why the caller must be able to
     /// return something useful without it.
     /// </summary>
-    private T? Dispatch<T>(Func<T> work, TimeSpan timeout) where T : class
+    private UiaResolution? Dispatch(Func<UiaResolution> work, TimeSpan timeout)
     {
         if (!_running || _work.IsAddingCompleted)
         {
             return null;
         }
 
-        var item = new WorkItem(() => work());
+        var item = new WorkItem(work);
         try
         {
             _work.Add(item);
@@ -351,7 +334,7 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
             return null;
         }
 
-        return item.Completion.Wait(timeout) ? item.Result as T : null;
+        return item.Completion.Wait(timeout) ? item.Result : null;
     }
 
     private void Run()
@@ -380,7 +363,7 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
                 }
                 catch (Exception ex)
                 {
-                    item.Result = null;
+                    item.Result = new UiaResolution(UiaStatus.NoTarget);
                     SourceFailed?.Invoke(ex.Message);
                 }
                 finally
@@ -448,24 +431,6 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
             }
 
             _selectionCacheRequest = selectionRequest;
-        }
-
-        // Password-field lookup is on the screenshot path. If the condition cannot be created,
-        // Find returns Failed and the frame is dropped.
-        if (_automation.CreateCacheRequest(out IUIAutomationCacheRequest? passwordRequest) >= 0
-            && passwordRequest is not null)
-        {
-            passwordRequest.AddProperty(UiaConstants.UIA_IsPasswordPropertyId);
-            passwordRequest.AddProperty(UiaConstants.UIA_BoundingRectanglePropertyId);
-            _passwordCacheRequest = passwordRequest;
-        }
-
-        if (_automation.CreatePropertyCondition(
-                UiaConstants.UIA_IsPasswordPropertyId,
-                true,
-                out object? passwordCondition) >= 0)
-        {
-            _passwordCondition = passwordCondition;
         }
     }
 
@@ -1056,89 +1021,14 @@ public sealed class UiaResolver : IPasswordFieldLocator, IDisposable
         return null;
     }
 
-    /// <summary>
-    /// Walks the captured window for <c>IsPassword</c> elements and reads each bounding rectangle.
-    /// </summary>
-    private PasswordFieldLookup FindPasswordFieldsCore(long windowId)
-    {
-        if (_automation is null || _passwordCacheRequest is null || _passwordCondition is null)
-        {
-            return new PasswordFieldLookup.Failed();
-        }
-
-        var hwnd = (IntPtr)windowId;
-        if (hwnd == IntPtr.Zero)
-        {
-            return new PasswordFieldLookup.Failed();
-        }
-
-        if (_automation.ElementFromHandleBuildCache(
-                hwnd,
-                _passwordCacheRequest,
-                out IUIAutomationElement? root) < 0
-            || root is null)
-        {
-            return new PasswordFieldLookup.Failed();
-        }
-
-        try
-        {
-            if (root.FindAllBuildCache(
-                    UiaConstants.TreeScope_Subtree,
-                    _passwordCondition,
-                    _passwordCacheRequest,
-                    out IUIAutomationElementArray? found) < 0
-                || found is null)
-            {
-                return new PasswordFieldLookup.Failed();
-            }
-
-            try
-            {
-                if (found.get_Length(out int length) < 0 || length < 0)
-                {
-                    return new PasswordFieldLookup.Failed();
-                }
-
-                var fields = new List<BoundingBox?>(length);
-                for (int i = 0; i < length; i++)
-                {
-                    if (found.GetElement(i, out IUIAutomationElement? element) < 0 || element is null)
-                    {
-                        return new PasswordFieldLookup.Failed();
-                    }
-
-                    try
-                    {
-                        fields.Add(ReadRectangle(element));
-                    }
-                    finally
-                    {
-                        System.Runtime.InteropServices.Marshal.ReleaseComObject(element);
-                    }
-                }
-
-                return new PasswordFieldLookup.Found(fields);
-            }
-            finally
-            {
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(found);
-            }
-        }
-        finally
-        {
-            System.Runtime.InteropServices.Marshal.ReleaseComObject(root);
-        }
-    }
-
     private sealed class WorkItem
     {
-        public WorkItem(Func<object?> work) => Work = work;
+        public WorkItem(Func<UiaResolution> work) => Work = work;
 
-        public Func<object?> Work { get; }
+        public Func<UiaResolution> Work { get; }
 
         public ManualResetEventSlim Completion { get; } = new(false);
 
-        public object? Result { get; set; }
+        public UiaResolution? Result { get; set; }
     }
 }

@@ -388,11 +388,16 @@ enum ScreenCapture {
     /// Paints password fields black on a copy of the captured image.
     /// Returns nil when the lookup fails, so the caller drops the frame.
     private static func maskPasswordFields(_ frame: CapturedFrame) -> CGImage? {
-        maskPasswordFields(
-            frame.image,
-            capture: frame.captureBounds,
-            bundleID: frame.bundleID,
-            locator: AccessibilityPasswordFieldLocator())
+        let lookup: PasswordFieldLookup
+        switch frame.scope {
+        case .window:
+            lookup = AccessibilityPasswordFields.lookupWindow(bundleID: frame.bundleID)
+        case .display(_, let excludedApplicationBundleIDs):
+            lookup = AccessibilityPasswordFields.lookupDisplay(
+                capture: frame.captureBounds,
+                excludedBundleIDs: Set(excludedApplicationBundleIDs))
+        }
+        return paintPasswordFields(frame.image, capture: frame.captureBounds, lookup: lookup)
     }
 
     static func maskPasswordFields(
@@ -401,7 +406,17 @@ enum ScreenCapture {
         bundleID: String?,
         locator: PasswordFieldLocating
     ) -> CGImage? {
-        let lookup = locator.findPasswordFields(bundleID: bundleID)
+        paintPasswordFields(
+            image,
+            capture: capture,
+            lookup: locator.findPasswordFields(bundleID: bundleID))
+    }
+
+    private static func paintPasswordFields(
+        _ image: CGImage,
+        capture: CaptureRectangle,
+        lookup: PasswordFieldLookup
+    ) -> CGImage? {
         let fields: [CaptureRectangle?]
         switch lookup {
         case .failed:

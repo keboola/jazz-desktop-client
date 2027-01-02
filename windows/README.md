@@ -581,11 +581,13 @@ This is an accepted exception to the documented delivery architecture, not a gap
 
 ## Password fields in screenshots
 
-Before a focused-window frame is hashed or encoded, the capture path asks UI Automation for every
-`IsPassword` element in that window and paints each bounding rectangle black. Rectangles are
-physical screen pixels, including negative origins on a monitor left of or above the primary, and
-are scaled when the PrintWindow bitmap size differs from the window rectangle. If the lookup
-errors, times out, or finds a password field whose rectangle cannot be read, the frame is dropped.
+Before a focused-window frame is hashed or encoded, a dedicated UI Automation worker asks for every
+`IsPassword` element in that window and paints each bounding rectangle black. The worker is separate
+from click resolution and waits up to 1.5 seconds, so a large window tree does not use the 300 ms
+click budget. Rectangles are physical screen pixels, including negative origins on a monitor left of
+or above the primary, and are scaled when the PrintWindow bitmap size differs from the window
+rectangle. If the lookup errors, times out, or finds a password field whose rectangle cannot be
+read, the frame is dropped.
 The event is kept with `dev.jazz.capture.screenshot.v1.unavailable`, the same quality reason used
 when a screenshot cannot be taken.
 

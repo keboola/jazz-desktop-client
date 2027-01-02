@@ -16,10 +16,9 @@ using JazzCaptureCore;
 string outputDirectory = args.Length > 0 ? args[0] : AppContext.BaseDirectory;
 
 var identity = new AppIdentityResolver();
-var settings = new JazzCapture.Settings();
-using var uia = new UiaResolver(identity, settings.UiaTimeout, settings.UiaLookupQuarantine);
-uia.Start();
-var capture = new ScreenCapture(identity, () => DateTimeOffset.UtcNow, uia);
+using var passwordFields = new UiaPasswordFieldLocator();
+passwordFields.Start();
+var capture = new ScreenCapture(identity, () => DateTimeOffset.UtcNow, passwordFields);
 
 IntPtr foreground = Win32.GetForegroundWindow();
 Win32.GetWindowThreadProcessId(foreground, out uint pid);
