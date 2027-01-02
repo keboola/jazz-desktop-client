@@ -525,6 +525,24 @@
   <data name="Tray_IdleTooltip" xml:space="preserve">
     <value>Jazz Capture - idle</value>
   </data>
+  <data name="Tray_ImportAlreadyPresent" xml:space="preserve">
+    <value>The exact Jazz Archive was already imported</value>
+  </data>
+  <data name="Tray_ImportArchive" xml:space="preserve">
+    <value>Import Jazz Archive...</value>
+  </data>
+  <data name="Tray_ImportBlockedFormat" xml:space="preserve">
+    <value>Jazz Archive import blocked: {0}</value>
+  </data>
+  <data name="Tray_ImportDialogFilter" xml:space="preserve">
+    <value>Jazz Archives (*.jazz-archive)|*.jazz-archive|All files (*.*)|*.*</value>
+  </data>
+  <data name="Tray_ImportDialogTitle" xml:space="preserve">
+    <value>Import Jazz Archive</value>
+  </data>
+  <data name="Tray_ImportSuccessFormat" xml:space="preserve">
+    <value>Imported and verified {0} — available offline</value>
+  </data>
   <data name="Tray_InputHookReArmedFormat" xml:space="preserve">
     <value>Input hook re-armed {0}x this session</value>
   </data>
