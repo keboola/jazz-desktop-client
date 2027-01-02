@@ -1,5 +1,4 @@
 using JazzCaptureCore.Localization;
-using Microsoft.Win32;
 
 namespace JazzCapture;
 
@@ -8,7 +7,7 @@ internal sealed class Win32JazzArchivePackagePicker : JazzArchiveTrayImport.IArc
 {
     public string? PickPackagePath()
     {
-        var dialog = new OpenFileDialog
+        var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = UiText.Get("Tray_ImportDialogTitle"),
             Filter = UiText.Get("Tray_ImportDialogFilter"),

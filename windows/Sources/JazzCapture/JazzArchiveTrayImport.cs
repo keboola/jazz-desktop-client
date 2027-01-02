@@ -1,3 +1,4 @@
+using System.IO;
 using JazzCaptureCore.Archive;
 using JazzCaptureCore.Localization;
 
