@@ -44,6 +44,12 @@
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/Capture/ScreenCapture.cs", "windows/Sources/JazzCapture/ScreenshotDeliveryWorker.cs"] }
     },
     {
+      "id": "password-field-screenshot-mask",
+      "title": "Black out password fields in screenshots before encode, store, or send",
+      "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/Capture/ScreenCapture.swift", "macos/Sources/JazzCapture/Capture/AccessibilityPasswordFields.swift", "macos/Sources/JazzCaptureCore/PasswordFieldMask.swift"] },
+      "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/Capture/ScreenCapture.cs", "windows/Sources/JazzCapture/Capture/UiaPasswordFieldLocator.cs", "windows/Sources/JazzCaptureCore/Screen/PasswordFieldMask.cs", "windows/Sources/JazzCaptureCore/Screen/PasswordFieldLocator.cs"] }
+    },
+    {
       "id": "narration",
       "title": "Voice narration inside a label, spooled and uploaded",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/Capture/Narration.swift", "macos/Sources/JazzCapture/NarrationUploader.swift"] },

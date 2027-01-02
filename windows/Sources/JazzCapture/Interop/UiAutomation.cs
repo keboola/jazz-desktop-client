@@ -39,7 +39,9 @@ internal static class UiaConstants
     internal static readonly Guid CLSID_CUIAutomation8 = new("E22AD333-B25F-460C-83D0-0581107395C9");
 
     // Tree scopes (UIAutomationClient.h TreeScope enum).
+    internal const int TreeScope_Element = 1;
     internal const int TreeScope_Descendants = 4;
+    internal const int TreeScope_Subtree = TreeScope_Element | TreeScope_Descendants;
 
     /// <summary>Control type of a browser page or a viewer's document (<c>UIA_DocumentControlTypeId</c>).</summary>
     internal const int UIA_DocumentControlTypeId = 50030;
@@ -275,7 +277,13 @@ internal interface IUIAutomationElement
         IUIAutomationCacheRequest cacheRequest,
         [MarshalAs(UnmanagedType.Interface)] out IUIAutomationElement? found);
 
-    [PreserveSig] int FindAllBuildCache_(); // 6
+    // 6. Returns S_OK with an empty array when nothing matches.
+    [PreserveSig]
+    int FindAllBuildCache(
+        int scope,
+        [MarshalAs(UnmanagedType.IUnknown)] object condition,
+        IUIAutomationCacheRequest cacheRequest,
+        [MarshalAs(UnmanagedType.Interface)] out IUIAutomationElementArray? found);
     [PreserveSig] int BuildUpdatedCache_(); // 7
     [PreserveSig] int GetCurrentPropertyValue_(); // 8
     [PreserveSig] int GetCurrentPropertyValueEx_(); // 9
@@ -296,6 +304,22 @@ internal interface IUIAutomationElement
     int GetCurrentPattern(
         int patternId,
         [MarshalAs(UnmanagedType.IUnknown)] out object? patternObject);
+}
+
+/// <summary>
+/// An array of automation elements. Both slots are used: <see cref="get_Length"/> (1) then
+/// <see cref="GetElement"/> (2).
+/// </summary>
+[ComImport]
+[Guid("14314595-B4BC-4055-95F2-58F2E42C9855")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IUIAutomationElementArray
+{
+    [PreserveSig]
+    int get_Length(out int length);
+
+    [PreserveSig]
+    int GetElement(int index, [MarshalAs(UnmanagedType.Interface)] out IUIAutomationElement? element);
 }
 
 /// <summary>

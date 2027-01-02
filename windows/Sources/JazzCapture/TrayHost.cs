@@ -185,6 +185,7 @@ public sealed class TrayHost : IDisposable
     private CaptureEngine? _engine;
     private AppIdentityResolver? _identity;
     private UiaResolver? _uia;
+    private UiaPasswordFieldLocator? _passwordFields;
     private InputHooks? _hooks;
     private ForegroundTracker? _foreground;
     private CaptureCoordinator? _coordinator;
@@ -622,6 +623,11 @@ public sealed class TrayHost : IDisposable
             _uia = new UiaResolver(_identity, _settings.UiaTimeout, _settings.UiaLookupQuarantine);
             _uia.SourceFailed += OnUiaSourceFailed;
             _uia.Start();
+            // Password lookup has its own STA worker and a longer budget than click resolution.
+            // Sharing the click worker would let a subtree search delay the next click.
+            var passwordFields = new UiaPasswordFieldLocator();
+            passwordFields.Start();
+            _passwordFields = passwordFields;
 
             // Built before the engine, and only when the user asked for it. A recorder that exists
             // opens no device on its own -- the microphone is opened by the first label and by
@@ -678,7 +684,7 @@ public sealed class TrayHost : IDisposable
                 _identity,
                 () => DateTimeOffset.UtcNow,
                 ReadGestureMetrics(),
-                new ScreenCapture(_identity, () => DateTimeOffset.UtcNow),
+                new ScreenCapture(_identity, () => DateTimeOffset.UtcNow, passwordFields),
                 FlashHighlight);
             _coordinator.LabelChanged += OnLabelChanged;
             _coordinator.ScreenshotsAllowed = _operations.CaptureScreenshots;
@@ -1234,6 +1240,12 @@ public sealed class TrayHost : IDisposable
             _uia.SourceFailed -= OnUiaSourceFailed;
             _uia.Dispose();
             _uia = null;
+        }
+
+        if (_passwordFields is not null)
+        {
+            _passwordFields.Dispose();
+            _passwordFields = null;
         }
 
         // The microphone outlives the capture by nothing at all. In the ordinary path the engine's
