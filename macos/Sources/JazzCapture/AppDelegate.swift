@@ -820,8 +820,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let updates = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".jazz/updates", isDirectory: true)
         let session = URLSession(configuration: .ephemeral)
-        updateMenuTitle = UiText.get("Tray_InstallingUpdate")
-        rebuildMenu()
         let result = await PkgUpdateApplier().apply(
             release: release,
             updatesDirectory: updates,
