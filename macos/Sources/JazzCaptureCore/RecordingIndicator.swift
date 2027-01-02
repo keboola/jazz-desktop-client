@@ -19,9 +19,10 @@ public enum RecordingIndicator {
         "● \(elapsed(seconds)) · \(events)"
     }
 
-    /// A one-line "what's being recorded" status for the menu (e.g. "Recording 2:34 · 47 events").
+    /// A one-line recording status for the menu, localized like the Windows tray line.
     public static func statusLine(elapsed seconds: TimeInterval, events: Int, workshop: Bool) -> String {
-        let head = workshop ? "BDM workshop" : "Recording"
-        return "\(head) \(elapsed(seconds)) · \(events) event\(events == 1 ? "" : "s")"
+        let time = elapsed(seconds)
+        _ = workshop
+        return UiText.recordingFormat(elapsed: time, events: events)
     }
 }

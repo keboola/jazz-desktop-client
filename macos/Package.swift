@@ -14,7 +14,12 @@ let package = Package(
             exact: "2.19.2"),
     ],
     targets: [
-        .target(name: "JazzCaptureCore"),
+        .target(
+            name: "JazzCaptureCore",
+            resources: [
+                // Copied verbatim so ``UiText`` can parse the catalog at runtime (and tests can lint it).
+                .copy("Localization/UiStrings.xcstrings"),
+            ]),
         .target(
             name: "JazzEnrollmentSecurity",
             dependencies: ["JazzCaptureCore"]

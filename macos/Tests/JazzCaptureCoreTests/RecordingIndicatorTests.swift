@@ -15,12 +15,13 @@ final class RecordingIndicatorTests: XCTestCase {
         XCTAssertEqual(RecordingIndicator.menuBarTitle(elapsed: 154, events: 47), "● 2:34 · 47")
     }
 
-    func testStatusLinePluralisationAndMode() {
+    func testStatusLineUsesLocalizedRecordingFormat() {
+        UiText.locale = Locale(identifier: "en")
         XCTAssertEqual(
             RecordingIndicator.statusLine(elapsed: 154, events: 47, workshop: false),
-            "Recording 2:34 · 47 events")
+            "REC 2:34 - 47 events")
         XCTAssertEqual(
             RecordingIndicator.statusLine(elapsed: 60, events: 1, workshop: true),
-            "BDM workshop 1:00 · 1 event")
+            "REC 1:00 - 1 events")
     }
 }

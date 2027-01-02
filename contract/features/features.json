@@ -132,7 +132,15 @@
       "id": "ui-localization",
       "title": "UI in Czech, Slovak or English",
       "introducedBy": ["#157"],
-      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/167", "gap": "All UI strings are hard-coded English; no string catalog or language policy." },
+      "macos": {
+        "status": "shipped",
+        "issue": "https://github.com/keboola/jazz-desktop-client/issues/167",
+        "evidence": [
+          "macos/Sources/JazzCaptureCore/Localization/UiText.swift",
+          "macos/Sources/JazzCapture/LanguagePolicyStore.swift",
+          "macos/Sources/JazzCapture/UiLanguageApply.swift"
+        ]
+      },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCaptureCore/Localization/UiText.cs", "windows/Sources/JazzCapture/LanguagePolicyStore.cs"] }
     },
     {

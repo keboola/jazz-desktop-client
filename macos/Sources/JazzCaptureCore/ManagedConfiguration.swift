@@ -15,6 +15,9 @@ public enum ManagedConfiguration {
         public static let recordingMode = "RecordingMode"
         public static let captureAtLaunch = "CaptureAtLaunch"
         public static let deliveryPolicy = "DeliveryPolicy"
+        /// UI language: `cs`, `sk`, or `en`. Forced by a configuration profile or set in user
+        /// preferences for this domain (Windows: `Language` under the Keboola Jazz policy keys).
+        public static let language = "Language"
     }
 
     /// Where a value came from, for the status text.

@@ -53,7 +53,7 @@ final class EntraConsentTransportTests: XCTestCase {
     ) -> EntraConsentTransport {
         EntraConsentTransport(
             transport: server, tokens: ConsentTokens(token: token), settings: { settings },
-            deviceId: { deviceId }, clientVersion: "0.27.0", userName: { userName })
+            deviceId: { deviceId }, clientVersion: "0.27.0", language: "sk", userName: { userName })
     }
 
     private func response(_ status: Int, _ body: String = "{}", headers: [String: String] = [:])
@@ -78,6 +78,7 @@ final class EntraConsentTransportTests: XCTestCase {
         XCTAssertEqual(request.headers["X-Jazz-Device-Id"], "dev-1")
         XCTAssertEqual(request.headers["X-Jazz-Client-Version"], "0.27.0")
         XCTAssertEqual(request.headers["X-Jazz-Os-User"], "jnovak")
+        XCTAssertEqual(request.headers[UiLanguage.headerName], "sk")
         XCTAssertNil(request.headers["If-None-Match"])
         XCTAssertNil(request.body)
         XCTAssertEqual(server.maximumBytes, [DevicePolicy.maximumDocumentBytes])

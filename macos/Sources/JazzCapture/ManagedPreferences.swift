@@ -3,7 +3,7 @@ import JazzCaptureCore
 
 /// The `dev.jazz.capture` preference domain as macOS resolves it: a configuration profile
 /// (managed preferences) first, then the user's own values.
-struct SystemManagedPreferenceSource: ManagedPreferenceSource {
+struct SystemManagedPreferenceSource: LayeredManagedPreferenceSource {
     private let domain = ManagedConfiguration.domain as CFString
 
     func value(forKey key: String) -> Any? {
@@ -13,10 +13,19 @@ struct SystemManagedPreferenceSource: ManagedPreferenceSource {
     func isForced(_ key: String) -> Bool {
         CFPreferencesAppValueIsForced(key as CFString, domain)
     }
+
+    func managedLayerValue(forKey key: String) -> Any? {
+        isForced(key) ? value(forKey: key) : nil
+    }
+
+    func userLayerValue(forKey key: String) -> Any? {
+        CFPreferencesCopyValue(
+            key as CFString, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    }
 }
 
 enum ManagedSettings {
-    static var source: ManagedPreferenceSource = SystemManagedPreferenceSource()
+    static var source: LayeredManagedPreferenceSource = SystemManagedPreferenceSource()
 
     /// The values built into this build (Info.plist, stamped by build-app.sh). Empty by default:
     /// Entra ID enrollment then needs a profile or a user preference, as on Windows.

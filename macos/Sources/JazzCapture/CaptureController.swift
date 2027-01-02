@@ -33,7 +33,7 @@ final class CaptureController: ObservableObject {
     @Published private(set) var archiveStatus = "Archive ready"
     @Published private(set) var deliveryPolicy = JazzCaptureDeliveryPolicy.confirmedArchive
     @Published private(set) var recoverableArchiveCount = 0
-    @Published private(set) var status = "Idle"
+    @Published private(set) var status = UiText.get("Status_Idle")
     @Published private(set) var eventCount = 0
     /// When the current capture session started (nil while idle) — drives the recording indicator.
     @Published private(set) var captureStartedAt: Date?
@@ -633,7 +633,7 @@ final class CaptureController: ObservableObject {
         }
         // Consent and the administrator's capture switch come before any capture, a workshop too.
         guard ConsentCoordinator.shared.mayRecord else {
-            status = ConsentCoordinator.shared.verdict?.statusText ?? "Not recording - consent is not set up yet"
+            status = ConsentCoordinator.shared.verdict?.statusText ?? UiText.get("Consent_NotSetUp")
             return false
         }
         let settings = AgentSettings.shared

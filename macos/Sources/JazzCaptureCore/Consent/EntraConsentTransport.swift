@@ -15,6 +15,7 @@ public struct EntraConsentTransport: ConsentTransport {
     private let deviceId: @Sendable () -> String?
     private let userName: @Sendable () -> String
     private let clientVersion: String
+    private let language: String
 
     /// `settings` and `deviceId` are read on every call, so a new enrollment applies at once.
     public init(
@@ -23,6 +24,7 @@ public struct EntraConsentTransport: ConsentTransport {
         settings: @escaping @Sendable () -> EntraEnrollmentSettings?,
         deviceId: @escaping @Sendable () -> String?,
         clientVersion: String,
+        language: String = UiLanguage.english,
         userName: @escaping @Sendable () -> String = { NSUserName() }
     ) {
         self.transport = transport
@@ -30,6 +32,7 @@ public struct EntraConsentTransport: ConsentTransport {
         self.settings = settings
         self.deviceId = deviceId
         self.clientVersion = clientVersion
+        self.language = language
         self.userName = userName
     }
 
@@ -100,6 +103,7 @@ public struct EntraConsentTransport: ConsentTransport {
         if Self.isPlainASCII(identity.qualifiedUser) {
             headers[Self.osUserHeader] = identity.qualifiedUser
         }
+        headers[UiLanguage.headerName] = language
         if let ifNoneMatch { headers["If-None-Match"] = ifNoneMatch }
         if body != nil { headers["Content-Type"] = "application/json" }
         return try? await transport.send(

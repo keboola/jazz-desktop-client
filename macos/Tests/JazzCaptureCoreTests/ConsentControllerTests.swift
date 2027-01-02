@@ -12,6 +12,7 @@ final class ConsentControllerTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
+        UiText.locale = Locale(identifier: "en")
         storage = FakeConsentStorage()
         transport = FakeConsentTransport()
         recorder = VerdictRecorder()

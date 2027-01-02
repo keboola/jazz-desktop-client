@@ -52,8 +52,10 @@ public struct EffectiveRecordingMode: Equatable, Sendable {
     }
 
     public var trayDescription: String {
-        if usingDocumentedDefault { return "Recording: session (default)" }
-        return mode == .continuous ? "Recording: continuous" : "Recording: session"
+        if usingDocumentedDefault { return UiText.get("RecordingMode_SessionDefault") }
+        return mode == .continuous
+            ? UiText.get("RecordingMode_Continuous")
+            : UiText.get("RecordingMode_Session")
     }
 }
 

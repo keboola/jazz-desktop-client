@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var pauseReminderWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = UiLanguageApply.bootstrap()
         // An LSUIElement (menu-bar) app has no main menu by default, so ⌘C/⌘V/⌘A never reach the
         // focused text field (e.g. the Keboola token field) — paste silently does nothing. Install a
         // minimal Edit menu so the standard editing shortcuts route through the responder chain.
@@ -425,12 +426,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             mode.isEnabled = false
             menu.addItem(mode)
             if let verdict, verdict.prompt != .none, verdict.offeredText != nil {
-                menu.addItem(menuItem("Answer consent question…", #selector(answerConsentQuestion)))
+                menu.addItem(menuItem(UiText.get("Tray_AnswerConsent"), #selector(answerConsentQuestion)))
             } else if let verdict, verdict.canGiveConsent, verdict.offeredText != nil {
-                menu.addItem(menuItem("Give consent again…", #selector(answerConsentQuestion)))
+                menu.addItem(menuItem(UiText.get("Tray_GiveConsentAgain"), #selector(answerConsentQuestion)))
             }
             if verdict?.canWithdraw == true {
-                menu.addItem(menuItem("Withdraw consent", #selector(withdrawConsent)))
+                menu.addItem(menuItem(UiText.get("Consent_WithdrawButton"), #selector(withdrawConsent)))
             }
         }
         // Entra ID enrollment is configured: the sign-in that collects a missing consent or
@@ -439,7 +440,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             && (EntraProvisioner.shared.signInRequired || !connection.connected)
         {
             let signIn = NSMenuItem(
-                title: "Sign in with work account…",
+                title: UiText.get("Tray_SignInWorkAccount"),
                 action: #selector(signInWithWorkAccount), keyEquivalent: "")
             signIn.target = self
             menu.addItem(signIn)
@@ -455,7 +456,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let toggle = NSMenuItem(
             title: bdmWorkshop.isRunning
                 ? "End BDM workshop"
-                : (controller.isCapturing ? "Stop capture" : "Start capture"),
+                : (controller.isCapturing
+                    ? UiText.get("Tray_PauseCapture") : UiText.get("Tray_ResumeCapture")),
             action: #selector(toggleCapture), keyEquivalent: ""
         )
         toggle.target = self
@@ -530,7 +532,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 )
             } else {
                 label = NSMenuItem(
-                    title: "Label current task…", action: #selector(openLabelPanel),
+                    title: UiText.get("Label_PromptTitle"), action: #selector(openLabelPanel),
                     keyEquivalent: "l"
                 )
             }
@@ -579,7 +581,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(guided)
 
         let settings = NSMenuItem(
-            title: "Settings…", action: #selector(openSettings), keyEquivalent: ","
+            title: UiText.get("Tray_Settings"), action: #selector(openSettings), keyEquivalent: ","
         )
         settings.target = self
         menu.addItem(settings)
