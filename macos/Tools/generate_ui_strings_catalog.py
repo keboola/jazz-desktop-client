@@ -53,14 +53,34 @@ def main() -> int:
             print(f"Key mismatch in {name}: missing={sorted(missing)} extra={sorted(extra)}", file=sys.stderr)
             return 1
 
+    def align_placeholders(template: str, translated: str) -> str:
+        import re as _re
+
+        slots = _re.findall(r"%(\d+)\$([@d])", template)
+        out = translated
+        for index, kind in slots:
+            out = _re.sub(rf"%{index}\$[@d]", f"%{index}${kind}", out, count=1)
+        return out
+
     strings: dict[str, object] = {}
     for key, en_value in sorted(english.items()):
+        en_swift = dotnet_to_swift_format(en_value)
         strings[key] = {
             "extractionState": "manual",
             "localizations": {
-                "en": {"stringUnit": {"state": "translated", "value": dotnet_to_swift_format(en_value)}},
-                "cs": {"stringUnit": {"state": "translated", "value": dotnet_to_swift_format(czech[key])}},
-                "sk": {"stringUnit": {"state": "translated", "value": dotnet_to_swift_format(slovak[key])}},
+                "en": {"stringUnit": {"state": "translated", "value": en_swift}},
+                "cs": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": align_placeholders(en_swift, dotnet_to_swift_format(czech[key])),
+                    }
+                },
+                "sk": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": align_placeholders(en_swift, dotnet_to_swift_format(slovak[key])),
+                    }
+                },
             },
         }
 

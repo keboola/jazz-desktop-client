@@ -4268,13 +4268,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZÁZNAM %1$@ - událostí: %2$@"
+            "value": "ZÁZNAM %1$@ - událostí: %2$d"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZÁZNAM %1$@ - udalostí: %2$@"
+            "value": "ZÁZNAM %1$@ - udalostí: %2$d"
           }
         }
       }
