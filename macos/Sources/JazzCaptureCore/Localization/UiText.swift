@@ -15,8 +15,8 @@ public enum UiText {
   private enum Catalog {
     static let values: [String: [String: String]] = load()
 
-    private static func resourceBundle: Bundle {
-      if let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") {
+    private static var resourceBundle: Bundle {
+      if Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") != nil {
         return Bundle.module
       }
       return Bundle(for: JazzCaptureCoreBundleToken.self)
