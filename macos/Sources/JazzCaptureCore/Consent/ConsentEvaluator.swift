@@ -36,7 +36,7 @@ public enum ConsentNotice: Equatable, Sendable {
 
 /// What the client does now. Pure data: the UI only shows it.
 public struct ConsentVerdict: Equatable, Sendable {
-    public static let captureOffText = "Recording turned off by your administrator"
+    public static var captureOffText: String { UiText.get("Consent_CaptureOffByAdmin") }
 
     public var status: ConsentStatus
     public var mayRecord: Bool
@@ -89,16 +89,16 @@ public struct ConsentVerdict: Equatable, Sendable {
 
     public var statusText: String {
         switch status {
-        case .notSetUp: return "Not set up"
-        case .setupNotFinished: return "Setup not finished"
-        case .updateRequired: return "Update required"
-        case .textError: return "Not recording - the consent text could not be verified"
-        case .awaitingAnswer, .awaitingNewAnswer: return "Not recording - waiting for your answer"
-        case .declined: return "Not recording - you did not agree"
-        case .withdrawn: return "Not recording - consent withdrawn"
+        case .notSetUp: return UiText.get("Consent_NotSetUp")
+        case .setupNotFinished: return UiText.get("Consent_SetupNotFinished")
+        case .updateRequired: return UiText.get("Consent_UpdateRequired")
+        case .textError: return UiText.get("Consent_TextError")
+        case .awaitingAnswer, .awaitingNewAnswer: return UiText.get("Consent_AwaitingAnswer")
+        case .declined: return UiText.get("Consent_Declined")
+        case .withdrawn: return UiText.get("Consent_Withdrawn")
         case .captureOffByAdmin: return ConsentVerdict.captureOffText
-        case .companyWide: return "Recording allowed - company-wide consent"
-        case .agreed: return "Recording allowed - you agreed"
+        case .companyWide: return UiText.get("Consent_CompanyWide")
+        case .agreed: return UiText.get("Consent_Agreed")
         }
     }
 }

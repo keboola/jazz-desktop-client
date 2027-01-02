@@ -45,6 +45,9 @@ final class SettingsStore: ObservableObject {
     @Published var deliveryPolicy: JazzCaptureDeliveryPolicy {
         didSet { AgentSettings.shared.deliveryPolicy = deliveryPolicy }
     }
+    @Published var uiLanguageChoice: String {
+        didSet { AgentSettings.shared.uiLanguageChoice = uiLanguageChoice }
+    }
     /// The non-master token typed into the legacy Secure field — never persisted here; written to
     /// the Keychain (after it verified) by ``KeboolaConnection/connect(token:)``.
     @Published var kbcToken: String = ""
@@ -85,6 +88,7 @@ final class SettingsStore: ObservableObject {
         reconnectOnLaunch = s.reconnectOnLaunch
         continuousCapture = s.continuousCapture
         deliveryPolicy = s.deliveryPolicy
+        uiLanguageChoice = s.uiLanguageChoice
         denylist = s.denylist.sorted()
         refreshPermissions()
     }
@@ -187,6 +191,23 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section(UiText.get("Settings_Language")) {
+                let languageEnforced = UiLanguageApply.decision.source == .policy
+                Picker(UiText.get("Settings_Language"), selection: $store.uiLanguageChoice) {
+                    Text(UiText.get("Settings_LanguageAutomatic")).tag(UiLanguage.automatic)
+                    Text("Čeština").tag(UiLanguage.czech)
+                    Text("Slovenčina").tag(UiLanguage.slovak)
+                    Text("English").tag(UiLanguage.english)
+                }
+                .disabled(languageEnforced)
+                Text(
+                    languageEnforced
+                        ? UiText.get("Settings_LanguagePolicy")
+                        : UiText.get("Settings_LanguageRestart")
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
             Section("Permissions") {
                 Text("Grant all three here so capturing never interrupts you with prompts.")
                     .font(.caption)

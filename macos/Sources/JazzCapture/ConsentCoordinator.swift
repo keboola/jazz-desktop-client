@@ -70,7 +70,8 @@ final class ConsentCoordinator {
             tokens: EntraProvisioner.shared.tokens,
             settings: { ManagedSettings.entraEnrollment().settings },
             deviceId: { AgentSettings.shared.archiveEnrollmentRouting?.scope.deviceId },
-            clientVersion: AppInfo.shortVersion)
+            clientVersion: AppInfo.shortVersion,
+            language: UiLanguageApply.decision.language)
         let controller = ConsentController(
             transport: transport,
             storage: FileConsentStorage(),
@@ -139,10 +140,10 @@ final class ConsentCoordinator {
     private func showPrompt(text: ServedText, mode: RecordingMode, reask: Bool) {
         promptKey = "prompt:\(text.version):\(text.sha256)"
         let view = ConsentView(
-            title: reask ? "The recording consent text changed" : "Consent to recording",
+            title: UiText.get("Consent_WindowTitle"),
             text: text.body,
-            primary: "I agree",
-            secondary: "I do not agree",
+            primary: UiText.get("Consent_Agree"),
+            secondary: UiText.get("Consent_Decline"),
             onPrimary: { [weak self] in
                 guard let self, let controller = self.controller else { return }
                 self.closeWindow()
@@ -165,9 +166,9 @@ final class ConsentCoordinator {
     private func showNotice(_ notice: ConsentNotice, text: ServedText, mode: RecordingMode, key: String) {
         promptKey = key
         let view = ConsentView(
-            title: notice == .companyWide ? "Your company records work with Jazz" : "Jazz recording mode changed",
+            title: UiText.get("Consent_NoticeTitle"),
             text: text.body,
-            primary: "OK",
+            primary: UiText.get("Common_Ok"),
             secondary: nil,
             onPrimary: { [weak self] in
                 guard let self, let controller = self.controller else { return }
@@ -181,7 +182,7 @@ final class ConsentCoordinator {
     private func show(_ view: ConsentView) {
         closeWindow()
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = "Jazz Capture"
+        window.title = UiText.get("Consent_WindowTitle")
         window.styleMask = [.titled]
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 520, height: 480))

@@ -41,6 +41,8 @@ final class AgentSettings {
         static let reconnectOnLaunch = "reconnectOnLaunch"
         static let continuousCapture = "continuousCapture"
         static let bdmLanguage = "bdmLanguage"
+        /// UI language: `auto`, `cs`, `sk`, or `en`. A `Language` policy value outranks it.
+        static let uiLanguage = "language"
         static let lastAreaId = "lastAreaId"
         static let lastAreaName = "lastAreaName"
         static let lastUpdateCheckAt = "lastUpdateCheckAt"
@@ -327,6 +329,18 @@ final class AgentSettings {
     var bdmLanguage: String {
         get { defaults.string(forKey: Key.bdmLanguage) ?? "" }
         set { defaults.set(newValue, forKey: Key.bdmLanguage) }
+    }
+
+    /// The UI language the user chose in Settings (`auto` follows the macOS display language).
+    var uiLanguageChoice: String {
+        get {
+            let stored = defaults.string(forKey: Key.uiLanguage) ?? UiLanguage.automatic
+            return UiLanguage.tryParseChoice(stored) ?? UiLanguage.automatic
+        }
+        set {
+            defaults.set(
+                UiLanguage.tryParseChoice(newValue) ?? UiLanguage.automatic, forKey: Key.uiLanguage)
+        }
     }
 
     /// The Area (scope) the next capture is anchored to (ADR 0002 / docs/AREA_MODEL_PLAN.md). Picked
