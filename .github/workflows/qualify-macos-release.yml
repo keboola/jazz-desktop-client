@@ -1,0 +1,122 @@
+name: Qualify macOS release pkg
+
+run-name: Qualify macOS ${{ inputs.release_tag }} (${{ inputs.release_state }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag in vMAJOR.MINOR.PATCH form
+        required: true
+        type: string
+      release_state:
+        description: Expected state of the release asset
+        required: true
+        type: choice
+        options:
+          - draft
+          - published
+      expected_commit:
+        description: Exact 40-character merge commit
+        required: true
+        type: string
+      expected_sha256:
+        description: Expected SHA-256 of the immutable macOS pkg asset
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: macos-release-qualification-${{ inputs.release_tag }}-${{ inputs.release_state }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve exact macOS release asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      asset_name: ${{ steps.release.outputs.asset_name }}
+      sha256: ${{ steps.release.outputs.sha256 }}
+    steps:
+      - name: Validate release identity and download exact asset
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_STATE: ${{ inputs.release_state }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_STATE" == draft || "$RELEASE_STATE" == published ]]
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          version=${RELEASE_TAG#v}
+          unsigned="JazzCapture-${version}-macos-unsigned.pkg"
+          signed="JazzCapture-${version}-macos.pkg"
+          releases=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          release=$(jq -c --arg tag "$RELEASE_TAG" '[.[][]] | map(select(.tag_name == $tag)) | .[0]' <<<"$releases")
+          test "$release" != null
+          if [ "$RELEASE_STATE" = draft ]; then
+            test "$(jq -r .draft <<<"$release")" = true
+          else
+            test "$(jq -r .draft <<<"$release")" = false
+          fi
+          test "$(jq -r .target_commitish <<<"$release")" = "$EXPECTED_COMMIT"
+          asset=$(jq -c --arg signed "$signed" --arg unsigned "$unsigned" '
+            (.assets | map(select(.name == $signed)) | .[0])
+            // (.assets | map(select(.name == $unsigned)) | .[0])
+          ' <<<"$release")
+          test "$asset" != null
+          name=$(jq -r .name <<<"$asset")
+          url=$(jq -r .url <<<"$asset")
+          mkdir -p resolved
+          gh api -H "Accept: application/octet-stream" "$url" > "resolved/$name"
+          actual=$(sha256sum "resolved/$name" | cut -d' ' -f1)
+          test "$actual" = "$EXPECTED_SHA256"
+          echo "asset_name=$name" >> "$GITHUB_OUTPUT"
+          echo "sha256=$actual" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resolved-release-macos-pkg-${{ github.run_id }}-${{ github.run_attempt }}
+          path: resolved/
+          retention-days: 1
+          if-no-files-found: error
+
+  qualify:
+    name: Exact macOS pkg checksum and payload
+    needs: resolve
+    runs-on: macos-15
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: resolved-release-macos-pkg-${{ github.run_id }}-${{ github.run_attempt }}
+          path: resolved
+      - name: Verify checksum, expand, and inspect payload
+        env:
+          ASSET: ${{ needs.resolve.outputs.asset_name }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          pkg="resolved/$ASSET"
+          actual=$(shasum -a 256 "$pkg" | awk '{print $1}')
+          test "$actual" = "$EXPECTED_SHA256"
+          work=$(mktemp -d)
+          pkgutil --expand-full "$pkg" "$work/expanded"
+          test -f "$work/expanded/Applications/Jazz Capture.app/Contents/MacOS/JazzCapture"
+          test -f "$work/expanded/Library/LaunchAgents/dev.jazz.capture.plist"
+          if grep -Eiq 'device-bundle|\.jazz-archive|credentials?[^/]*\.(json|bin)$' \
+            < <(pkgutil --payload-files "$pkg"); then
+            echo "error: the package contains a file whose name suggests a credential" >&2
+            exit 1
+          fi
+          echo "Qualified $ASSET sha256=$actual unsigned=$([[ $ASSET == *-unsigned.pkg ]] && echo true || echo false)"

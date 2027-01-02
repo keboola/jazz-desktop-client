@@ -141,13 +141,14 @@ gh release upload vX.Y.Z "Jazz-Capture-vX.Y.Z.zip"
 ### In-app update check
 
 On launch — and at most **once a day** (persisted across launches) — the app asks GitHub for
-the [latest release](https://api.github.com/repos/keboola/jazz-desktop-client/releases/latest) with a
-short timeout and compares it to the running bundle's version (semver-ish, `v`-prefix
-tolerated; the compare + JSON parsing live in `UpdateCheck` in `JazzCaptureCore`, unit
-tested). When a newer release exists, an unobtrusive menu-bar item **"Update available —
-vX.Y.Z"** appears and opens the release page in the browser. Network failure is a silent
-no-op — the check never blocks, dialogs, or retries eagerly. No auto-download, no Sparkle;
-unbundled dev builds (`swift run`) report version `dev` and never nag.
+the [releases](https://api.github.com/repos/keboola/jazz-desktop-client/releases) of this
+repository. It selects a newer stable tag that carries `JazzCapture-X.Y.Z-macos.pkg` or, while
+Apple signing secrets are absent, `JazzCapture-X.Y.Z-macos-unsigned.pkg`. The download URL,
+SHA-256 digest and size come from the GitHub API and must match this repository. The client
+downloads the pkg, checks length and checksum, expands it, verifies a Developer ID signature
+when the new app has a Team ID, and replaces the running bundle. A failed replace restores the
+previous app. `update.auto: false` skips the check, the download and the install. Network
+failure is a silent no-op. Unbundled dev builds (`swift run`) report version `dev` and never nag.
 
 ## Managed deployment (Intune, Entra ID)
 

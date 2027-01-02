@@ -187,7 +187,7 @@
       "id": "auto-update",
       "title": "Download and install client updates from this repository's releases",
       "introducedBy": ["#149", "#150"],
-      "macos": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/171", "evidence": ["macos/Sources/JazzCapture/UpdateChecker.swift"], "gap": "Only checks releases/latest and opens a browser; releases carry no macOS asset and nothing installs it." },
+      "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCapture/GitHubUpdateClient.swift", "macos/Sources/JazzCapture/PkgUpdateApplier.swift"] },
       "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCapture/GitHubUpdateClient.cs", "windows/Sources/JazzCapture/MsiUpdateApplier.cs"] }
     },
     {
@@ -200,7 +200,7 @@
       "id": "signed-release",
       "title": "Signed installer published on every release",
       "introducedBy": ["#158"],
-      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/136", "gap": "CI builds an unsigned .pkg as a workflow artifact only; no Developer ID signing, notarization or release asset." },
+      "macos": { "status": "planned", "issue": "https://github.com/keboola/jazz-desktop-client/issues/136", "gap": "CI builds an unsigned .pkg; releases can carry that checksummed pkg, but there is no Developer ID signing or notarization." },
       "windows": { "status": "shipped", "evidence": ["windows/installer/sign.ps1"] }
     },
     {
