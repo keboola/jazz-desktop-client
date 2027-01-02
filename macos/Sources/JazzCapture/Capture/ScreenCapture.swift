@@ -82,6 +82,9 @@ enum ScreenCapture {
         let completedAt: Date
         let completedUptime: TimeInterval
         let scope: Scope
+        /// Window or display rectangle in Accessibility screen coordinates (points, y-down).
+        let captureBounds: CaptureRectangle
+        let bundleID: String?
     }
 
     struct DisplayGeometry: Equatable, Sendable {
@@ -123,13 +126,18 @@ enum ScreenCapture {
         case .busy:
             return .unavailable(.priorRequestStillInFlight)
         }
-        guard let data = jpeg(frame.image) else {
+        // Mask password fields before JPEG and the perceptual hash. A lookup that cannot be
+        // trusted drops the frame so an unmasked secret is never stored or sent.
+        guard
+            let masked = maskPasswordFields(frame),
+            let data = jpeg(masked)
+        else {
             return .unavailable(.sourceUnavailable)
         }
         let monotonicDurationMillis = Int64(
             ceil(max(0, frame.completedUptime - requestStartedUptime) * 1_000))
         let hash: UInt64
-        if let samples = grayscaleSamples(frame.image, width: hashWidth, height: hashHeight) {
+        if let samples = grayscaleSamples(masked, width: hashWidth, height: hashHeight) {
             hash = PerceptualHash.dHash(grayscale: samples, width: hashWidth, height: hashHeight)
         } else {
             hash = 0  // no hash → never matches a stored hash, so the frame is kept (not skipped)
@@ -217,6 +225,7 @@ enum ScreenCapture {
             )
             let filter: SCContentFilter
             let scope: Scope
+            let captureBounds: CaptureRectangle
             if let window = pickWindow(
                 content.windows,
                 bundleID: bundleID,
@@ -227,6 +236,11 @@ enum ScreenCapture {
                 scope = .window(
                     ownerBundleID: window.owningApplication?.bundleIdentifier,
                     windowID: window.windowID)
+                captureBounds = CaptureRectangle(
+                    x: Double(window.frame.origin.x),
+                    y: Double(window.frame.origin.y),
+                    width: Double(window.frame.width),
+                    height: Double(window.frame.height))
             } else {
                 let displayGeometries = content.displays.map {
                     DisplayGeometry(displayID: $0.displayID, frame: $0.frame)
@@ -262,6 +276,11 @@ enum ScreenCapture {
                 scope = .display(
                     displayID: display.displayID,
                     excludedApplicationBundleIDs: excludedBundleIDs.sorted())
+                captureBounds = CaptureRectangle(
+                    x: Double(display.frame.origin.x),
+                    y: Double(display.frame.origin.y),
+                    width: Double(display.frame.width),
+                    height: Double(display.frame.height))
             }
             let config = SCStreamConfiguration()
             config.showsCursor = false
@@ -272,7 +291,9 @@ enum ScreenCapture {
                 image: image,
                 completedAt: Date(),
                 completedUptime: ProcessInfo.processInfo.systemUptime,
-                scope: scope)
+                scope: scope,
+                captureBounds: captureBounds,
+                bundleID: bundleID)
         } catch {
             return nil
         }
@@ -362,6 +383,67 @@ enum ScreenCapture {
         return candidates.max(by: {
             $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height
         })
+    }
+
+    /// Paints password fields black on a copy of the captured image.
+    /// Returns nil when the lookup fails, so the caller drops the frame.
+    private static func maskPasswordFields(_ frame: CapturedFrame) -> CGImage? {
+        maskPasswordFields(
+            frame.image,
+            capture: frame.captureBounds,
+            bundleID: frame.bundleID,
+            locator: AccessibilityPasswordFieldLocator())
+    }
+
+    static func maskPasswordFields(
+        _ image: CGImage,
+        capture: CaptureRectangle,
+        bundleID: String?,
+        locator: PasswordFieldLocating
+    ) -> CGImage? {
+        let lookup = locator.findPasswordFields(bundleID: bundleID)
+        let fields: [CaptureRectangle?]
+        switch lookup {
+        case .failed:
+            return nil
+        case .found(let found):
+            fields = found
+        }
+
+        let width = image.width
+        let height = image.height
+        guard width > 0, height > 0 else { return nil }
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard
+            let ctx = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        ctx.setFillColor(gray: 0, alpha: 1)
+
+        for field in fields {
+            guard let field else { return nil }
+            guard
+                let rect = PasswordFieldMask.toFramePixels(
+                    field: field,
+                    capture: capture,
+                    frameWidth: width,
+                    frameHeight: height)
+            else { continue }
+            // Pixel rows are top-down. The CGContext origin is bottom-left, so flip y.
+            let cgY = height - rect.y - rect.height
+            ctx.fill(
+                CGRect(x: rect.x, y: cgY, width: rect.width, height: rect.height))
+        }
+
+        return ctx.makeImage()
     }
 
     private static func jpeg(_ image: CGImage) -> Data? {

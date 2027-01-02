@@ -30,6 +30,12 @@ public enum ScreenshotFailure
 
     /// <summary>The OS refused or the frame could not be encoded.</summary>
     SourceUnavailable,
+
+    /// <summary>
+    /// Password fields could not be located. The frame is dropped so an unmasked secret is never
+    /// encoded, stored, or sent.
+    /// </summary>
+    PasswordLookupFailed,
 }
 
 /// <summary>
@@ -65,6 +71,7 @@ public sealed record ScreenshotAttempt(ScreenshotFrame? Frame, ScreenshotFailure
         ScreenshotFailure.NoWindowAtTarget => "no window of the owning application at the target",
         ScreenshotFailure.OwnerMismatch => "captured window is owned by another application",
         ScreenshotFailure.SourceUnavailable => "focused window screenshot returned no image",
+        ScreenshotFailure.PasswordLookupFailed => "password field lookup failed",
         _ => "focused window screenshot unavailable",
     };
 }
@@ -120,15 +127,24 @@ public sealed class ScreenCapture
     private readonly AppIdentityResolver _identity;
     private readonly Func<DateTimeOffset> _clock;
     private readonly TimeSpan _budget;
+    private readonly IPasswordFieldLocator _passwordFields;
 
     /// <summary>Creates the capture path around the resolver that owns application attribution.</summary>
     /// <param name="identity">Resolves a window's owning process into an application identity.</param>
     /// <param name="clock">Wall clock; injected so a host can make a capture deterministic.</param>
+    /// <param name="passwordFields">
+    /// Locates password fields in the captured window. A failed lookup drops the frame.
+    /// </param>
     /// <param name="budget">Capture budget; two seconds unless a caller says otherwise.</param>
-    public ScreenCapture(AppIdentityResolver identity, Func<DateTimeOffset> clock, TimeSpan? budget = null)
+    public ScreenCapture(
+        AppIdentityResolver identity,
+        Func<DateTimeOffset> clock,
+        IPasswordFieldLocator passwordFields,
+        TimeSpan? budget = null)
     {
         _identity = identity ?? throw new ArgumentNullException(nameof(identity));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _passwordFields = passwordFields ?? throw new ArgumentNullException(nameof(passwordFields));
         _budget = budget ?? DefaultBudget;
     }
 
@@ -158,7 +174,7 @@ public sealed class ScreenCapture
 
         SingleFlightResult<Acquisition> result = _physical.Run(
             _budget,
-            () => Acquire(owner, ownerProcessId, targetRect, denylist, startedTicks));
+            () => Acquire(owner, ownerProcessId, targetRect, denylist, startedTicks, _passwordFields));
 
         switch (result.Outcome)
         {
@@ -192,7 +208,8 @@ public sealed class ScreenCapture
         uint ownerProcessId,
         BoundingBox? targetRect,
         ApplicationDenylist denylist,
-        long startedTicks)
+        long startedTicks,
+        IPasswordFieldLocator passwordFields)
     {
         ScreenshotWindowCandidate? picked = ScreenshotWindowPicker.Pick(
             Candidates(ownerProcessId),
@@ -216,6 +233,20 @@ public sealed class ScreenCapture
         if (frame is null)
         {
             return Acquisition.Refused(ScreenshotFailure.SourceUnavailable);
+        }
+
+        // Mask before hash and encode so neither the archive nor the perceptual hash ever sees
+        // the password pixels. A lookup that cannot be trusted drops the frame.
+        if (!ScreenshotPasswordProtection.TryProtect(
+                frame.Pixels,
+                frame.Width,
+                frame.Height,
+                frame.Stride,
+                picked.Bounds,
+                picked.WindowId,
+                passwordFields))
+        {
+            return Acquisition.Refused(ScreenshotFailure.PasswordLookupFailed);
         }
 
         byte[]? jpeg = Encode(frame);

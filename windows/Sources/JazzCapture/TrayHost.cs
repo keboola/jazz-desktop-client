@@ -678,7 +678,7 @@ public sealed class TrayHost : IDisposable
                 _identity,
                 () => DateTimeOffset.UtcNow,
                 ReadGestureMetrics(),
-                new ScreenCapture(_identity, () => DateTimeOffset.UtcNow),
+                new ScreenCapture(_identity, () => DateTimeOffset.UtcNow, _uia),
                 FlashHighlight);
             _coordinator.LabelChanged += OnLabelChanged;
             _coordinator.ScreenshotsAllowed = _operations.CaptureScreenshots;

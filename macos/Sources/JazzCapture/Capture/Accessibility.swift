@@ -63,13 +63,13 @@ enum Accessibility {
         return AXIsProcessTrustedWithOptions(options)
     }
 
-    private static func copyAttr(_ element: AXUIElement, _ attr: String) -> CFTypeRef? {
+    static func copyAttr(_ element: AXUIElement, _ attr: String) -> CFTypeRef? {
         var value: CFTypeRef?
         return AXUIElementCopyAttributeValue(element, attr as CFString, &value) == .success
             ? value : nil
     }
 
-    private static func stringAttr(_ element: AXUIElement, _ attr: String) -> String? {
+    static func stringAttr(_ element: AXUIElement, _ attr: String) -> String? {
         copyAttr(element, attr) as? String
     }
 
@@ -306,7 +306,7 @@ enum Accessibility {
         return trail.isEmpty ? nil : Array(trail.reversed())
     }
 
-    private static func frame(of element: AXUIElement) -> CGRect? {
+    static func frame(of element: AXUIElement) -> CGRect? {
         guard
             let posRef = copyAttr(element, kAXPositionAttribute as String),
             let sizeRef = copyAttr(element, kAXSizeAttribute as String)

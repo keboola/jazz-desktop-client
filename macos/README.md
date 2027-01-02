@@ -377,7 +377,9 @@ continuously", projected as `enduser.id` on OTLP records.
   excluded list (password managers pre-seeded, editable); consent is session-level Start/Stop.
 - **Typed text is redacted** client-side before local persistence; secure text fields
   (`AXSecureTextField`) and secret-looking labels are never recorded at all.
-- **Screenshots** are the focused window only, on click, and are sparse.
+- **Screenshots** are the focused window only, on click, and are sparse. Password fields
+  (`AXSecureTextField`) are painted black before the JPEG is encoded. If that lookup fails, the
+  screenshot is dropped and the event is kept with `dev.jazz.capture.screenshot.v1.unavailable`.
 - **Secrets** (token, stream URL) live in the Keychain; they never appear on a command
   line, in logs, or in UserDefaults.
 - **Archive files are not encrypted by Jazz.** This client assumes the managed Mac and its disk
