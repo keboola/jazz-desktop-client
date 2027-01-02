@@ -1,5 +1,8 @@
 import Foundation
 
+/// Anchors ``Bundle(for:)`` for resources declared on ``JazzCaptureCore``.
+final class JazzCaptureCoreBundleToken: NSObject {}
+
 /// User-visible texts of the macOS client, read from ``UiStrings.xcstrings`` (English, Czech, Slovak).
 ///
 /// ``locale`` is set once at startup from ``UiLanguage/resolve(policy:userChoice:systemLocale:)``.
@@ -12,8 +15,16 @@ public enum UiText {
   private enum Catalog {
     static let values: [String: [String: String]] = load()
 
+    private static func resourceBundle: Bundle {
+      if let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") {
+        return Bundle.module
+      }
+      return Bundle(for: JazzCaptureCoreBundleToken.self)
+    }
+
     private static func load() -> [String: [String: String]] {
-      guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings"),
+      let bundle = resourceBundle
+      guard let url = bundle.url(forResource: "UiStrings", withExtension: "xcstrings"),
         let data = try? Data(contentsOf: url),
         let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
         let strings = root["strings"] as? [String: [String: Any]]

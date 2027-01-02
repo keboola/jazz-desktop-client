@@ -17,7 +17,8 @@ let package = Package(
         .target(
             name: "JazzCaptureCore",
             resources: [
-                .process("Localization/UiStrings.xcstrings"),
+                // Copied verbatim so ``UiText`` can parse the catalog at runtime (and tests can lint it).
+                .copy("Localization/UiStrings.xcstrings"),
             ]),
         .target(
             name: "JazzEnrollmentSecurity",
