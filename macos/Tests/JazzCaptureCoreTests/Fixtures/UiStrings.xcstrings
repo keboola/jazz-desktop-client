@@ -1,0 +1,4813 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "App_ProjectUnreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project: could not be read"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt: nepodařilo se přečíst"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt: nepodarilo sa prečítať"
+          }
+        }
+      }
+    },
+    "App_ProvisioningCheckFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provisioning could not be checked."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení zařízení se nepodařilo zkontrolovat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenie zariadenia sa nepodarilo skontrolovať."
+          }
+        }
+      }
+    },
+    "App_RecoveryNeedsAttention": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some interrupted capture journals need local attention."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Některé přerušené deníky záznamu vyžadují kontrolu na tomto počítači."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niektoré prerušené denníky záznamu vyžadujú kontrolu na tomto počítači."
+          }
+        }
+      }
+    },
+    "App_WorkAccountNotConfigured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work account sign-in is not configured on this computer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlášení pracovním účtem není na tomto počítači nastaveno."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásenie pracovným účtom nie je na tomto počítači nastavené."
+          }
+        }
+      }
+    },
+    "App_WorkAccountSignInFailedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work account sign-in failed (%1$@)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlášení pracovním účtem selhalo (%1$@)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásenie pracovným účtom zlyhalo (%1$@)."
+          }
+        }
+      }
+    },
+    "Bundle_BucketScopeMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The token's bucket write scope does not match sinkBucketId."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprávnění tokenu k zápisu do bucketu neodpovídá hodnotě sinkBucketId."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprávnenie tokenu na zápis do bucketu nezodpovedá hodnote sinkBucketId."
+          }
+        }
+      }
+    },
+    "Bundle_Expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device bundle credential has expired."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost přihlašovacího údaje v balíčku zařízení vypršela."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnosť prihlasovacieho údaja v balíku zariadenia vypršala."
+          }
+        }
+      }
+    },
+    "Bundle_ExpiryMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The verified credential lifetime does not match this device bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost ověřeného přihlašovacího údaje neodpovídá tomuto balíčku zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnosť overeného prihlasovacieho údaja nezodpovedá tomuto balíku zariadenia."
+          }
+        }
+      }
+    },
+    "Bundle_InvalidCredential": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device credential was refused by the storage service."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Služba úložiště odmítla přihlašovací údaj zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Služba úložiska odmietla prihlasovací údaj zariadenia."
+          }
+        }
+      }
+    },
+    "Bundle_InvalidRouting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device bundle has invalid routing metadata."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení má neplatné údaje o směrování."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia má neplatné údaje o smerovaní."
+          }
+        }
+      }
+    },
+    "Bundle_Malformed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device bundle is malformed."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení má chybný formát."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia má chybný formát."
+          }
+        }
+      }
+    },
+    "Bundle_MasterToken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project master token cannot be enrolled on a device."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavní token projektu nelze zaregistrovat na zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavný token projektu nemožno zaregistrovať na zariadení."
+          }
+        }
+      }
+    },
+    "Bundle_MissingCredential": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device bundle is missing a scoped credential."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V balíčku zařízení chybí přihlašovací údaj s omezeným rozsahem."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V balíku zariadenia chýba prihlasovací údaj s obmedzeným rozsahom."
+          }
+        }
+      }
+    },
+    "Bundle_MissingMvpProfile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This unsigned device bundle is not an MVP enrollment handoff."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento nepodepsaný balíček zařízení není předávací balíček registrace MVP."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento nepodpísaný balík zariadenia nie je odovzdávací balík registrácie MVP."
+          }
+        }
+      }
+    },
+    "Bundle_PrivilegedToken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This token is too privileged for device enrollment."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento token má pro registraci zařízení příliš velká oprávnění."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento token má na registráciu zariadenia príliš veľké oprávnenia."
+          }
+        }
+      }
+    },
+    "Bundle_ProjectMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The token belongs to a different project than this bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token patří k jinému projektu než tento balíček."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token patrí k inému projektu ako tento balík."
+          }
+        }
+      }
+    },
+    "Bundle_TokenIdMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The verified credential does not match this device bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřený přihlašovací údaj neodpovídá tomuto balíčku zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overený prihlasovací údaj nezodpovedá tomuto balíku zariadenia."
+          }
+        }
+      }
+    },
+    "Bundle_VerificationUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device credential could not be verified right now."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlašovací údaj zařízení teď nelze ověřit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlasovací údaj zariadenia teraz nemožno overiť."
+          }
+        }
+      }
+    },
+    "Bundle_WrongKind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The supplied document is not a Jazz device bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadaný dokument není balíček zařízení Jazz."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadaný dokument nie je balík zariadenia Jazz."
+          }
+        }
+      }
+    },
+    "Common_Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrušit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrušiť"
+          }
+        }
+      }
+    },
+    "Common_Close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrieť"
+          }
+        }
+      }
+    },
+    "Common_Ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Common_Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť"
+          }
+        }
+      }
+    },
+    "Consent_Agree": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhlasím"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súhlasím"
+          }
+        }
+      }
+    },
+    "Consent_AgreeRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server did not accept your agreement. Nothing is recorded."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz váš souhlas nepřijal. Nic se nezaznamenává."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz váš súhlas neprijal. Nič sa nezaznamenáva."
+          }
+        }
+      }
+    },
+    "Consent_AgreeTextError": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The consent text could not be verified. Nothing is recorded."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text souhlasu se nepodařilo ověřit. Nic se nezaznamenává."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text súhlasu sa nepodarilo overiť. Nič sa nezaznamenáva."
+          }
+        }
+      }
+    },
+    "Consent_AgreeUnavailableFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz could not reach its server. Nothing is recorded. Choose \"%1$@\" in the Jazz menu to try again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazzu se nepodařilo spojit se serverem. Nic se nezaznamenává. Chcete-li to zkusit znovu, zvolte v nabídce Jazz „%1$@“."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazzu sa nepodarilo spojiť so serverom. Nič sa nezaznamenáva. Ak to chcete skúsiť znova, zvoľte v ponuke Jazz „%1$@“."
+          }
+        }
+      }
+    },
+    "Consent_Agreed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording allowed - you agreed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam povolen – souhlasili jste"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam povolený – súhlasili ste"
+          }
+        }
+      }
+    },
+    "Consent_AwaitingAnswer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recording - waiting for your answer"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprobíhá – čeká se na vaši odpověď"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprebieha – čaká sa na vašu odpoveď"
+          }
+        }
+      }
+    },
+    "Consent_CaptureOffByAdmin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording turned off by your administrator"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam vypnul váš správce"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam vypol váš správca"
+          }
+        }
+      }
+    },
+    "Consent_CompanyWide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording allowed - company-wide consent"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam povolen – souhlas za celou firmu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam povolený – súhlas za celú firmu"
+          }
+        }
+      }
+    },
+    "Consent_Decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't agree"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesouhlasím"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesúhlasím"
+          }
+        }
+      }
+    },
+    "Consent_Declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recording - you did not agree"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprobíhá – nesouhlasili jste"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprebieha – nesúhlasili ste"
+          }
+        }
+      }
+    },
+    "Consent_NotSetUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set up"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenastaveno"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenastavené"
+          }
+        }
+      }
+    },
+    "Consent_NoticeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz notice"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení Jazz"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámenie Jazz"
+          }
+        }
+      }
+    },
+    "Consent_SetupNotFinished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup not finished"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení není dokončeno"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenie nie je dokončené"
+          }
+        }
+      }
+    },
+    "Consent_TextError": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recording - the consent text could not be verified"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprobíhá – text souhlasu se nepodařilo ověřit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprebieha – text súhlasu sa nepodarilo overiť"
+          }
+        }
+      }
+    },
+    "Consent_UpdateRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update required"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je nutná aktualizace"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je potrebná aktualizácia"
+          }
+        }
+      }
+    },
+    "Consent_WindowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz consent"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhlas pro Jazz"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súhlas pre Jazz"
+          }
+        }
+      }
+    },
+    "Consent_WithdrawButton": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdraw consent"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odvolat souhlas"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odvolať súhlas"
+          }
+        }
+      }
+    },
+    "Consent_Withdrawn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recording - consent withdrawn"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprobíhá – souhlas byl odvolán"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprebieha – súhlas bol odvolaný"
+          }
+        }
+      }
+    },
+    "Credential_Active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device credential is active."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlašovací údaj zařízení je platný."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlasovací údaj zariadenia je platný."
+          }
+        }
+      }
+    },
+    "Credential_BundleNotNeutralized": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provisioning bundle could not be neutralized."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení se nepodařilo zneplatnit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia sa nepodarilo zneplatniť."
+          }
+        }
+      }
+    },
+    "Credential_BundleNotProtected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provisioning bundle is not protected for this user."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení není chráněn pro tohoto uživatele."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia nie je chránený pre tohto používateľa."
+          }
+        }
+      }
+    },
+    "Credential_BundlePathNotFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provisioning bundle path is not a regular file."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cesta k balíčku zařízení nevede na běžný soubor."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cesta k balíku zariadenia nevedie na bežný súbor."
+          }
+        }
+      }
+    },
+    "Credential_Expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device credential has expired."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost přihlašovacího údaje zařízení vypršela."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnosť prihlasovacieho údaja zariadenia vypršala."
+          }
+        }
+      }
+    },
+    "Credential_Expiring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device credential expires soon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost přihlašovacího údaje zařízení brzy vyprší."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnosť prihlasovacieho údaja zariadenia čoskoro vyprší."
+          }
+        }
+      }
+    },
+    "Credential_NotProvisioned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No device bundle has been provisioned."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení není nastaven."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia nie je nastavený."
+          }
+        }
+      }
+    },
+    "Credential_StoreUnreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The protected credential store could not be read."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chráněné úložiště přihlašovacích údajů se nepodařilo přečíst."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chránené úložisko prihlasovacích údajov sa nepodarilo prečítať."
+          }
+        }
+      }
+    },
+    "Credential_StoreUnwritable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The protected credential store could not be written."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do chráněného úložiště přihlašovacích údajů se nepodařilo zapsat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do chráneného úložiska prihlasovacích údajov sa nepodarilo zapísať."
+          }
+        }
+      }
+    },
+    "Delivery_EventsUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spool unavailable; events not delivered"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fronta není dostupná; události se nedoručují"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "front nie je dostupný; udalosti sa nedoručujú"
+          }
+        }
+      }
+    },
+    "Delivery_NarrationUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spool unavailable; narration not delivered"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fronta není dostupná; hlasový komentář se nedoručuje"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "front nie je dostupný; hlasový komentár sa nedoručuje"
+          }
+        }
+      }
+    },
+    "Delivery_NotProvisioned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not provisioned"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nenastaveno"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nenastavené"
+          }
+        }
+      }
+    },
+    "Delivery_RetryingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "retrying %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "opakuje se: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "opakuje sa: %1$@"
+          }
+        }
+      }
+    },
+    "Delivery_SendingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sending %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odesílá se: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odosiela sa: %1$@"
+          }
+        }
+      }
+    },
+    "Delivery_UndeliveredFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ undelivered"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nedoručeno: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nedoručené: %1$@"
+          }
+        }
+      }
+    },
+    "Delivery_UpToDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to date"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vše odesláno"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "všetko odoslané"
+          }
+        }
+      }
+    },
+    "Delivery_UploadingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uploading %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nahrává se: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nahráva sa: %1$@"
+          }
+        }
+      }
+    },
+    "Delivery_Waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "waiting"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čeká"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čaká"
+          }
+        }
+      }
+    },
+    "Delivery_WaitingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "waiting %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čeká: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čaká: %1$@"
+          }
+        }
+      }
+    },
+    "Entra_BundleIssued": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server issued a device bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz vydal balíček zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz vydal balík zariadenia."
+          }
+        }
+      }
+    },
+    "Entra_BundleNotIssued": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server could not issue a device bundle."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz nemohl vydat balíček zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz nemohol vydať balík zariadenia."
+          }
+        }
+      }
+    },
+    "Entra_BundleTimeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server did not finish the device bundle in time."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz nedokončil balíček zařízení včas."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz nedokončil balík zariadenia včas."
+          }
+        }
+      }
+    },
+    "Entra_DeviceRevoked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An administrator revoked this device."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správce zrušil oprávnění tohoto zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správca zrušil oprávnenie tohto zariadenia."
+          }
+        }
+      }
+    },
+    "Entra_RefusedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server refused the device bundle request (%1$@)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz odmítl žádost o balíček zařízení (%1$@)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz odmietol žiadosť o balík zariadenia (%1$@)."
+          }
+        }
+      }
+    },
+    "Entra_ServerUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server is not available right now."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz teď není dostupný."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz teraz nie je dostupný."
+          }
+        }
+      }
+    },
+    "Entra_ServerUnreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server could not be reached."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K serveru Jazz se nepodařilo připojit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K serveru Jazz sa nepodarilo pripojiť."
+          }
+        }
+      }
+    },
+    "Entra_SignInRequiredFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows needs your confirmation: use \"%1$@\" in this menu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows potřebuje vaše potvrzení: použijte v této nabídce „%1$@“."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows potrebuje vaše potvrdenie: použite v tejto ponuke „%1$@“."
+          }
+        }
+      }
+    },
+    "Entra_TenantNotAllowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your organization is not enabled for Jazz."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše organizace nemá Jazz povolený."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša organizácia nemá Jazz povolený."
+          }
+        }
+      }
+    },
+    "Entra_TokenUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows could not get a work account token right now."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows teď nemohl získat token pracovního účtu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows teraz nemohol získať token pracovného účtu."
+          }
+        }
+      }
+    },
+    "Entra_TokenUnavailableFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows could not get a work account token right now (%1$@)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows teď nemohl získat token pracovního účtu (%1$@)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systém Windows teraz nemohol získať token pracovného účtu (%1$@)."
+          }
+        }
+      }
+    },
+    "Entra_UnexpectedAnswer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Jazz server sent an unexpected answer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz poslal neočekávanou odpověď."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Jazz poslal neočakávanú odpoveď."
+          }
+        }
+      }
+    },
+    "Hotkey_AlreadyTakenFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is already taken by another application"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkratku %1$@ už používá jiná aplikace"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skratku %1$@ už používa iná aplikácia"
+          }
+        }
+      }
+    },
+    "Hotkey_ListenerFailedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ could not create the shortcut listener (error %2$@)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkratku %1$@ se nepodařilo zaregistrovat (chyba %2$@)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skratku %1$@ sa nepodarilo zaregistrovať (chyba %2$@)"
+          }
+        }
+      }
+    },
+    "Hotkey_NotAvailableFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is not available (error %2$@)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkratka %1$@ není k dispozici (chyba %2$@)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skratka %1$@ nie je k dispozícii (chyba %2$@)"
+          }
+        }
+      }
+    },
+    "Label_EndHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the result: how do you know this task is done? You can leave this empty and skip."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popište výsledek: podle čeho poznáte, že je úloha hotová? Pole můžete nechat prázdné a přeskočit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opíšte výsledok: podľa čoho spoznáte, že je úloha hotová? Pole môžete nechať prázdne a preskočiť."
+          }
+        }
+      }
+    },
+    "Label_EndQuestionFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What does the finished state of \"%1$@\" look like?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak vypadá dokončený stav úlohy „%1$@“?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako vyzerá dokončený stav úlohy „%1$@“?"
+          }
+        }
+      }
+    },
+    "Label_EndTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End label"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukončit úlohu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukončiť úlohu"
+          }
+        }
+      }
+    },
+    "Label_EndVoiceHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the result: how do you know this task is done? Type it, or say it aloud while this window is open. You can also skip."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popište výsledek: podle čeho poznáte, že je úloha hotová? Napište to, nebo to řekněte nahlas, dokud je toto okno otevřené. Můžete také přeskočit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opíšte výsledok: podľa čoho spoznáte, že je úloha hotová? Napíšte to alebo to povedzte nahlas, kým je toto okno otvorené. Môžete aj preskočiť."
+          }
+        }
+      }
+    },
+    "Label_PromptHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything recorded from now until you end the label is bound to this task."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vše, co se od této chvíle do ukončení úlohy zaznamená, se přiřadí k této úloze."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetko, čo sa od tejto chvíle do ukončenia úlohy zaznamená, sa priradí k tejto úlohe."
+          }
+        }
+      }
+    },
+    "Label_PromptQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you working on?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na čem pracujete?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na čom pracujete?"
+          }
+        }
+      }
+    },
+    "Label_PromptTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label current task"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojmenovat aktuální úlohu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomenovať aktuálnu úlohu"
+          }
+        }
+      }
+    },
+    "Label_Skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přeskočit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preskočiť"
+          }
+        }
+      }
+    },
+    "Label_Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start label"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Začít úlohu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Začať úlohu"
+          }
+        }
+      }
+    },
+    "Onboarding_AnonymousIdFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous ID of your recordings: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymní ID vašich záznamů: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymné ID vašich záznamov: %1$@"
+          }
+        }
+      }
+    },
+    "Onboarding_Controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots, narration, exclusions, and permissions are controlled in Settings."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky, hlasový komentář, vyloučené aplikace a oprávnění ovládáte v Nastavení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky, hlasový komentár, vylúčené aplikácie a oprávnenia ovládate v Nastaveniach."
+          }
+        }
+      }
+    },
+    "Onboarding_Delivery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once a device bundle has been provisioned for this machine, what Jazz Capture records — the event record, plus the screenshots and narration audio you have turned on — is sent to Keboola in the background, including after a capture has ended. Provisioning is the only condition; there is no separate step you confirm first. Applications you exclude are never recorded, credential fields are dropped, and sensitive typed text is masked — always before anything is written down, so none of it is ever sent. With no bundle, nothing recorded is sent anywhere, and either way capture still writes its journal and local archives to this machine."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jakmile je pro tento počítač nastaven balíček zařízení, vše, co Jazz Capture zaznamená – záznam událostí a také snímky obrazovky a zvuk hlasového komentáře, pokud je máte zapnuté –, se na pozadí odesílá do služby Keboola, a to i po skončení záznamu. Nastavený balíček je jedinou podmínkou; žádný samostatný krok, který byste nejdřív potvrzovali, neexistuje. Aplikace, které vyloučíte, se nikdy nezaznamenávají, pole s přihlašovacími údaji se zahazují a citlivý psaný text se maskuje – vždy dříve, než se cokoli zapíše, takže se nic z toho nikdy neodešle. Bez balíčku se nic zaznamenaného nikam neodesílá a v obou případech záznam dál ukládá svůj deník a místní archivy do tohoto počítače."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď je pre tento počítač nastavený balík zariadenia, všetko, čo Jazz Capture zaznamená – záznam udalostí a tiež snímky obrazovky a zvuk hlasového komentára, ak ich máte zapnuté –, sa na pozadí odosiela do služby Keboola, a to aj po skončení záznamu. Nastavený balík je jedinou podmienkou; neexistuje žiadny samostatný krok, ktorý by ste najprv potvrdzovali. Aplikácie, ktoré vylúčite, sa nikdy nezaznamenávajú, polia s prihlasovacími údajmi sa zahadzujú a citlivý písaný text sa maskuje – vždy predtým, ako sa čokoľvek zapíše, takže sa nič z toho nikdy neodošle. Bez balíka sa nič zaznamenané nikam neodosiela a v oboch prípadoch záznam ďalej ukladá svoj denník a miestne archívy do tohto počítača."
+          }
+        }
+      }
+    },
+    "Onboarding_Enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enabled"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zapnuto"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zapnuté"
+          }
+        }
+      }
+    },
+    "Onboarding_FleetPolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings from your administrator: recording on or off, automatic updates and excluded apps come from the Jazz server."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení od správce: zapnutí nebo vypnutí záznamu, automatické aktualizace a vyloučené aplikace přicházejí ze serveru Jazz."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia od správcu: zapnutie alebo vypnutie záznamu, automatické aktualizácie a vylúčené aplikácie prichádzajú zo servera Jazz."
+          }
+        }
+      }
+    },
+    "Onboarding_ModalitiesFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots: %1$@; narration: %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky: %1$@; hlasový komentář: %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky: %1$@; hlasový komentár: %2$@"
+          }
+        }
+      }
+    },
+    "Onboarding_None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(none)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(žádný)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(žiadny)"
+          }
+        }
+      }
+    },
+    "Onboarding_NotConfiguredDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This client is not configured to start capturing when it opens. Start a capture from the notification-area menu when you want one. To have it start on its own, turn on \"Start local capture automatically when Jazz opens\" in Settings."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento klient není nastaven tak, aby po otevření začal zaznamenávat. Když chcete záznam, spusťte ho z nabídky v oznamovací oblasti. Pokud chcete, aby se spouštěl sám, zapněte v Nastavení volbu „Automaticky spustit místní záznam při otevření Jazzu“."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento klient nie je nastavený tak, aby po otvorení začal zaznamenávať. Keď chcete záznam, spustite ho z ponuky v oblasti oznámení. Ak chcete, aby sa spúšťal sám, zapnite v Nastaveniach voľbu „Automaticky spustiť miestny záznam pri otvorení Jazzu“."
+          }
+        }
+      }
+    },
+    "Onboarding_NotConfiguredHeadline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture does not start by itself"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture se sám nespouští"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture sa sám nespúšťa"
+          }
+        }
+      }
+    },
+    "Onboarding_Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "off"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vypnuto"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vypnuté"
+          }
+        }
+      }
+    },
+    "Onboarding_PausedDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture is paused for this session. Choose Resume capture from the notification-area menu to continue now. Jazz will start capturing again the next time it opens, including at login."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam je pro tuto relaci pozastaven. Chcete-li pokračovat hned, zvolte v nabídce v oznamovací oblasti Obnovit záznam. Při příštím otevření, i při přihlášení, začne Jazz zaznamenávat znovu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam je pre túto reláciu pozastavený. Ak chcete pokračovať hneď, zvoľte v ponuke v oblasti oznámení Obnoviť záznam. Pri ďalšom otvorení, aj pri prihlásení, začne Jazz znova zaznamenávať."
+          }
+        }
+      }
+    },
+    "Onboarding_PausedHeadline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic capture is paused"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatický záznam je pozastaven"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatický záznam je pozastavený"
+          }
+        }
+      }
+    },
+    "Onboarding_PolicyUnreadableDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A setting deployed to this machine could not be read, so Jazz Capture is not starting capture automatically. You can still start a capture yourself from the notification-area menu. If this is unexpected, ask whoever manages this machine to check it."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení nasazené na tento počítač se nepodařilo přečíst, proto Jazz Capture nespouští záznam automaticky. Záznam můžete i tak spustit sami z nabídky v oznamovací oblasti. Pokud to nečekáte, požádejte toho, kdo tento počítač spravuje, o kontrolu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenie nasadené na tento počítač sa nepodarilo prečítať, preto Jazz Capture nespúšťa záznam automaticky. Záznam môžete aj tak spustiť sami z ponuky v oblasti oznámení. Ak to nečakáte, požiadajte toho, kto tento počítač spravuje, o kontrolu."
+          }
+        }
+      }
+    },
+    "Onboarding_PolicyUnreadableHeadline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture is not starting capture on its own"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture nespouští záznam sám"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture nespúšťa záznam sám"
+          }
+        }
+      }
+    },
+    "Onboarding_ProjectFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project %1$@  ·  device %2$@  ·  token %3$@  ·  sink %4$@  ·  %5$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt %1$@  ·  zařízení %2$@  ·  token %3$@  ·  cílový bucket %4$@  ·  %5$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt %1$@  ·  zariadenie %2$@  ·  token %3$@  ·  cieľový bucket %4$@  ·  %5$@"
+          }
+        }
+      }
+    },
+    "Onboarding_ProjectNotProvisioned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project: not provisioned"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt: nenastaveno"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt: nenastavené"
+          }
+        }
+      }
+    },
+    "Onboarding_StartsAtLaunchDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This client is configured to start capturing as soon as it opens, including at login, so a capture may be running right now. The notification-area menu shows whether it is. Pause lasts until you choose Resume, or until Jazz starts again (logon or relaunch)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento klient je nastaven tak, aby začal zaznamenávat hned po otevření, i při přihlášení, takže záznam může právě probíhat. Zda probíhá, ukazuje nabídka v oznamovací oblasti. Pozastavení trvá, dokud nezvolíte Obnovit, nebo dokud se Jazz znovu nespustí (přihlášením nebo opětovným spuštěním)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento klient je nastavený tak, aby začal zaznamenávať hneď po otvorení, aj pri prihlásení, takže záznam môže práve prebiehať. Či prebieha, ukazuje ponuka v oblasti oznámení. Pozastavenie trvá, kým nezvolíte Obnoviť, alebo kým sa Jazz znova nespustí (prihlásením alebo opätovným spustením)."
+          }
+        }
+      }
+    },
+    "Onboarding_StartsAtLaunchHeadline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture starts when Jazz opens"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture začne zaznamenávat při otevření Jazzu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture začne zaznamenávať pri otvorení Jazzu"
+          }
+        }
+      }
+    },
+    "Onboarding_Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture status"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav Jazz Capture"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav Jazz Capture"
+          }
+        }
+      }
+    },
+    "Onboarding_UnknownStack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown-stack"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznámé prostředí"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznáme prostredie"
+          }
+        }
+      }
+    },
+    "Onboarding_UpdateStatus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update status: checked only in the background; failures never affect capture."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav aktualizací: kontroluje se jen na pozadí; chyby nikdy neovlivní záznam."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav aktualizácií: kontroluje sa len na pozadí; chyby nikdy neovplyvnia záznam."
+          }
+        }
+      }
+    },
+    "Onboarding_Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verze"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzia"
+          }
+        }
+      }
+    },
+    "Pause_Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If that is intentional, you can ignore this. Resume capture when you want recording to continue."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokud je to záměr, můžete toto upozornění ignorovat. Až budete chtít v záznamu pokračovat, obnovte ho."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak je to zámer, môžete toto upozornenie ignorovať. Keď budete chcieť v zázname pokračovať, obnovte ho."
+          }
+        }
+      }
+    },
+    "Pause_Headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture is still paused"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture je stále pozastaven"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture je stále pozastavený"
+          }
+        }
+      }
+    },
+    "Provisioning_Instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a provisioned device bundle. It is verified before being saved."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložte připravený balíček zařízení. Před uložením se ověří."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložte pripravený balík zariadenia. Pred uložením sa overí."
+          }
+        }
+      }
+    },
+    "Provisioning_Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provision device bundle"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavit balíček zařízení"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastaviť balík zariadenia"
+          }
+        }
+      }
+    },
+    "Provisioning_VerifyAndSave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify and save"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřit a uložit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overiť a uložiť"
+          }
+        }
+      }
+    },
+    "Provisioning_VerifyFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device bundle could not be verified."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček zařízení se nepodařilo ověřit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík zariadenia sa nepodarilo overiť."
+          }
+        }
+      }
+    },
+    "Provisioning_Verifying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying device bundle…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřuje se balíček zařízení…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overuje sa balík zariadenia…"
+          }
+        }
+      }
+    },
+    "RecordingMode_Continuous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording: continuous"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: nepřetržitý"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: nepretržitý"
+          }
+        }
+      }
+    },
+    "RecordingMode_Session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording: session"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: relace"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: relácia"
+          }
+        }
+      }
+    },
+    "RecordingMode_SessionDefault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording: session (default)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: relace (výchozí)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim záznamu: relácia (predvolené)"
+          }
+        }
+      }
+    },
+    "Review_ArchiveFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiv %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archív %1$@"
+          }
+        }
+      }
+    },
+    "Review_Committed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Committed - awaiting review"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo – čeká na kontrolu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené – čaká na kontrolu"
+          }
+        }
+      }
+    },
+    "Review_Confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdiť"
+          }
+        }
+      }
+    },
+    "Review_ConfirmFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrzení se nezdařilo"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdenie zlyhalo"
+          }
+        }
+      }
+    },
+    "Review_Confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmed and queued for delivery - no transport is configured"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrzeno a zařazeno k doručení – není nastaven žádný přenos"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdené a zaradené na doručenie – nie je nastavený žiadny prenos"
+          }
+        }
+      }
+    },
+    "Review_Correction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava"
+          }
+        }
+      }
+    },
+    "Review_CorrectionFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava se nezdařila"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava zlyhala"
+          }
+        }
+      }
+    },
+    "Review_CorrectionSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction saved - confirm to export, or reject"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava uložena – potvrďte pro export, nebo zamítněte"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava uložená – potvrďte na export alebo zamietnite"
+          }
+        }
+      }
+    },
+    "Review_DescribeCorrection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the correction first."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejdříve popište opravu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprv opíšte opravu."
+          }
+        }
+      }
+    },
+    "Review_Export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Jazz Archive"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportovat archiv Jazz"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportovať archív Jazz"
+          }
+        }
+      }
+    },
+    "Review_ExportFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export se nezdařil"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export zlyhal"
+          }
+        }
+      }
+    },
+    "Review_FinalizedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalized: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončeno: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončené: %1$@"
+          }
+        }
+      }
+    },
+    "Review_QueuedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve frontě: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vo fronte: %1$@"
+          }
+        }
+      }
+    },
+    "Review_ReasonLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction or rejection reason"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava nebo důvod zamítnutí"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprava alebo dôvod zamietnutia"
+          }
+        }
+      }
+    },
+    "Review_Reject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reject"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamítnout"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnuť"
+          }
+        }
+      }
+    },
+    "Review_RejectFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reject failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamítnutí se nezdařilo"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnutie zlyhalo"
+          }
+        }
+      }
+    },
+    "Review_Rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejected during local review - no delivery was queued"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamítnuto při místní kontrole – nic nebylo zařazeno k doručení"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnuté pri miestnej kontrole – nič nebolo zaradené na doručenie"
+          }
+        }
+      }
+    },
+    "Review_SaveCorrection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save correction"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit opravu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť opravu"
+          }
+        }
+      }
+    },
+    "Review_Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Archive review"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrola archivu Jazz"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrola archívu Jazz"
+          }
+        }
+      }
+    },
+    "Settings_AdministratorOffNotice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turned off by your administrator. You cannot change it here."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnul to váš správce. Zde to nelze změnit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypol to váš správca. Tu sa to nedá zmeniť."
+          }
+        }
+      }
+    },
+    "Settings_EnforcedNotice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is set by your organisation's policy and cannot be changed here."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto určují zásady vaší organizace a zde to nelze změnit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto určujú zásady vašej organizácie a tu sa to nedá zmeniť."
+          }
+        }
+      }
+    },
+    "Settings_HighlightClicks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight where I click on screen"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvýraznit místo, kam na obrazovce kliknu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvýrazniť miesto, kam na obrazovke kliknem"
+          }
+        }
+      }
+    },
+    "Settings_Language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazyk"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazyk"
+          }
+        }
+      }
+    },
+    "Settings_LanguageAutomatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (Windows display language)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automaticky (podle jazyka Windows)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automaticky (podľa jazyka Windows)"
+          }
+        }
+      }
+    },
+    "Settings_LanguagePolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The language is set by your administrator. You cannot change it here."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazyk určuje váš správce. Zde ho nelze změnit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazyk určuje váš správca. Tu ho nemožno zmeniť."
+          }
+        }
+      }
+    },
+    "Settings_LanguageRestart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new language applies the next time Jazz starts."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nový jazyk se použije při příštím spuštění Jazzu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nový jazyk sa použije pri ďalšom spustení Jazzu."
+          }
+        }
+      }
+    },
+    "Settings_PolicyUnreadableNotice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A setting deployed to this machine could not be read, so this cannot be changed here."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení nasazené na tento počítač se nepodařilo přečíst, proto to zde nelze změnit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenie nasadené na tento počítač sa nepodarilo prečítať, preto sa to tu nedá zmeniť."
+          }
+        }
+      }
+    },
+    "Settings_RecordingNotice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture is running. Highlight-clicks changes apply on the next stream."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam probíhá. Změna zvýrazňování kliknutí platí od dalšího záznamu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam prebieha. Zmena zvýrazňovania kliknutí platí od ďalšieho záznamu."
+          }
+        }
+      }
+    },
+    "Settings_SaveFailedTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save settings"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení se nepodařilo uložit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia sa nepodarilo uložiť"
+          }
+        }
+      }
+    },
+    "Settings_Screenshots": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take screenshots of the window I click in"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pořizovat snímky okna, do kterého kliknu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vytvárať snímky okna, do ktorého kliknem"
+          }
+        }
+      }
+    },
+    "Settings_Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture settings"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení Jazz Capture"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia Jazz Capture"
+          }
+        }
+      }
+    },
+    "Settings_UnreadableNoticeFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The saved settings could not be read, so the built-in defaults are shown instead (%1$@). The existing file has been left alone; saving here replaces it."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené nastavení se nepodařilo přečíst, proto se místo něj zobrazují výchozí hodnoty (%1$@). Stávající soubor zůstal beze změny; uložením zde ho nahradíte."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené nastavenia sa nepodarilo prečítať, preto sa namiesto nich zobrazujú predvolené hodnoty (%1$@). Existujúci súbor zostal bez zmeny; uložením tu ho nahradíte."
+          }
+        }
+      }
+    },
+    "Settings_VoiceRecording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow voice recording during the labeled task"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povolit nahrávání hlasu během pojmenované úlohy"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povoliť nahrávanie hlasu počas pomenovanej úlohy"
+          }
+        }
+      }
+    },
+    "Status_Idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprobíhá"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam neprebieha"
+          }
+        }
+      }
+    },
+    "Status_Recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probíhá záznam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prebieha záznam"
+          }
+        }
+      }
+    },
+    "Status_RetrySafeStop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry safe stop"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu bezpečně zastavit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znova bezpečne zastaviť"
+          }
+        }
+      }
+    },
+    "Status_SafeStopFaulted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture stopped — journal preserved"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastaven – deník zachován"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastavený – denník zachovaný"
+          }
+        }
+      }
+    },
+    "Status_SafeStopFaultedAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture journal preserved — quit Jazz"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deník záznamu zachován – ukončete Jazz"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denník záznamu zachovaný – ukončite Jazz"
+          }
+        }
+      }
+    },
+    "Status_SafeStopPending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture stopped — safe commit pending"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastaven – čeká na bezpečné uložení"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastavený – čaká na bezpečné uloženie"
+          }
+        }
+      }
+    },
+    "Tray_AddRunningApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add running app"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat spuštěnou aplikaci"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridať spustenú aplikáciu"
+          }
+        }
+      }
+    },
+    "Tray_AnswerConsent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer consent question..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpovědět na otázku souhlasu..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpovedať na otázku súhlasu..."
+          }
+        }
+      }
+    },
+    "Tray_CaptureCompletionFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture completion failed; the journal was preserved for recovery."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončení záznamu selhalo; deník záznamu zůstal zachován pro obnovu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončenie záznamu zlyhalo; denník záznamu zostal zachovaný na obnovu."
+          }
+        }
+      }
+    },
+    "Tray_CaptureDrainTimedOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture drain timed out; the journal was preserved for retry or recovery."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončení záznamu nestihlo proběhnout včas; deník záznamu zůstal zachován pro opakování nebo obnovu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokončenie záznamu nestihlo prebehnúť včas; denník záznamu zostal zachovaný na opakovanie alebo obnovu."
+          }
+        }
+      }
+    },
+    "Tray_CapturePipelineFaulted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture pipeline faulted; the journal was preserved."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zpracování záznamu selhalo; deník záznamu zůstal zachován."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spracovanie záznamu zlyhalo; denník záznamu zostal zachovaný."
+          }
+        }
+      }
+    },
+    "Tray_ConsentFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consent: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhlas: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súhlas: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_DeclareLabelFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label current task... (%1$@)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojmenovat aktuální úlohu... (%1$@)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomenovať aktuálnu úlohu... (%1$@)"
+          }
+        }
+      }
+    },
+    "Tray_DownloadingUpdate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading update..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stahuje se aktualizace..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sťahuje sa aktualizácia..."
+          }
+        }
+      }
+    },
+    "Tray_EndLabelFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End label - %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukončit úlohu - %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukončiť úlohu - %1$@"
+          }
+        }
+      }
+    },
+    "Tray_EnforcedEntryFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (set by your administrator)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (nastavil váš správce)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (nastavil váš správca)"
+          }
+        }
+      }
+    },
+    "Tray_EnforcedEntryTooltip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set by your administrator. You cannot remove it."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavil váš správce. Nelze to odebrat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavil váš správca. Nedá sa to odobrať."
+          }
+        }
+      }
+    },
+    "Tray_ExemptApps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exempt applications"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyloučené aplikace"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vylúčené aplikácie"
+          }
+        }
+      }
+    },
+    "Tray_ExemptChangeNextCapture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exempt-app change takes effect on the next capture"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změna vyloučených aplikací platí od dalšího záznamu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmena vylúčených aplikácií platí od ďalšieho záznamu"
+          }
+        }
+      }
+    },
+    "Tray_GiveConsentAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give consent again"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu udělit souhlas"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znova udeliť súhlas"
+          }
+        }
+      }
+    },
+    "Tray_HotkeyNeedsCaptureFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: start a capture before labelling a task"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: před pojmenováním úlohy spusťte záznam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: pred pomenovaním úlohy spustite záznam"
+          }
+        }
+      }
+    },
+    "Tray_IdleTooltip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture - idle"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture - záznam neprobíhá"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture - záznam neprebieha"
+          }
+        }
+      }
+    },
+    "Tray_InputHookReArmedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input hook re-armed %1$@x this session"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávání vstupu v této relaci obnoveno: %1$@×"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávanie vstupu v tejto relácii obnovené: %1$@×"
+          }
+        }
+      }
+    },
+    "Tray_InstallingUpdate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing update..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instaluje se aktualizace..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inštaluje sa aktualizácia..."
+          }
+        }
+      }
+    },
+    "Tray_LaunchPreferenceNotSavedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture launch preference changed for this session only; settings could not be saved: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volba spouštění záznamu se změnila jen pro tuto relaci; nastavení se nepodařilo uložit: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voľba spúšťania záznamu sa zmenila len pre túto reláciu; nastavenia sa nepodarilo uložiť: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_MarkSessionEnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark session end"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Označit konec relace"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Označiť koniec relácie"
+          }
+        }
+      }
+    },
+    "Tray_MicrophoneDidNotStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone did not start — no capture device."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon se nespustil – chybí záznamové zařízení."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofón sa nespustil – chýba záznamové zariadenie."
+          }
+        }
+      }
+    },
+    "Tray_NarratedLabelFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIC - Label: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon - Úloha: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofón - Úloha: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_NarratingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIC - %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon - %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofón - %1$@"
+          }
+        }
+      }
+    },
+    "Tray_NarrationFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narration: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasový komentář: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasový komentár: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_OpenLabelFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úloha: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úloha: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_PauseCapture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause capture"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozastavit záznam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozastaviť záznam"
+          }
+        }
+      }
+    },
+    "Tray_PauseReminderBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture is still paused. If that is intentional, you can ignore this. Resume capture when you want recording to continue."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture je stále pozastaven. Pokud je to záměr, můžete toto upozornění ignorovat. Až budete chtít v záznamu pokračovat, obnovte ho."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz Capture je stále pozastavený. Ak je to zámer, môžete toto upozornenie ignorovať. Keď budete chcieť v zázname pokračovať, obnovte ho."
+          }
+        }
+      }
+    },
+    "Tray_PausedByYou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused by you"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozastaveno vámi"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozastavené vami"
+          }
+        }
+      }
+    },
+    "Tray_ProvisionBundle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provision device bundle..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavit balíček zařízení..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastaviť balík zariadenia..."
+          }
+        }
+      }
+    },
+    "Tray_ProvisioningFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provisioning: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zařízení: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zariadenie: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_RecordingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REC %1$@ - %2$d events"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZÁZNAM %1$@ - událostí: %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZÁZNAM %1$@ - udalostí: %2$@"
+          }
+        }
+      }
+    },
+    "Tray_RecoveryPending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup recovery is still running; try again in a moment."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnova po spuštění ještě probíhá; zkuste to za chvíli znovu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnova po spustení ešte prebieha; skúste to o chvíľu znova."
+          }
+        }
+      }
+    },
+    "Tray_RemoveExemptTooltip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from exempt list"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat ze seznamu vyloučených"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobrať zo zoznamu vylúčených"
+          }
+        }
+      }
+    },
+    "Tray_ResumeCapture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume capture"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnovit záznam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnoviť záznam"
+          }
+        }
+      }
+    },
+    "Tray_ScreenshotsFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímky obrazovky: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia..."
+          }
+        }
+      }
+    },
+    "Tray_SettingsNotSavedFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings could not be saved: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení se nepodařilo uložit: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia sa nepodarilo uložiť: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_SignInWorkAccount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with work account..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlásit se pracovním účtem..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásiť sa pracovným účtom..."
+          }
+        }
+      }
+    },
+    "Tray_StatusWindow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status and onboarding..."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav a úvodní informace..."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav a úvodné informácie..."
+          }
+        }
+      }
+    },
+    "Tray_StreamingFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streaming: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesílání událostí: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odosielanie udalostí: %1$@"
+          }
+        }
+      }
+    },
+    "Tray_UpdateNowFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update now: v%1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizovat nyní: v%1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizovať teraz: v%1$@"
+          }
+        }
+      }
+    },
+    "Tray_UpdatingBalloonFormat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating to v%1$@. Capture will pause for about a minute."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probíhá aktualizace na v%1$@. Záznam se asi na minutu pozastaví."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prebieha aktualizácia na v%1$@. Záznam sa asi na minútu pozastaví."
+          }
+        }
+      }
+    },
+    "Update_ChecksumMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update file did not match its checksum."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor aktualizace neodpovídá kontrolnímu součtu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbor aktualizácie nezodpovedá kontrolnému súčtu."
+          }
+        }
+      }
+    },
+    "Update_DownloadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update download failed."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stažení aktualizace selhalo."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiahnutie aktualizácie zlyhalo."
+          }
+        }
+      }
+    },
+    "Update_Failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update failed."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace selhala."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizácia zlyhala."
+          }
+        }
+      }
+    },
+    "Update_InstallerStartFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start the installer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalační program se nepodařilo spustit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inštalačný program sa nepodarilo spustiť."
+          }
+        }
+      }
+    },
+    "Update_PackageTooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update package is larger than allowed."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balíček aktualizace je větší, než je povoleno."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balík aktualizácie je väčší, ako je povolené."
+          }
+        }
+      }
+    },
+    "Update_SaveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update file could not be saved."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor aktualizace se nepodařilo uložit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbor aktualizácie sa nepodarilo uložiť."
+          }
+        }
+      }
+    },
+    "Update_SizeMismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update package size did not match the release."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velikost balíčku aktualizace neodpovídá vydání."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veľkosť balíka aktualizácie nezodpovedá vydaniu."
+          }
+        }
+      }
+    },
+    "Voice_Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz will record your microphone until you end this label. Windows will not list Jazz next to Store apps (Copilot, Sound Recorder). Desktop programs share one switch: Privacy → Microphone → Let desktop apps access your microphone. That switch is already On, so Jazz can record without appearing in that Store-app list. You can change this later in Jazz Settings."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz bude nahrávat zvuk z vašeho mikrofonu, dokud tuto úlohu neukončíte. Systém Windows neuvede Jazz mezi aplikacemi z Microsoft Storu (Copilot, Záznam zvuku). Desktopové programy sdílejí jeden přepínač: Ochrana osobních údajů → Mikrofon → Povolit desktopovým aplikacím přístup k mikrofonu. Tento přepínač je už zapnutý, takže Jazz může nahrávat, aniž by se v tomto seznamu aplikací z Microsoft Storu objevil. Později to můžete změnit v nastavení Jazzu."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz bude nahrávať zvuk z vášho mikrofónu, kým túto úlohu neukončíte. Systém Windows neuvedie Jazz medzi aplikáciami z Microsoft Store (Copilot, Záznam zvuku). Počítačové programy zdieľajú jeden prepínač: Ochrana osobných údajov → Mikrofón → Povoliť počítačovým aplikáciám prístup k mikrofónu. Tento prepínač je už zapnutý, takže Jazz môže nahrávať bez toho, aby sa v tomto zozname aplikácií z Microsoft Store objavil. Neskôr to môžete zmeniť v nastaveniach Jazzu."
+          }
+        }
+      }
+    },
+    "Voice_DontAskAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't ask again"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Už se neptat"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Už sa nepýtať"
+          }
+        }
+      }
+    },
+    "Voice_NotNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teď ne"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz nie"
+          }
+        }
+      }
+    },
+    "Voice_Question": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Would you like to describe what you are doing?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete popsat, co děláte?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete opísať, čo robíte?"
+          }
+        }
+      }
+    },
+    "Voice_Yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áno"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

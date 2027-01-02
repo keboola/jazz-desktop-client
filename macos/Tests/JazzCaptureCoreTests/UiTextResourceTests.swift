@@ -18,20 +18,9 @@ final class UiTextResourceTests: XCTestCase {
     init(strings: [String: Entry]) { self.strings = strings }
   }
 
-  private static func catalogURL() -> URL? {
-    let bundles = [Bundle.module, Bundle(for: JazzCaptureCoreBundleToken.self)]
-    for bundle in bundles {
-      if let url = bundle.url(forResource: "UiStrings", withExtension: "xcstrings") { return url }
-      if let url = bundle.url(
-        forResource: "UiStrings", withExtension: "xcstrings", subdirectory: "Localization")
-      { return url }
-    }
-    return nil
-  }
-
   private lazy var catalog: Catalog = {
-    guard let url = Self.catalogURL() else {
-      XCTFail("UiStrings.xcstrings missing from test bundle")
+    guard let url = Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") else {
+      XCTFail("UiStrings.xcstrings missing from JazzCaptureCoreTests bundle")
       return Catalog(strings: [:])
     }
     let data = (try? Data(contentsOf: url)) ?? Data()
@@ -75,9 +64,9 @@ final class UiTextResourceTests: XCTestCase {
   }
 
   func testCommonCancelTranslates() {
-  XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "en")), "Cancel")
-  XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "cs")), "Zrušit")
-  XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "sk")), "Zrušiť")
+    XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "en")), "Cancel")
+    XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "cs")), "Zrušit")
+    XCTAssertEqual(UiText.get("Common_Cancel", locale: Locale(identifier: "sk")), "Zrušiť")
   }
 
   func testWithoutChosenLanguageTextsAreEnglish() {

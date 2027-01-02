@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOC = ROOT / "windows" / "Sources" / "JazzCaptureCore" / "Localization"
 OUT = ROOT / "macos" / "Sources" / "JazzCaptureCore" / "Localization" / "UiStrings.xcstrings"
+FIXTURE_OUT = ROOT / "macos" / "Tests" / "JazzCaptureCoreTests" / "Fixtures" / "UiStrings.xcstrings"
 
 
 def read_resx(name: str) -> dict[str, str]:
@@ -69,7 +70,10 @@ def main() -> int:
         "version": "1.0",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    FIXTURE_OUT.parent.mkdir(parents=True, exist_ok=True)
+    encoded = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+    OUT.write_text(encoded, encoding="utf-8")
+    FIXTURE_OUT.write_text(encoded, encoding="utf-8")
     print(f"Wrote {len(strings)} keys to {OUT}")
     return 0
 
