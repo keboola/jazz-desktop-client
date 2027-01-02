@@ -23,7 +23,7 @@
       "id": "archive-import",
       "title": "Import a .jazz-archive from disk",
       "macos": { "status": "shipped", "evidence": ["macos/Sources/JazzCaptureCore/JazzArchiveImporter.swift", "macos/Sources/JazzCapture/MainView.swift"] },
-      "windows": { "status": "partial", "issue": "https://github.com/keboola/jazz-desktop-client/issues/164", "evidence": ["windows/Sources/JazzCaptureCore/Archive/JazzArchiveImporter.cs"], "gap": "Importer exists in JazzCaptureCore but no UI in the tray app calls it." }
+      "windows": { "status": "shipped", "evidence": ["windows/Sources/JazzCaptureCore/Archive/JazzArchiveImporter.cs", "windows/Sources/JazzCapture/JazzArchiveTrayImport.cs", "windows/Sources/JazzCapture/TrayHost.cs"] }
     },
     {
       "id": "pointer-and-keyboard-capture",

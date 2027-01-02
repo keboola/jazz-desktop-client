@@ -148,6 +148,7 @@ public sealed class TrayHost : IDisposable
     private readonly ToolStripMenuItem _endLabelItem;
     private readonly ToolStripMenuItem _exemptItem;
     private readonly ToolStripMenuItem _settingsItem;
+    private readonly ToolStripMenuItem _importArchiveItem;
     private readonly ToolStripMenuItem _statusWindowItem;
     private readonly ToolStripMenuItem _updateItem = Label(string.Empty);
     private readonly ToolStripMenuItem _answerConsentItem;
@@ -181,6 +182,9 @@ public sealed class TrayHost : IDisposable
     /// one. Called only when an anonymous capture starts.
     /// </summary>
     internal Func<string>? ReadOrCreateAnonymousId { get; set; }
+
+    /// <summary>Overrides the production file picker in host tests.</summary>
+    internal JazzArchiveTrayImport.IArchivePackagePicker? ArchivePackagePicker { get; set; }
 
     private CaptureEngine? _engine;
     private AppIdentityResolver? _identity;
@@ -222,6 +226,7 @@ public sealed class TrayHost : IDisposable
     private string? _settingsLoadDetail;
     private string? _lastError;
     private bool _recoveryPending;
+    private bool _archiveImportRunning;
     private long _lastReArmCount;
     private AvailableRelease? _availableRelease;
     private bool _updateApplying;
@@ -332,6 +337,7 @@ public sealed class TrayHost : IDisposable
         _exemptItem.DropDownItems.Add(new ToolStripMenuItem());
         _exemptItem.DropDownOpening += (_, _) => RebuildExemptMenu();
         _settingsItem = MenuItem(UiText.Get("Tray_Settings"), (_, _) => OpenSettings());
+        _importArchiveItem = MenuItem(UiText.Get("Tray_ImportArchive"), (_, _) => BeginImportArchive());
         _statusWindowItem = MenuItem(UiText.Get("Tray_StatusWindow"), (_, _) => ((App)System.Windows.Application.Current).ShowStatus());
         _provisioningPasteItem = MenuItem(UiText.Get("Tray_ProvisionBundle"), (_, _) => ((App)System.Windows.Application.Current).ShowProvisioning());
         _workAccountSignInItem = MenuItem(UiText.Get("Tray_SignInWorkAccount"), (_, _) => ((App)System.Windows.Application.Current).SignInWithWorkAccount());
@@ -1456,6 +1462,7 @@ public sealed class TrayHost : IDisposable
         _menu.Items.Add(_endLabelItem);
         _menu.Items.Add(_exemptItem);
         _menu.Items.Add(_settingsItem);
+        _menu.Items.Add(_importArchiveItem);
         _menu.Items.Add(_statusWindowItem);
         _menu.Items.Add(_updateItem);
 
@@ -1685,6 +1692,85 @@ public sealed class TrayHost : IDisposable
             }
         }
         _captureItem.Enabled = presentation.ActionEnabled && (_consentAllowsRecording || _capturing);
+        _importArchiveItem.Enabled = !_archiveImportRunning && !_recoveryPending;
+    }
+
+    private void BeginImportArchive()
+    {
+        if (_archiveImportRunning)
+        {
+            return;
+        }
+
+        if (_recoveryPending)
+        {
+            _lastError = RecoveryPendingMessage;
+            RefreshStatus();
+            return;
+        }
+
+        _archiveImportRunning = true;
+        RefreshStatus();
+        try
+        {
+            string archivesRoot = Path.Combine(_settings.CaptureRoot, CaptureEngine.ArchivesDirectoryName);
+            JazzArchiveTrayImport.IArchivePackagePicker picker =
+                ArchivePackagePicker ?? new Win32JazzArchivePackagePicker();
+            JazzArchiveTrayImport.Outcome outcome = JazzArchiveTrayImport.Run(
+                archivesRoot,
+                picker,
+                BuildArchiveImportContext);
+            if (outcome.Cancelled)
+            {
+                return;
+            }
+
+            if (outcome.Succeeded)
+            {
+                _lastError = null;
+            }
+            else
+            {
+                _lastError = outcome.Message;
+            }
+
+            _icon.ShowBalloonTip(
+                15000,
+                PauseReminderTitle,
+                outcome.Message,
+                outcome.Succeeded ? ToolTipIcon.Info : ToolTipIcon.Warning);
+        }
+        finally
+        {
+            _archiveImportRunning = false;
+            RefreshStatus();
+        }
+    }
+
+    private JazzArchiveImportContext BuildArchiveImportContext()
+    {
+        CaptureImportIdentityStore identities = new(_settings.CaptureRoot);
+        CaptureImportIdentityStore.CaptureInstallationIdentity installation = identities.LoadOrCreate();
+        CaptureImportIdentityStore.CaptureSourceIdentity source = identities.NativeSource();
+        (bool entraConfigured, string? entraAccountName) = ReadEntraAccount?.Invoke() ?? (false, null);
+        RecordingLabels labels = RecordingUser.Resolve(
+            _settings.User,
+            _settings.InstanceName,
+            entraConfigured,
+            entraAccountName,
+            _operations.RecordingIdentity,
+            ReadOrCreateAnonymousId ?? AnonymousRecordingId.Create);
+        string importingUser = labels.User;
+        string userNamespace = importingUser.Contains('@', StringComparison.Ordinal)
+            ? "user.email"
+            : "windows.username";
+        return new JazzArchiveImportContext
+        {
+            ImportedBy = new JazzArchiveExternalIdentity(userNamespace, importingUser),
+            ImportingOriginId = installation.OriginId,
+            ImportingSourceId = source.SourceId,
+            ImportingDevice = new JazzArchiveExternalIdentity("windows.device-name", _settings.InstanceName),
+        };
     }
 
     private void RebuildExemptMenu()

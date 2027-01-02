@@ -525,6 +525,24 @@
   <data name="Tray_IdleTooltip" xml:space="preserve">
     <value>Jazz Capture - záznam neprebieha</value>
   </data>
+  <data name="Tray_ImportAlreadyPresent" xml:space="preserve">
+    <value>Rovnaký súbor Jazz Archive už bol importovaný</value>
+  </data>
+  <data name="Tray_ImportArchive" xml:space="preserve">
+    <value>Importovať Jazz Archive...</value>
+  </data>
+  <data name="Tray_ImportBlockedFormat" xml:space="preserve">
+    <value>Import Jazz Archive bol zablokovaný: {0}</value>
+  </data>
+  <data name="Tray_ImportDialogFilter" xml:space="preserve">
+    <value>Súbory Jazz Archive (*.jazz-archive)|*.jazz-archive|Všetky súbory (*.*)|*.*</value>
+  </data>
+  <data name="Tray_ImportDialogTitle" xml:space="preserve">
+    <value>Importovať Jazz Archive</value>
+  </data>
+  <data name="Tray_ImportSuccessFormat" xml:space="preserve">
+    <value>Importovaný a overený súbor {0} — k dispozícii offline</value>
+  </data>
   <data name="Tray_InputHookReArmedFormat" xml:space="preserve">
     <value>Zachytávanie vstupu v tejto relácii obnovené: {0}×</value>
   </data>
