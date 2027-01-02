@@ -18,10 +18,19 @@ final class UiTextResourceTests: XCTestCase {
     init(strings: [String: Entry]) { self.strings = strings }
   }
 
-  private static let coreBundle = Bundle(for: JazzCaptureCoreBundleToken.self)
+  private static func catalogURL() -> URL? {
+    let bundles = [Bundle.module, Bundle(for: JazzCaptureCoreBundleToken.self)]
+    for bundle in bundles {
+      if let url = bundle.url(forResource: "UiStrings", withExtension: "xcstrings") { return url }
+      if let url = bundle.url(
+        forResource: "UiStrings", withExtension: "xcstrings", subdirectory: "Localization")
+      { return url }
+    }
+    return nil
+  }
 
   private lazy var catalog: Catalog = {
-    guard let url = Self.coreBundle.url(forResource: "UiStrings", withExtension: "xcstrings") else {
+    guard let url = Self.catalogURL() else {
       XCTFail("UiStrings.xcstrings missing from test bundle")
       return Catalog(strings: [:])
     }

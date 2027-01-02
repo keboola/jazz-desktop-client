@@ -15,16 +15,16 @@ public enum UiText {
   private enum Catalog {
     static let values: [String: [String: String]] = load()
 
-    private static var resourceBundle: Bundle {
-      if Bundle.module.url(forResource: "UiStrings", withExtension: "xcstrings") != nil {
-        return Bundle.module
-      }
-      return Bundle(for: JazzCaptureCoreBundleToken.self)
+    private static func catalogURL(in bundle: Bundle) -> URL? {
+      bundle.url(forResource: "UiStrings", withExtension: "xcstrings")
+        ?? bundle.url(
+          forResource: "UiStrings", withExtension: "xcstrings", subdirectory: "Localization")
     }
 
     private static func load() -> [String: [String: String]] {
-      let bundle = resourceBundle
-      guard let url = bundle.url(forResource: "UiStrings", withExtension: "xcstrings"),
+      let candidates = [Bundle.module, Bundle(for: JazzCaptureCoreBundleToken.self)]
+      let bundle = candidates.first { catalogURL(in: $0) != nil } ?? Bundle.module
+      guard let url = catalogURL(in: bundle),
         let data = try? Data(contentsOf: url),
         let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
         let strings = root["strings"] as? [String: [String: Any]]
