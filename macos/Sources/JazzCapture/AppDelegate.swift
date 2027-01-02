@@ -16,7 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Drives the live BDM canvas in the main window during a workshop (set on workshop start,
     /// fed each closed segment via ``CaptureController/onSegmentReady``).
     private let bdmLiveBridge = BdmLiveBridge()
-    private let updateChecker = UpdateChecker()
+    private let updateClient = GitHubUpdateClient()
+    private var availableRelease: UpdateCheck.AvailableRelease?
+    private var automaticChecksAllowed = true
+    private var updateApplyInFlight = false
+    private var updateMenuTitle = ""
     /// Keeps the enrolled device credential alive; surfaces "reconnect this Mac" in the menu when
     /// only a re-enrollment can help (ADR 0005).
     private let tokenRenewer = DeviceTokenRenewer()
@@ -169,15 +173,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         RunLoop.main.add(timer, forMode: .common)
         recTimer = timer
 
-        // Update check: fetch the latest GitHub release (at most once a day, silent on any
-        // failure) and surface a newer version as a menu item. Launch kick + a slow timer
-        // so instances that run for weeks still learn about releases.
-        updateChecker.onUpdateFound = { [weak self] in self?.rebuildMenu() }
-        Task { @MainActor in await self.updateChecker.checkIfDue() }
+        AppBundleReplacer.restoreIfNeeded(currentApp: Bundle.main.bundleURL)
+        // Update check: poll this repository's releases at most once a day. When a newer
+        // macOS pkg is present and `update.auto` allows it, download, verify, and replace
+        // the app. Failures stay silent and never block launch.
+        Task { @MainActor in await self.runUpdatePass() }
         let update = Timer(timeInterval: 6 * 60 * 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                Task { @MainActor in await self.updateChecker.checkIfDue() }
+                Task { @MainActor in await self.runUpdatePass() }
             }
         }
         RunLoop.main.add(update, forMode: .common)
@@ -586,15 +590,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         settings.target = self
         menu.addItem(settings)
 
-        // A newer release exists (checked at most daily against GitHub Releases) — one
-        // unobtrusive item that opens the release page in the browser. No auto-download,
-        // no dialogs; absent entirely until an update is actually found.
-        if updateChecker.automaticChecksAllowed, let release = updateChecker.available {
+        if automaticChecksAllowed, let release = availableRelease {
+            let title =
+                updateMenuTitle.isEmpty
+                ? UiText.format("Tray_UpdateNowFormat", release.version) : updateMenuTitle
             let update = NSMenuItem(
-                title: "Update available — \(release.tagName)",
-                action: #selector(openReleasePage), keyEquivalent: ""
-            )
+                title: title, action: #selector(installAvailableUpdate), keyEquivalent: "")
             update.target = self
+            update.isEnabled = !updateApplyInFlight
             menu.addItem(update)
         }
 
@@ -720,7 +723,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             AgentSettings.shared.voiceConsent = VoiceConsent.afterPolicyEpoch(
                 AgentSettings.shared.voiceConsent, epoch: epoch)
         }
-        updateChecker.automaticChecksAllowed = operations.autoUpdate
+        automaticChecksAllowed = operations.autoUpdate
+        if !automaticChecksAllowed { availableRelease = nil }
         // A capture keeps the names it started with. When the company changes "identity in
         // recordings", the capture ends and a continuous client starts a new one with the new names.
         let identityChanged =
@@ -787,9 +791,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         labelPanel.show()
     }
 
-    /// Open the newer release's GitHub page in the browser (the update menu item).
-    @objc private func openReleasePage() {
-        updateChecker.openReleasePage()
+    @objc private func installAvailableUpdate() {
+        Task { @MainActor in
+            guard automaticChecksAllowed, let release = availableRelease else { return }
+            await applyUpdate(release)
+        }
+    }
+
+    private func runUpdatePass() async {
+        await AutomaticUpdateCheck(
+            autoUpdateAllowed: { [weak self] in self?.automaticChecksAllowed ?? true },
+            check: { [weak self] in
+                guard let self else { return nil }
+                return await self.updateClient.check()
+            },
+            announceAndApply: { [weak self] release in
+                await self?.applyUpdate(release)
+            }
+        ).run()
+    }
+
+    private func applyUpdate(_ release: UpdateCheck.AvailableRelease) async {
+        guard automaticChecksAllowed, !updateApplyInFlight else { return }
+        updateApplyInFlight = true
+        availableRelease = release
+        updateMenuTitle = UiText.get("Tray_DownloadingUpdate")
+        rebuildMenu()
+        let updates = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".jazz/updates", isDirectory: true)
+        let session = URLSession(configuration: .ephemeral)
+        let result = await PkgUpdateApplier().apply(
+            release: release,
+            updatesDirectory: updates,
+            currentApp: Bundle.main.bundleURL,
+            session: session)
+        updateApplyInFlight = false
+        updateMenuTitle = ""
+        if result.installed {
+            relaunchUpdatedApp()
+            return
+        }
+        rebuildMenu()
+    }
+
+    private func relaunchUpdatedApp() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(
+            at: Bundle.main.bundleURL, configuration: configuration
+        ) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 
     /// End the open bracketed label directly from the menu (mirrors ⌥⌘L while a label is open).

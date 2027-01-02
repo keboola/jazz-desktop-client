@@ -237,6 +237,18 @@ jobs:
           part() { sed -n "s:.*<JazzVersion$1>\([0-9]*\)</JazzVersion$1>.*:\1:p" "$props"; }
           version="$(part Major).$(part Minor).$(part Patch)"
           JAZZ_BUILD_DIR="$RUNNER_TEMP/jazz-build" ./build-pkg.sh --version "$version"
+      - name: Verify the macOS package checksum and payload
+        run: |
+          props=../windows/installer/Jazz.Version.props
+          part() { sed -n "s:.*<JazzVersion$1>\([0-9]*\)</JazzVersion$1>.*:\1:p" "$props"; }
+          version="$(part Major).$(part Minor).$(part Patch)"
+          pkg="build/JazzCapture-${version}-macos-unsigned.pkg"
+          test -f "$pkg"
+          test -f "$pkg.sha256"
+          actual=$(shasum -a 256 "$pkg" | awk '{print $1}')
+          expected=$(tr -d '[:space:]' < "$pkg.sha256")
+          test "$actual" = "$expected"
+          pkgutil --payload-files "$pkg" | grep -qxF "./Applications/Jazz Capture.app/Contents/MacOS/JazzCapture"
       - name: Upload the macOS package
         uses: actions/upload-artifact@v4
         with:

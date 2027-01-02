@@ -14,8 +14,8 @@ every push. Parity has still drifted, in both directions:
 - macOS parses `pauseReminderMinutes`, `voiceConsentEpoch`, `offline.retentionHours` and
   `commandCenterUrl` from the device policy, but the app never acts on them. The code looks done;
   the feature is not.
-- Only the Windows MSI is signed, promoted and released. The macOS `.pkg` exists only as an
-  unsigned CI artifact, so `UpdateChecker` on macOS points at releases that contain nothing for it.
+- Only the Windows MSI is signed. The macOS `.pkg` is still unsigned. Promotion attaches that
+  checksummed pkg to the GitHub release so the macOS client can download and install it.
 - Guided execution, the capture coach and the BDM workshop exist only on macOS.
 
 Nothing in the repository records which capabilities a client is expected to have, so none of

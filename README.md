@@ -201,19 +201,20 @@ The current release notes are in [CHANGELOG.md](CHANGELOG.md). Versions continue
 line from the `keboola/jazz` monorepo (formerly `keboola/jasnost`) and are published as `vX.Y.Z`
 GitHub tags.
 
-Windows MSIs are published as GitHub releases of this repository. This repository is the feed that
-installed Windows clients check: a client reads the releases of `keboola/jazz-desktop-client` and
-installs a newer `JazzCapture-X.Y.Z-win-x64.msi` automatically, unless the device policy
-turns automatic updates off. Drafts and prereleases are skipped. No macOS build is published as a
-release asset. Build it from source as [macos/README.md](macos/README.md) describes.
+Windows MSIs and the macOS pkg are published as GitHub releases of this repository. This repository
+is the feed that installed clients check: a client reads the releases of `keboola/jazz-desktop-client`
+and installs a newer package for its own platform automatically, unless the device policy turns
+automatic updates off. Drafts and prereleases are skipped. The macOS pkg is unsigned until this
+repository has Apple Developer ID and notarization credentials. The promote workflow marks that
+asset `UNSIGNED` and still attaches a SHA-256 checksum.
 
-To publish a Windows release:
+To publish a release:
 
-1. Create the `vX.Y.Z` tag at the reviewed main commit whose CI run built the MSI.
-2. Run the **Promote immutable Windows candidate** workflow with that CI run, tag and commit. It
-   creates a draft release here with the MSI, its `.sha256` file and its manifest.
-3. Qualify the draft bytes with the **Qualify Windows release MSI** workflow, as
-   [docs/REAL_WINDOWS_QUALIFICATION.md](docs/REAL_WINDOWS_QUALIFICATION.md) describes.
+1. Create the `vX.Y.Z` tag at the reviewed main commit whose CI run built the MSI and the macOS pkg.
+2. Run the **Promote immutable Windows and macOS candidates** workflow with that CI run, tag and
+   commit. It creates a draft release here with the MSI triplet and the macOS pkg plus its `.sha256`.
+3. Qualify the draft bytes with the **Qualify Windows release MSI** and **Qualify macOS release pkg**
+   workflows, as [docs/REAL_WINDOWS_QUALIFICATION.md](docs/REAL_WINDOWS_QUALIFICATION.md) describes.
 4. Publish the draft by hand. Only a published release reaches the clients.
 
 From 2026-09-14 until this change, the feed was
